@@ -1,0 +1,11 @@
+export default () => ({
+  nodeEnv: process.env.NODE_ENV,
+  port: parseInt(process.env.PORT, 10),
+  databaseUrl: process.env.DATABASE_URL,
+  jwtAccessTokenExpiresIn: process.env.JWT_ACCESS_TOKEN_EXPIRES_IN,
+  jwtRefreshTokenSecret: process.env.JWT_REFRESH_TOKEN_SECRET,
+  jwtRefreshTokenSecretExpiresIn:
+    process.env.JWT_REFRESH_TOKEN_SECRET_EXPIRES_IN,
+  googleClientId: process.env.GOOGLE_CLIENT_ID,
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
+});
