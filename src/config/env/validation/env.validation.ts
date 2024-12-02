@@ -12,9 +12,10 @@ export default () => ({
     .required()
     .default('mongodb://localhost:27017/user'),
   JWT_ACCESS_TOKEN_SECRET: Joi.string().required().default('secret'),
+  JWT_ACCESS_TOKEN_EXPIRES_IN: Joi.string().required().default('1h'),
   JWT_REFRESH_TOKEN_SECRET: Joi.string().required().default('secret-refresh'),
   JWT_REFRESH_TOKEN_SECRET_EXPIRES_IN: Joi.string().required().default('7d'),
-  JWT_ACCESS_TOKEN_EXPIRES_IN: Joi.string().required().default('1h'),
   GOOGLE_CLIENT_ID: Joi.string().required(),
   GOOGLE_CLIENT_SECRET: Joi.string().required(),
+  GOOGLE_CALLBACK_URL: Joi.string().required(),
 });

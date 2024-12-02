@@ -9,22 +9,10 @@ export class User {
   email: string;
 
   @Prop()
-  password?: string;
+  name?: string;
 
   @Prop()
-  googleId?: string;
-
-  @Prop()
-  firstName?: string;
-
-  @Prop()
-  lastName?: string;
-
-  @Prop()
-  picture?: string;
-
-  @Prop({ default: false })
-  isEmailVerified: boolean;
+  image?: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
