@@ -1,5 +1,5 @@
 // This function formats a successful response object.
-// It takes the data to be returned and a message from the HttpResponseMessge enum.
+// It takes the data to be returned and a message from the HttpResponseMessage enum.
 // It returns an object with a success flag, the provided message, and the data.
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
 

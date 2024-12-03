@@ -2,10 +2,12 @@ import { Controller, Get } from '@nestjs/common';
 
 import { AppService } from './app.service';
 import { IHealthCheckResponse } from './interfaces/server.health.response';
+import { Public } from '../../common/decorators/public.decorator';
 
 // This controller handles the root route and the /health route.
 // The root route returns a simple greeting message.
 // The /health route returns the health status of the application.
+@Public()
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}

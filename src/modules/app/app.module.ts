@@ -11,6 +11,9 @@ import envValidation from '../../config/env/validation/env.validation';
 import configuration from '../../config/env/env.config';
 import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
+import { JwtModule } from '@nestjs/jwt';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthGuard } from '../auth/gurds/auth.guard';
 
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
@@ -28,10 +31,18 @@ import { AuthModule } from '../auth/auth.module';
     MongooseModule.forRootAsync({
       useClass: MongooseConfigService,
     }),
+    JwtModule.register({ global: true }),
     UserModule,
     AuthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
+    AppService,
+    UserModule,
+  ],
 })
 export class AppModule {}

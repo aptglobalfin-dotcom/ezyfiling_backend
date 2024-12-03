@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { OAuth2Client } from 'google-auth-library';
+import { OAuth2Client, TokenPayload } from 'google-auth-library';
 
 import { UserService } from '../user/user.service';
 import { getSuccessResponse } from '../../utils/response/success.response';
@@ -41,22 +41,35 @@ export class AuthService {
 
   async verifyGoogleToken(code: string) {
     try {
-      // Get tokens from Google using the authorization code
-      const { tokens } = await this.googleClient.getToken(code);
+      // // Get tokens from Google using the authorization code
+      // const { tokens } = await this.googleClient.getToken(code);
 
-      // Get user info from the ID token
-      const ticket = await this.googleClient.verifyIdToken({
-        idToken: tokens.id_token,
-        audience: this.googleClientId,
-      });
+      // // Get user info from the ID token
+      // const ticket = await this.googleClient.verifyIdToken({
+      //   idToken: tokens.id_token,
+      //   audience: this.googleClientId,
+      // });
 
-      const payload = ticket.getPayload();
-      if (!payload) {
-        throw new UnauthorizedException('Invalid token payload');
-      }
+      // const payload = ticket.getPayload();
+      // if (!payload) {
+      //   throw new UnauthorizedException('Invalid token payload');
+      // }
+
+      // Mock Google payload for development
+      const payload: TokenPayload | any = {
+        email: 'user1@example.com',
+        given_name: 'John',
+        family_name: 'Doe',
+        picture: 'https://example.com/profile.jpg',
+        sub: '12345678901234567890', // Google's unique identifier
+        email_verified: true,
+        locale: 'en',
+      };
+
+      console.log('payload :>> ', payload);
 
       // Find or create user in database
-      const user: any = await this.userService.findOrCreateGoogleUser({
+      const user = await this.userService.findOrCreateGoogleUser({
         email: payload.email,
         firstName: payload.given_name,
         lastName: payload.family_name,
@@ -64,17 +77,19 @@ export class AuthService {
         googleId: payload.sub,
       });
 
-      console.log('User:', user);
+      // console.log('User:', user);
       // const user: any = {
-      //   id: '674d9fedea947834ace0c1c8',
+      //   _id: '674d9fedea947834ace0c1c8',
       //   email: 'vinayk180323@gmail.com',
       //   createdAt: new Date('2024-12-02T11:54:21.402Z'),
       //   updatedAt: new Date('2024-12-02T11:54:21.402Z'),
       //   version: 0,
       // };
+      console.log('user id :>> ', user._id);
+      console.log('user :>> ', user);
 
       // Generate application tokens
-      const appTokens = await this.getTokens(user._id, user.email);
+      const appTokens = await this.getTokens(user?._id as string, user.email);
 
       return getSuccessResponse(
         {

@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { User, UserDocument } from './schemas/user.schema';
+import { User } from './schemas/user.schema';
 
 @Injectable()
 export class UserService {
-  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
+  constructor(@InjectModel(User.name) private userModel: Model<User>) {}
 
-  async findByEmail(email: string): Promise<UserDocument | null> {
+  async findByEmail(email: string): Promise<User | null> {
     return this.userModel.findOne({ email });
   }
 
@@ -18,7 +18,7 @@ export class UserService {
     lastName: string;
     picture: string;
     googleId: string;
-  }): Promise<UserDocument> {
+  }): Promise<User> {
     const user = new this.userModel({
       ...userData,
       isEmailVerified: true,
@@ -32,7 +32,7 @@ export class UserService {
     lastName: string;
     picture: string;
     googleId: string;
-  }): Promise<UserDocument> {
+  }): Promise<User> {
     let user = await this.findByEmail(googleUserData.email);
 
     if (!user) {
@@ -40,5 +40,9 @@ export class UserService {
     }
 
     return user;
+  }
+
+  async findById(id: string): Promise<User | null> {
+    return this.userModel.findById(id);
   }
 }
