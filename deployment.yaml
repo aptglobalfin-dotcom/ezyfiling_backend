@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apt-be-dev
+  namespace: apt-be
+  labels:
+    app: apt-be-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apt-be-dev
+  template:
+    metadata:
+      labels:
+        app: apt-be-dev
+    spec:
+      containers:
+      - name: apt-be-dev
+        envFrom:
+        - configMapRef:
+            name: apt-be-configmap
+        image: asia-south1-docker.pkg.dev/antino-dev/antino-dev/apt-be-dev
+        resources:
+            requests:
+              memory: "528Mi"
+              cpu: "200m"
+            limits:
+              memory: "896Mi"
+              cpu: "800m"
+        ports:
+        - containerPort: 5050
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apt-be-dev
+  namespace: apt-be
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5050
+    targetPort: 5050
+  selector:
+    app: apt-be-dev
