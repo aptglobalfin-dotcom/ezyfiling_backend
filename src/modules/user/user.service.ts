@@ -69,4 +69,12 @@ export class UserService {
   async findByRefreshToken(refreshToken: string): Promise<User | null> {
     return this.userModel.findOne({ refreshToken }).exec();
   }
+
+  async updatePassword(email: string, hashedPassword: string): Promise<User> {
+    return this.userModel.findOneAndUpdate(
+      { email },
+      { password: hashedPassword },
+      { new: true },
+    );
+  }
 }

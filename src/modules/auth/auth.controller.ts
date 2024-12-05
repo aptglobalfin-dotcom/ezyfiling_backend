@@ -6,6 +6,9 @@ import { SignUpDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
 import { SendOtpDto } from './dto/verify-otp.dto';
 import { VerifyOtpDto } from './dto/send-otp.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { VerifyResetOtpDto } from './dto/verify-reset-otp.dto';
+import { ResetPasswordWithTokenDto } from './dto/reset-password-with-token.dto';
 
 @Public()
 @Controller({
@@ -38,7 +41,6 @@ export class AuthController {
     return this.authService.signUp(signUpDto, verificationToken);
   }
 
-  @Public()
   @Post('login')
   login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto);
@@ -47,5 +49,31 @@ export class AuthController {
   @Post('refresh')
   refreshToken(@Body('refreshToken') refreshToken: string) {
     return this.authService.refreshToken(refreshToken);
+  }
+
+  // forgot password flow
+
+  @Post('forgot-password')
+  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(forgotPasswordDto.email);
+  }
+
+  @Post('verify-reset-otp')
+  async verifyResetOtp(@Body() verifyResetOtpDto: VerifyResetOtpDto) {
+    return this.authService.verifyResetOtp(
+      verifyResetOtpDto.email,
+      verifyResetOtpDto.otp,
+    );
+  }
+
+  @Post('reset-password')
+  async resetPassword(
+    @Headers('reset-token') resetToken: string,
+    @Body() resetPasswordDto: ResetPasswordWithTokenDto,
+  ) {
+    return this.authService.resetPasswordWithToken(
+      resetToken,
+      resetPasswordDto.newPassword,
+    );
   }
 }

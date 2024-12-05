@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -275,5 +276,81 @@ export class AuthService {
       { accessToken: tokens.accessToken },
       HttpResponseMessage.OK,
     );
+  }
+
+  async forgotPassword(email: string) {
+    const user = await this.userService.findByEmail(email);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // const otp = generateSixDigitOtp();
+    const otp = '123456';
+    await this.redisService.setOtp(email, otp);
+
+    // Here implement your email sending logic
+    // await this.emailService.sendOtp(email, otp);
+
+    return getSuccessResponse(
+      { message: 'OTP sent successfully' },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  async verifyResetOtp(email: string, otp: string) {
+    const user = await this.userService.findByEmail(email);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const storedOtp = await this.redisService.getOtp(email);
+    if (!storedOtp || storedOtp !== otp) {
+      throw new BadRequestException('Invalid OTP');
+    }
+
+    const resetToken = await this.jwtService.signAsync(
+      { email, type: 'password-reset' },
+      { expiresIn: '15m' },
+    );
+
+    await this.redisService.deleteOtp(email);
+
+    return getSuccessResponse({ resetToken }, HttpResponseMessage.OK);
+  }
+
+  async resetPasswordWithToken(resetToken: string, newPassword: string) {
+    try {
+      const payload = await this.jwtService.verifyAsync(resetToken);
+      if (payload.type !== 'password-reset') {
+        throw new BadRequestException('Invalid reset token');
+      }
+
+      const user = await this.userService.findByEmail(payload.email);
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      if (user.password) {
+        const isSamePassword = await bcrypt.compare(newPassword, user.password);
+        if (isSamePassword) {
+          throw new BadRequestException(
+            'New password must be different from old password',
+          );
+        }
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await this.userService.updatePassword(payload.email, hashedPassword);
+
+      return getSuccessResponse(
+        { message: 'Password reset successful' },
+        HttpResponseMessage.OK,
+      );
+    } catch (error) {
+      if (error.name === 'JsonWebTokenError') {
+        throw new BadRequestException('Invalid or expired reset token');
+      }
+      throw error;
+    }
   }
 }
