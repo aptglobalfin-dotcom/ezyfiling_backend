@@ -1,11 +1,20 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { OAuth2Client, TokenPayload } from 'google-auth-library';
+import * as bcrypt from 'bcrypt';
 
 import { UserService } from '../user/user.service';
 import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
+import { SignUpDto } from './dto/signup.dto';
+import { LoginDto } from './dto/login.dto';
 
 @Injectable()
 export class AuthService {
@@ -89,7 +98,10 @@ export class AuthService {
       console.log('user :>> ', user);
 
       // Generate application tokens
-      const appTokens = await this.getTokens(user?._id as string, user.email);
+      const appTokens = await this.generateTokens(
+        user?._id as string,
+        user.email,
+      );
 
       return getSuccessResponse(
         {
@@ -106,7 +118,7 @@ export class AuthService {
     }
   }
 
-  private async getTokens(userId: string, email: string) {
+  private async generateTokens(userId: string, email: string) {
     console.log('userId:', userId);
     console.log('email:', email);
     console.log('this.jwtSecret:', this.jwtSecret);
@@ -131,5 +143,72 @@ export class AuthService {
     ]);
 
     return { accessToken, refreshToken };
+  }
+
+  async signUp(signUpDto: SignUpDto) {
+    try {
+      const hashedPassword = await bcrypt.hash(signUpDto.password, 10);
+      const user = await this.userService.create({
+        ...signUpDto,
+        password: hashedPassword,
+      });
+
+      await this.sendOtp(user.email);
+      return getSuccessResponse(user, HttpResponseMessage.CREATED);
+    } catch (error) {
+      if (error instanceof ConflictException) {
+        throw error;
+      }
+      throw new InternalServerErrorException('Something went wrong');
+    }
+  }
+
+  async login(loginDto: LoginDto) {
+    const user = await this.userService.findByEmail(loginDto.email);
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      loginDto.password,
+      user.password,
+    );
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const tokens = await this.generateTokens(user._id.toString(), user.email);
+    await this.userService.updateRefreshToken(
+      user._id.toString(),
+      tokens.refreshToken,
+    );
+    return getSuccessResponse(tokens, HttpResponseMessage.OK);
+  }
+
+  async refreshToken(refreshToken: string) {
+    const user = await this.userService.findByRefreshToken(refreshToken);
+    if (!user) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const tokens = await this.generateTokens(user._id.toString(), user.email);
+    await this.userService.updateRefreshToken(
+      user._id.toString(),
+      tokens.refreshToken,
+    );
+    return tokens;
+  }
+
+  // Mock OTP functions
+  private async sendOtp(email: string) {
+    // Mock implementation
+    console.log(`OTP sent to ${email}`);
+    return true;
+  }
+
+  async verifyOtp(email: string, otp: string) {
+    // Mock implementation
+    console.log(`Verifying OTP ${otp} for ${email}`);
+    return true;
   }
 }

@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
@@ -44,5 +48,29 @@ export class UserService {
 
   async findById(id: string): Promise<User | null> {
     return this.userModel.findById(id);
+  }
+
+  async updateRefreshToken(
+    userId: string,
+    refreshToken: string,
+  ): Promise<User> {
+    return this.userModel
+      .findByIdAndUpdate(userId, { refreshToken }, { new: true })
+      .exec();
+  }
+
+  async create(userData: Partial<User>): Promise<User> {
+    try {
+      return await this.userModel.create(userData);
+    } catch (error) {
+      if (error.code === 11000) {
+        throw new ConflictException('Email already exists');
+      }
+      throw error;
+    }
+  }
+
+  async findByRefreshToken(refreshToken: string): Promise<User | null> {
+    return this.userModel.findOne({ refreshToken }).exec();
   }
 }

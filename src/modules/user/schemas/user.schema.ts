@@ -3,14 +3,20 @@ import { Document } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class User extends Document {
-  @Prop({ required: true })
+  @Prop({ required: true, unique: true })
   email: string;
 
   @Prop()
-  googleId: string;
+  firstName?: string;
 
   @Prop()
-  name?: string;
+  lastName?: string;
+
+  @Prop({ default: null })
+  password?: string;
+
+  @Prop()
+  googleId: string;
 
   @Prop()
   image?: string;
