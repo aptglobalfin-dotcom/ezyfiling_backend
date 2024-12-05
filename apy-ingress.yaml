@@ -1,0 +1,12 @@
+apiVersion: extensions/v1beta1  
+ind: Ingress
+metadata:
+  name: apt-be-ingress
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /api/* 
+        backend:
+          serviceName: apt-be-dev  
+          servicePort: 5050 
