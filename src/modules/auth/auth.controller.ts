@@ -1,9 +1,11 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, Headers } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { GoogleTokenDto } from './dto/google-token.dto';
 import { Public } from '../../common/decorators/public.decorator';
 import { SignUpDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
+import { SendOtpDto } from './dto/verify-otp.dto';
+import { VerifyOtpDto } from './dto/send-otp.dto';
 
 @Public()
 @Controller({
@@ -18,9 +20,22 @@ export class AuthController {
     return this.authService.verifyGoogleToken(googleTokenDto.token);
   }
 
+  @Post('send-otp')
+  async sendOtp(@Body() sendOtpDto: SendOtpDto) {
+    return this.authService.sendOtp(sendOtpDto.email);
+  }
+
+  @Post('verify-otp')
+  async verifyOtp(@Body() verifyOtpDto: VerifyOtpDto) {
+    return this.authService.verifyOtp(verifyOtpDto.email, verifyOtpDto.otp);
+  }
+
   @Post('signup')
-  signUp(@Body() signUpDto: SignUpDto) {
-    return this.authService.signUp(signUpDto);
+  async signUp(
+    @Body() signUpDto: SignUpDto,
+    @Headers('verification-token') verificationToken: string,
+  ) {
+    return this.authService.signUp(signUpDto, verificationToken);
   }
 
   @Public()
@@ -32,10 +47,5 @@ export class AuthController {
   @Post('refresh')
   refreshToken(@Body('refreshToken') refreshToken: string) {
     return this.authService.refreshToken(refreshToken);
-  }
-
-  @Post('verify-otp')
-  verifyOtp(@Body('email') email: string, @Body('otp') otp: string) {
-    return this.authService.verifyOtp(email, otp);
   }
 }

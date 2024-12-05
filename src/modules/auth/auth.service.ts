@@ -15,7 +15,9 @@ import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
 import { SignUpDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
-
+import { RedisService } from '../../services/redis/redis.service';
+import { IVerificationTokenPayload } from './interfaces/verfication-token';
+// import { generateSixDigitOtp } from 'src/utils/otp/otp';
 @Injectable()
 export class AuthService {
   private googleClient: OAuth2Client;
@@ -31,6 +33,7 @@ export class AuthService {
     private userService: UserService,
     private jwtService: JwtService,
     private configService: ConfigService,
+    private redisService: RedisService,
   ) {
     this.googleClientId = this.configService.get('googleClientId');
     this.googleClientSecret = this.configService.get('googleClientSecret');
@@ -50,30 +53,30 @@ export class AuthService {
 
   async verifyGoogleToken(code: string) {
     try {
-      // // Get tokens from Google using the authorization code
-      // const { tokens } = await this.googleClient.getToken(code);
+      // Get tokens from Google using the authorization code
+      const { tokens } = await this.googleClient.getToken(code);
 
-      // // Get user info from the ID token
-      // const ticket = await this.googleClient.verifyIdToken({
-      //   idToken: tokens.id_token,
-      //   audience: this.googleClientId,
-      // });
+      // Get user info from the ID token
+      const ticket = await this.googleClient.verifyIdToken({
+        idToken: tokens.id_token,
+        audience: this.googleClientId,
+      });
 
-      // const payload = ticket.getPayload();
-      // if (!payload) {
-      //   throw new UnauthorizedException('Invalid token payload');
-      // }
+      const payload: TokenPayload = ticket.getPayload();
+      if (!payload) {
+        throw new UnauthorizedException('Invalid token payload');
+      }
 
-      // Mock Google payload for development
-      const payload: TokenPayload | any = {
-        email: 'user1@example.com',
-        given_name: 'John',
-        family_name: 'Doe',
-        picture: 'https://example.com/profile.jpg',
-        sub: '12345678901234567890', // Google's unique identifier
-        email_verified: true,
-        locale: 'en',
-      };
+      // // Mock Google payload for development
+      // const payload: TokenPayload | any = {
+      //   email: 'user1@example.com',
+      //   given_name: 'John',
+      //   family_name: 'Doe',
+      //   picture: 'https://example.com/profile.jpg',
+      //   sub: '12345678901234567890', // Google's unique identifier
+      //   email_verified: true,
+      //   locale: 'en',
+      // };
 
       console.log('payload :>> ', payload);
 
@@ -145,18 +148,90 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  async signUp(signUpDto: SignUpDto) {
+  async sendOtp(email: string) {
+    // const otp = generateSixDigitOtp();
+    const otp = '123456';
+    await this.redisService.setOtp(email, otp);
+
+    // Here implement your email sending logic
+    // For example using nodemailer or any email service
+
+    return getSuccessResponse(
+      { message: 'OTP sent successfully' },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  async verifyOtp(email: string, otp: string) {
     try {
+      const storedOtp = await this.redisService.getOtp(email);
+      console.log('Stored OTP:', storedOtp);
+
+      // Check if OTP has expired
+      if (storedOtp === null) {
+        throw new BadRequestException('OTP has expired');
+      }
+
+      // Check if OTP matches
+      if (storedOtp !== otp) {
+        throw new BadRequestException('Invalid OTP');
+      }
+
+      // Delete OTP from Redis
+      await this.redisService.deleteOtp(email);
+      console.log('OTP deleted from Redis');
+
+      // Generate verification token
+      const verificationToken = await this.jwtService.signAsync(
+        { email, verified: true },
+        { expiresIn: '15m', secret: this.jwtSecret },
+      );
+
+      return getSuccessResponse({ verificationToken }, HttpResponseMessage.OK);
+    } catch (error) {
+      console.error('Error verifying OTP:', error);
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        'An unexpected error occurred while verifying OTP',
+      );
+    }
+  }
+
+  async signUp(signUpDto: SignUpDto, verificationToken: string) {
+    try {
+      // Verify the verification token
+      if (!verificationToken) {
+        throw new BadRequestException('Verification token is required');
+      }
+      const payload: IVerificationTokenPayload =
+        await this.jwtService.verifyAsync(verificationToken, {
+          secret: this.jwtSecret,
+        });
+      console.log('payload :>> ', payload);
+      if (!payload.verified) {
+        throw new BadRequestException('Invalid verification token');
+      }
+
       const hashedPassword = await bcrypt.hash(signUpDto.password, 10);
       const user = await this.userService.create({
         ...signUpDto,
+        email: payload.email,
         password: hashedPassword,
+        isEmailVerified: true,
       });
 
-      await this.sendOtp(user.email);
       return getSuccessResponse(user, HttpResponseMessage.CREATED);
     } catch (error) {
-      if (error instanceof ConflictException) {
+      console.error('Error signing up:', error);
+      if (error.name === 'TokenExpiredError') {
+        throw new BadRequestException('Verification token has expired');
+      }
+      if (
+        error instanceof ConflictException ||
+        error instanceof BadRequestException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException('Something went wrong');
@@ -192,23 +267,13 @@ export class AuthService {
     }
 
     const tokens = await this.generateTokens(user._id.toString(), user.email);
-    await this.userService.updateRefreshToken(
-      user._id.toString(),
-      tokens.refreshToken,
+    // await this.userService.updateRefreshToken(
+    //   user._id.toString(),
+    //   tokens.refreshToken,
+    // );
+    return getSuccessResponse(
+      { accessToken: tokens.accessToken },
+      HttpResponseMessage.OK,
     );
-    return tokens;
-  }
-
-  // Mock OTP functions
-  private async sendOtp(email: string) {
-    // Mock implementation
-    console.log(`OTP sent to ${email}`);
-    return true;
-  }
-
-  async verifyOtp(email: string, otp: string) {
-    // Mock implementation
-    console.log(`Verifying OTP ${otp} for ${email}`);
-    return true;
   }
 }

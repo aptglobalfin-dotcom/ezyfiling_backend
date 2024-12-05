@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 
 import { AppModule } from './modules/app/app.module';
-import { VersioningType } from '@nestjs/common';
+import { ValidationPipe, VersioningType } from '@nestjs/common';
 
 // Bootstrap function to initialize the application
 async function bootstrap() {
@@ -13,6 +13,9 @@ async function bootstrap() {
 
   // Use Helmet for basic security headers
   app.use(helmet());
+
+  // Enable ValidationPipe globally for request validation
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
   // Set a global prefix for all routes, excluding the root and health check routes
   // Set global prefix for all routes

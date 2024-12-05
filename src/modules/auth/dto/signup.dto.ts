@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsString, MinLength } from 'class-validator';
 
 export class SignUpDto {
   @IsString()
@@ -6,9 +6,6 @@ export class SignUpDto {
 
   @IsString()
   lastName: string;
-
-  @IsEmail()
-  email: string;
 
   @IsString()
   @MinLength(6)

@@ -23,6 +23,9 @@ export class User extends Document {
 
   @Prop()
   refreshToken?: string;
+
+  @Prop({ default: false })
+  isEmailVerified: boolean;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
