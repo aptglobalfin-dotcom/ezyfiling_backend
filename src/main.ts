@@ -19,7 +19,7 @@ async function bootstrap() {
 
   // Set a global prefix for all routes, excluding the root and health check routes
   // Set global prefix for all routes
-  app.setGlobalPrefix('api', { exclude: ['/', '/health'] });
+  app.setGlobalPrefix('apt-be/api', { exclude: ['/', '/health'] });
 
   // Enable versioning for the API routes
   app.enableVersioning({
