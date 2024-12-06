@@ -23,7 +23,7 @@ pipeline {
         }
         stage('Checkout Repo') {
             steps {
-                checkout scmGit(branches: [[name: '*/develop']], extensions: [], userRemoteConfigs: [[credentialsId: 'github', url: 'https://github.com/antinolabs/apt-global-fincon-backend.']])
+                checkout scmGit(branches: [[name: '*/develop']], extensions: [], userRemoteConfigs: [[credentialsId: 'github', url: 'https://github.com/antinolabs/apt-global-fincon-backend.git']])
             }
         }
         stage('Build Docker Image') {
