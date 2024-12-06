@@ -29,7 +29,7 @@ spec:
               memory: "896Mi"
               cpu: "800m"
         ports:
-        - containerPort: 3000
+        - containerPort: 5000
 
 ---
 apiVersion: v1
@@ -41,6 +41,10 @@ spec:
   type: ClusterIP
   ports:
   - port: 5050
+<<<<<<< HEAD
     targetPort: 3000
+=======
+    targetPort: 5000
+>>>>>>> develop
   selector:
     app: apt-be-dev
