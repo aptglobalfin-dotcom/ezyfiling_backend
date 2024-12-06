@@ -18,7 +18,7 @@ pipeline {
         stage('Clone GitHub Repository') {
             steps {
                 git branch: 'develop', credentialsId: 'github', url: 'https://github.com/antinolabs/apt-global-fincon-backend.git'
-                sh 'chmod -R 777 /var/lib/jenkins/workspace/*'
+                // sh 'chmod -R 777 /var/lib/jenkins/workspace/*'
             }
         }
         stage('Checkout Repo') {
