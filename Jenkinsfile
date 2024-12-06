@@ -51,7 +51,7 @@ pipeline {
             steps {
                 script {
 	                //sh "kubectl --kubeconfig=${KUBECONFIG_PATH} delete -f /var/lib/jenkins/workspace/hcl-be/deployment.yaml"		
-                    sh "kubectl --kubeconfig=${KUBECONFIG_PATH} apply -f /var/lib/jenkins/workspace/apt-be/deployment.yaml"
+                    sh "kubectl --kubeconfig=${KUBECONFIG_PATH} apply -f /var/lib/jenkins/workspace/apt-be-dev/deployment.yaml"
                 }
             }
         }        
