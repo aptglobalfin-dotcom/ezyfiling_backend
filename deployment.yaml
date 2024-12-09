@@ -40,11 +40,7 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-  - port: 5050
-<<<<<<< HEAD
-    targetPort: 3000
-=======
-    targetPort: 5000
->>>>>>> develop
+    - port: 5050
+      targetPort: 5000 
   selector:
     app: apt-be-dev
