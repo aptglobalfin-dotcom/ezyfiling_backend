@@ -41,6 +41,10 @@ spec:
   type: ClusterIP
   ports:
   - port: 5050
+<<<<<<< HEAD
+    targetPort: 3000
+=======
     targetPort: 5000
+>>>>>>> develop
   selector:
     app: apt-be-dev

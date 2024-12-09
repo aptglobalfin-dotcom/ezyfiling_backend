@@ -1,18 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
-export type UserDocument = User & Document;
-
 @Schema({ timestamps: true })
-export class User {
-  @Prop({ required: true })
+export class User extends Document {
+  @Prop({ required: true, unique: true })
   email: string;
-
-  @Prop()
-  password?: string;
-
-  @Prop()
-  googleId?: string;
 
   @Prop()
   firstName?: string;
@@ -20,8 +12,17 @@ export class User {
   @Prop()
   lastName?: string;
 
+  @Prop({ default: null })
+  password?: string;
+
   @Prop()
-  picture?: string;
+  googleId: string;
+
+  @Prop()
+  image?: string;
+
+  @Prop()
+  refreshToken?: string;
 
   @Prop({ default: false })
   isEmailVerified: boolean;
