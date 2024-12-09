@@ -16,20 +16,20 @@ spec:
         app: apt-be-dev
     spec:
       containers:
-      - name: apt-be-dev
-        envFrom:
-        - configMapRef:
-            name: apt-be-configmap
-        image: asia-south1-docker.pkg.dev/antino-dev/antino-dev/apt-be-dev
-        resources:
+        - name: apt-be-dev
+          envFrom:
+            - configMapRef:
+                name: apt-be-configmap
+          image: asia-south1-docker.pkg.dev/antino-dev/antino-dev/apt-be-dev
+          resources:
             requests:
               memory: "528Mi"
               cpu: "200m"
             limits:
               memory: "896Mi"
               cpu: "800m"
-        ports:
-        - containerPort: 5000
+          ports:
+            - containerPort: 5000
 
 ---
 apiVersion: v1
