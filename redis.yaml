@@ -43,7 +43,6 @@ metadata:
 spec:
   ports:
     - port: 6380
-      targetPort: 6379
-  clusterIP: None 
+      targetPort: 6379 
   selector:
     app: redis
