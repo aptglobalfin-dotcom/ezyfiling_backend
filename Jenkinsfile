@@ -52,6 +52,7 @@ pipeline {
                 script {
 	            sh "kubectl --kubeconfig=${KUBECONFIG_PATH} delete -f /var/lib/jenkins/workspace/apt-be-dev/deployment.yaml"		
                     sh "kubectl --kubeconfig=${KUBECONFIG_PATH} apply -f /var/lib/jenkins/workspace/apt-be-dev/deployment.yaml"
+		    sh "kubectl --kubeconfig=${KUBECONFIG_PATH} delete -f /var/lib/jenkins/workspace/apt-be-dev/redis.yaml"	
 		    sh "kubectl --kubeconfig=${KUBECONFIG_PATH} apply -f /var/lib/jenkins/workspace/apt-be-dev/redis.yaml"
 		    sh "kubectl --kubeconfig=${KUBECONFIG_PATH} apply -f /var/lib/jenkins/workspace/apt-be-dev/mongodb-pvc.yaml"
 		    sh "kubectl --kubeconfig=${KUBECONFIG_PATH} apply -f /var/lib/jenkins/workspace/apt-be-dev/mongodb-dep.yaml"
