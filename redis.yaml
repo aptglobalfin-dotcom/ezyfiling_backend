@@ -10,7 +10,7 @@ spec:
   selector:
     matchLabels:
       app: redis
-  serviceName: redis
+  serviceName: "redis"  
   template:
     metadata:
       labels:
@@ -20,18 +20,19 @@ spec:
       - name: redis
         image: redis:latest
         ports:
-        - containerPort: 6379
+        - containerPort: 6379  
         volumeMounts:
         - name: redis-data
-          mountPath: /data
+          mountPath: /data 
   volumeClaimTemplates:
   - metadata:
-      name: redis-data
+      name: redis-data  
     spec:
       accessModes: ["ReadWriteOnce"]
       resources:
         requests:
-          storage: 1Gi
+          storage: 1Gi  
+
 ---
 apiVersion: v1
 kind: Service
@@ -42,7 +43,8 @@ metadata:
     app: redis
 spec:
   ports:
-    - port: 6381
-      targetPort: 6379 
+    - port: 6380      
+      targetPort: 6379
   selector:
     app: redis
+  clusterIP: None  
