@@ -18,6 +18,7 @@ import { SignUpDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
 import { RedisService } from '../../services/redis/redis.service';
 import { IVerificationTokenPayload } from './interfaces/verfication-token';
+import { IPasswordResetPayload } from './interfaces/password-reset-token';
 // import { generateSixDigitOtp } from 'src/utils/otp/otp';
 @Injectable()
 export class AuthService {
@@ -308,10 +309,15 @@ export class AuthService {
       throw new BadRequestException('Invalid OTP');
     }
 
-    const resetToken = await this.jwtService.signAsync(
-      { email, type: 'password-reset' },
-      { expiresIn: '15m' },
-    );
+    const resetTokenPayload: IPasswordResetPayload = {
+      email,
+      type: 'password-reset',
+    };
+
+    const resetToken = await this.jwtService.signAsync(resetTokenPayload, {
+      secret: this.jwtSecret,
+      expiresIn: this.jwtExpiresIn,
+    });
 
     await this.redisService.deleteOtp(email);
 
@@ -320,7 +326,10 @@ export class AuthService {
 
   async resetPasswordWithToken(resetToken: string, newPassword: string) {
     try {
-      const payload = await this.jwtService.verifyAsync(resetToken);
+      const payload: IPasswordResetPayload = await this.jwtService.verifyAsync(
+        resetToken,
+        { secret: this.jwtSecret },
+      );
       if (payload.type !== 'password-reset') {
         throw new BadRequestException('Invalid reset token');
       }
