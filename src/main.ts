@@ -1,10 +1,10 @@
 // Import necessary modules from Nest.js core and common packages
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
+import { ValidationPipe, VersioningType } from '@nestjs/common';
 import helmet from 'helmet';
 
 import { AppModule } from './modules/app/app.module';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
 
 // Bootstrap function to initialize the application
 async function bootstrap() {

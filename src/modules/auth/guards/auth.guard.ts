@@ -3,6 +3,7 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
+  Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
@@ -17,6 +18,8 @@ import { NetworkAuthorizationException } from '../../../common/exceptions/networ
 // This guard is responsible for protecting routes by ensuring that only authenticated users can access them.
 @Injectable()
 export class AuthGuard implements CanActivate {
+  private readonly logger = new Logger(AuthGuard.name);
+
   private accessTokenSecret: string;
 
   constructor(
@@ -49,7 +52,7 @@ export class AuthGuard implements CanActivate {
       const payload = await this.jwtService.verifyAsync(token, {
         secret: this.accessTokenSecret,
       });
-      console.log('payload :>> ', payload);
+      this.logger.log('payload :>> ', payload);
       // Attaches the payload to the request object for use in route handlers.
       request['user'] = payload;
     } catch {

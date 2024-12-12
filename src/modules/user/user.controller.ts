@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
-import { UserService } from './user.service';
-import { ExtractUserId } from 'src/common/decorators/extract-userid';
+import { UserService } from './services/user.service';
+import { ExtractUserId } from '../../common/decorators/extract-userid';
 
 @Controller({
   version: '1',

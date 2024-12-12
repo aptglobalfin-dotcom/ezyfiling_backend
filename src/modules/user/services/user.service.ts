@@ -1,12 +1,20 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { User } from './schemas/user.schema';
+import { User } from '../schemas/user.schema';
+import { LoginLogService } from './login-log.service';
 
 @Injectable()
 export class UserService {
-  constructor(@InjectModel(User.name) private userModel: Model<User>) {}
+  constructor(
+    @InjectModel(User.name) private userModel: Model<User>,
+    private loginLogService: LoginLogService,
+  ) {}
 
   async findByEmail(email: string): Promise<User | null> {
     return this.userModel.findOne({ email });
@@ -26,24 +34,19 @@ export class UserService {
     return user.save();
   }
 
-  async findOrCreateGoogleUser(googleUserData: {
-    email: string;
-    firstName: string;
-    lastName: string;
-    picture: string;
-    googleId: string;
-  }): Promise<User> {
-    let user = await this.findByEmail(googleUserData.email);
-
+  async findById(id: string): Promise<any> {
+    const user = await this.userModel
+      .findById(id)
+      .select('-password -refreshToken')
+      .exec();
     if (!user) {
-      user = await this.createGoogleUser(googleUserData);
+      throw new NotFoundException('User not found');
     }
-
-    return user;
-  }
-
-  async findById(id: string): Promise<User | null> {
-    return this.userModel.findById(id).select('-password -ref').exec();
+    const lastLoginLogs = await this.loginLogService.getLoginLogs(id);
+    return {
+      user,
+      lastLoginLogs,
+    };
   }
 
   async updateRefreshToken(

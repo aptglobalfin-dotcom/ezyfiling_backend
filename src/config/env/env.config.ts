@@ -12,4 +12,7 @@ export default () => ({
   googleCallbackUrl: process.env.GOOGLE_CALLBACK_URL,
   redisHost: process.env.REDIS_HOST,
   redisPort: process.env.REDIS_PORT,
+  sendGridApiKey: process.env.SENDGRID_API_KEY,
+  sendGridFromEmail: process.env.SENDGRID_FROM_EMAIL,
+  aesKey: process.env.AES_KEY,
 });

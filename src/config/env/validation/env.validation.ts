@@ -20,4 +20,7 @@ export default () => ({
   GOOGLE_CALLBACK_URL: Joi.string().required(),
   REDIS_HOST: Joi.string().required(),
   REDIS_PORT: Joi.number().required(),
+  SENDGRID_API_KEY: Joi.string().required(),
+  SENDGRID_FROM_EMAIL: Joi.string().required(),
+  AES_KEY: Joi.string().required(),
 });

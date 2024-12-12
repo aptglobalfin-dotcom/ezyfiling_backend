@@ -21,12 +21,12 @@ export class RedisService {
     this.defaultTtl = Number(this.configService.get<string>('defaultTtl'));
   }
 
-  async setOtp(email: string, otp: string, expirySeconds: number = 300) {
+  async setOtp(key: string, otp: string, expirySeconds: number = 300) {
     this.logger.debug(
-      `Setting OTP for email: ${email}, OTP: ${otp}, Expiry: ${expirySeconds} seconds`,
+      `Setting OTP for key: ${key}, OTP: ${otp}, Expiry: ${expirySeconds} seconds`,
     );
-    await this.redisClient.set(`otp:${email}`, otp, 'EX', expirySeconds);
-    this.logger.debug(`OTP set successfully for email: ${email}`);
+    await this.redisClient.set(`otp:${key}`, otp, 'EX', expirySeconds);
+    this.logger.debug(`OTP set successfully for key: ${key}`);
   }
 
   async getOtp(email: string): Promise<string | null> {
@@ -42,5 +42,28 @@ export class RedisService {
     this.logger.debug(`Deleting OTP for email: ${email}`);
     await this.redisClient.del(`otp:${email}`);
     this.logger.debug(`OTP deleted successfully for email: ${email}`);
+  }
+
+  async get(key: string): Promise<string | null> {
+    try {
+      const value = await this.redisClient.get(key);
+      return value;
+    } catch (error) {
+      this.logger.error(`Error getting key ${key}:`, error);
+      throw error;
+    }
+  }
+
+  async set(key: string, value: string, ttl?: number): Promise<void> {
+    try {
+      if (ttl) {
+        await this.redisClient.set(key, value, 'EX', ttl);
+      } else {
+        await this.redisClient.set(key, value);
+      }
+    } catch (error) {
+      this.logger.error(`Error setting key ${key}:`, error);
+      throw error;
+    }
   }
 }

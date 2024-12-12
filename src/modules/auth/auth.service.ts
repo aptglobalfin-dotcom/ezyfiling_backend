@@ -1,27 +1,31 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
-  InternalServerErrorException,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { JsonWebTokenError, JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { OAuth2Client, TokenPayload } from 'google-auth-library';
 import * as bcrypt from 'bcrypt';
 
-import { UserService } from '../user/user.service';
+import { UserService } from '../user/services/user.service';
 import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
-import { SignUpDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
 import { RedisService } from '../../services/redis/redis.service';
-import { IVerificationTokenPayload } from './interfaces/verfication-token';
+import { MailService } from '../../services/mail/mail.service';
 import { IPasswordResetPayload } from './interfaces/password-reset-token';
+import { SendOtpDto } from './dto/send-otp.dto';
+import { hashPassword } from '../../utils/password/hash-password';
+import { IVerificationTokenPayload } from './interfaces/verification-token';
+import { LoginLogService } from '../user/services/login-log.service';
+import { CreateLoginLogDto } from './dto/create-login-log.dto';
 // import { generateSixDigitOtp } from 'src/utils/otp/otp';
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private googleClient: OAuth2Client;
   private readonly googleClientId: string;
   private readonly googleClientSecret: string;
@@ -36,6 +40,8 @@ export class AuthService {
     private jwtService: JwtService,
     private configService: ConfigService,
     private redisService: RedisService,
+    private readonly mailService: MailService,
+    private loginLogService: LoginLogService,
   ) {
     this.googleClientId = this.configService.get('googleClientId');
     this.googleClientSecret = this.configService.get('googleClientSecret');
@@ -53,7 +59,7 @@ export class AuthService {
     });
   }
 
-  async verifyGoogleToken(code: string) {
+  async verifyGoogleToken(code: string): Promise<TokenPayload> {
     try {
       // Get tokens from Google using the authorization code
       const { tokens } = await this.googleClient.getToken(code);
@@ -65,71 +71,56 @@ export class AuthService {
       });
 
       const payload: TokenPayload = ticket.getPayload();
+
+      this.logger.debug('Google payload:', payload);
+
       if (!payload) {
         throw new UnauthorizedException('Invalid token payload');
       }
 
-      // // Mock Google payload for development
-      // const payload: TokenPayload | any = {
-      //   email: 'user1@example.com',
-      //   given_name: 'John',
-      //   family_name: 'Doe',
-      //   picture: 'https://example.com/profile.jpg',
-      //   sub: '12345678901234567890', // Google's unique identifier
-      //   email_verified: true,
-      //   locale: 'en',
-      // };
-
-      console.log('payload :>> ', payload);
-
-      // Find or create user in database
-      const user = await this.userService.findOrCreateGoogleUser({
-        email: payload.email,
-        firstName: payload.given_name,
-        lastName: payload.family_name,
-        picture: payload.picture,
-        googleId: payload.sub,
-      });
-
-      // console.log('User:', user);
-      // const user: any = {
-      //   _id: '674d9fedea947834ace0c1c8',
-      //   email: 'vinayk180323@gmail.com',
-      //   createdAt: new Date('2024-12-02T11:54:21.402Z'),
-      //   updatedAt: new Date('2024-12-02T11:54:21.402Z'),
-      //   version: 0,
-      // };
-      console.log('user id :>> ', user._id);
-      console.log('user :>> ', user);
-
-      // Generate application tokens
-      const appTokens = await this.generateTokens(
-        user?._id as string,
-        user.email,
-      );
-
-      return getSuccessResponse(
-        {
-          user: {
-            email: user.email,
-          },
-          ...appTokens,
-        },
-        HttpResponseMessage.OK,
-      );
+      this.logger.log('payload :>> ', payload);
+      return payload;
     } catch (error) {
-      console.error('Google auth error:', error);
-      throw new UnauthorizedException('Failed to authenticate with Google');
+      this.logger.error('Google auth error:', error);
+      throw new UnauthorizedException('Failed to verify with Google');
     }
   }
 
+  async handleGoogleAuth(token: string) {
+    const googleUserData = await this.verifyGoogleToken(token);
+
+    // Check if user exists
+    const existingUser = await this.userService.findByEmail(
+      googleUserData.email,
+    );
+
+    if (existingUser) {
+      // Handle login flow
+      return getSuccessResponse(
+        await this.generateTokens(existingUser.id, existingUser.email),
+        HttpResponseMessage.OK,
+      );
+    }
+
+    // Handle signup flow
+    const newUser = await this.userService.create({
+      email: googleUserData.email,
+      fullName: googleUserData.name,
+    });
+
+    return getSuccessResponse(
+      await this.generateTokens(newUser.id, newUser.email),
+      HttpResponseMessage.OK,
+    );
+  }
+
   private async generateTokens(userId: string, email: string) {
-    console.log('userId:', userId);
-    console.log('email:', email);
-    console.log('this.jwtSecret:', this.jwtSecret);
-    console.log('this.jwtExpiresIn:', this.jwtExpiresIn);
-    console.log('this.jwtRefreshSecret:', this.jwtRefreshSecret);
-    console.log('this.jwtRefreshExpiresIn:', this.jwtRefreshExpiresIn);
+    // this.logger.log('userId:', userId);
+    // this.logger.log('email:', email);
+    // this.logger.log('this.jwtSecret:', this.jwtSecret);
+    // this.logger.log('this.jwtExpiresIn:', this.jwtExpiresIn);
+    // this.logger.log('this.jwtRefreshSecret:', this.jwtRefreshSecret);
+    // this.logger.log('this.jwtRefreshExpiresIn:', this.jwtRefreshExpiresIn);
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(
         { sub: userId, email },
@@ -150,100 +141,92 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  async sendOtp(email: string) {
+  async sendOtp(sendOtpDto: SendOtpDto) {
     // const otp = generateSixDigitOtp();
     const otp = '123456';
-    await this.redisService.setOtp(email, otp);
-
-    // Here implement your email sending logic
-    // For example using nodemailer or any email service
-
-    return getSuccessResponse(
-      { message: 'OTP sent successfully' },
-      HttpResponseMessage.OK,
-    );
-  }
-
-  async verifyOtp(email: string, otp: string) {
-    try {
-      const storedOtp = await this.redisService.getOtp(email);
-      console.log('Stored OTP:', storedOtp);
-
-      // Check if OTP has expired
-      if (storedOtp === null) {
-        throw new BadRequestException('OTP has expired');
-      }
-
-      // Check if OTP matches
-      if (storedOtp !== otp) {
-        throw new BadRequestException('Invalid OTP');
-      }
-
-      // Delete OTP from Redis
-      await this.redisService.deleteOtp(email);
-      console.log('OTP deleted from Redis');
-
-      // Generate verification token
-      const verificationToken = await this.jwtService.signAsync(
-        { email, verified: true },
-        { expiresIn: '15m', secret: this.jwtSecret },
-      );
-
-      return getSuccessResponse({ verificationToken }, HttpResponseMessage.OK);
-    } catch (error) {
-      console.error('Error verifying OTP:', error);
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-      throw new InternalServerErrorException(
-        'An unexpected error occurred while verifying OTP',
-      );
+    const user = await this.userService.findByEmail(sendOtpDto.email);
+    if (user) {
+      throw new NotFoundException('Email already exists');
     }
+    const hashedPassword = await hashPassword(sendOtpDto.password);
+
+    const verificationTokenPayload: IVerificationTokenPayload = {
+      fullName: sendOtpDto.fullName,
+      email: sendOtpDto.email,
+      mobileNumber: sendOtpDto.mobileNumber,
+      password: hashedPassword,
+    };
+    const token = await this.jwtService.signAsync(verificationTokenPayload, {
+      secret: this.jwtSecret,
+      expiresIn: this.jwtExpiresIn,
+      audience: 'signup',
+    });
+
+    // Store OTP in Redis with token as key
+    await this.redisService.setOtp(token, otp);
+
+    // Send OTP via email
+    // await this.mailService.sendOtpEmail(sendOtpDto.email, otp);
+
+    return getSuccessResponse({ token }, HttpResponseMessage.OK);
   }
 
-  async signUp(signUpDto: SignUpDto, verificationToken: string) {
+  async verifyOtp(verificationToken: string, submittedOtp: string) {
     try {
-      // Verify the verification token
-      if (!verificationToken) {
-        throw new BadRequestException('Verification token is required');
-      }
-      const payload: IVerificationTokenPayload =
+      const decoded: IVerificationTokenPayload =
         await this.jwtService.verifyAsync(verificationToken, {
           secret: this.jwtSecret,
         });
-      console.log('payload :>> ', payload);
-      if (!payload.verified) {
-        throw new BadRequestException('Invalid verification token');
+
+      // Get OTP from Redis using token
+      const storedOtp = await this.redisService.getOtp(verificationToken);
+
+      // Check if OTP exists in Redis (expired case)
+      if (!storedOtp) {
+        throw new UnauthorizedException(
+          'OTP has expired. Please request a new one.',
+        );
       }
 
-      const hashedPassword = await bcrypt.hash(signUpDto.password, 10);
+      // Compare submitted OTP with stored OTP (wrong OTP case)
+      if (storedOtp !== submittedOtp) {
+        throw new UnauthorizedException('Invalid OTP. Please try again.');
+      }
+
+      // Delete OTP from Redis after successful verification
+      await this.redisService.deleteOtp(verificationToken);
+
       const user = await this.userService.create({
-        ...signUpDto,
-        email: payload.email,
-        password: hashedPassword,
-        isEmailVerified: true,
+        fullName: decoded.fullName,
+        email: decoded.email,
+        mobileNumber: decoded.mobileNumber,
+        password: decoded.password,
       });
 
-      return getSuccessResponse(user, HttpResponseMessage.CREATED);
+      return getSuccessResponse(user, HttpResponseMessage.OK);
     } catch (error) {
-      console.error('Error signing up:', error);
-      if (error.name === 'TokenExpiredError') {
-        throw new BadRequestException('Verification token has expired');
+      this.logger.error('Error verifying OTP:', error);
+
+      if (error instanceof JsonWebTokenError) {
+        throw new UnauthorizedException(
+          'Invalid or expired verification token',
+        );
       }
-      if (
-        error instanceof ConflictException ||
-        error instanceof BadRequestException
-      ) {
-        throw error;
-      }
-      throw new InternalServerErrorException('Something went wrong');
+
+      throw error;
     }
   }
 
   async login(loginDto: LoginDto) {
-    const user = await this.userService.findByEmail(loginDto.email);
+    const user: any = await this.userService.findByEmail(loginDto.email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    if (!user.password) {
+      throw new UnauthorizedException(
+        'Please login with Google or set a password',
+      );
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -259,6 +242,16 @@ export class AuthService {
       user._id.toString(),
       tokens.refreshToken,
     );
+    const loginLogPayload: CreateLoginLogDto = {
+      userId: user.id,
+      ipAddress: loginDto.ipAddress,
+      userAgent: loginDto.userAgent,
+      deviceType: loginDto.deviceType,
+      browser: loginDto.browser,
+      location: loginDto.location,
+    };
+    await this.loginLogService.createLoginLog(loginLogPayload);
+
     return getSuccessResponse(tokens, HttpResponseMessage.OK);
   }
 
@@ -269,10 +262,7 @@ export class AuthService {
     }
 
     const tokens = await this.generateTokens(user._id.toString(), user.email);
-    // await this.userService.updateRefreshToken(
-    //   user._id.toString(),
-    //   tokens.refreshToken,
-    // );
+
     return getSuccessResponse(
       { accessToken: tokens.accessToken },
       HttpResponseMessage.OK,
@@ -289,8 +279,8 @@ export class AuthService {
     const otp = '123456';
     await this.redisService.setOtp(email, otp);
 
-    // Here implement your email sending logic
-    // await this.emailService.sendOtp(email, otp);
+    // Send OTP via email
+    await this.mailService.sendPasswordResetEmail(email, otp);
 
     return getSuccessResponse(
       { message: 'OTP sent successfully' },

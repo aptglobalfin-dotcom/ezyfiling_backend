@@ -1,11 +1,18 @@
-import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
 
-export class VerifyOtpDto {
-  @IsEmail()
+export class SendOtpDto {
+  @IsString()
   @IsNotEmpty()
+  fullName: string;
+
+  @IsEmail()
   email: string;
 
   @IsString()
-  @Length(6, 6)
-  otp: string;
+  @IsNotEmpty()
+  mobileNumber: string;
+
+  @IsString()
+  @IsNotEmpty()
+  password: string;
 }

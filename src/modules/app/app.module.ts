@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
-
+import { JwtModule } from '@nestjs/jwt';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import * as Joi from 'joi';
@@ -11,10 +12,12 @@ import envValidation from '../../config/env/validation/env.validation';
 import configuration from '../../config/env/env.config';
 import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
-import { JwtModule } from '@nestjs/jwt';
-import { APP_GUARD } from '@nestjs/core';
-import { AuthGuard } from '../auth/gurds/auth.guard';
-import { RedisModule } from 'src/services/redis/redis.module';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { RedisModule } from '../../services/redis/redis.module';
+import { MailModule } from '../../services/mail/mail.module';
+import { EncryptionInterceptor } from '../../common/interceptors/encryption.interceptor';
+import { EncryptionModule } from '../../services/encryption/encryption.module';
+import { EncryptionExceptionFilter } from '../../common/exceptions/filter/global-exception.filter';
 
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
@@ -37,12 +40,22 @@ import { RedisModule } from 'src/services/redis/redis.module';
     UserModule,
     AuthModule,
     RedisModule,
+    MailModule,
+    EncryptionModule,
   ],
   controllers: [AppController],
   providers: [
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: EncryptionInterceptor,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: EncryptionExceptionFilter,
     },
     AppService,
   ],
