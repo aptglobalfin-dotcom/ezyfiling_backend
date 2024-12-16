@@ -15,4 +15,7 @@ export default () => ({
   sendGridApiKey: process.env.SENDGRID_API_KEY,
   sendGridFromEmail: process.env.SENDGRID_FROM_EMAIL,
   aesKey: process.env.AES_KEY,
+  gcpProjectId: process.env.GCP_PROJECT_ID,
+  gcpKeyFile: process.env.GCP_KEY_FILE,
+  gcpBucketName: process.env.GCP_BUCKET_NAME,
 });

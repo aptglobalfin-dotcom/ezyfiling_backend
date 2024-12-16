@@ -18,6 +18,8 @@ import { MailModule } from '../../services/mail/mail.module';
 import { EncryptionInterceptor } from '../../common/interceptors/encryption.interceptor';
 import { EncryptionModule } from '../../services/encryption/encryption.module';
 import { EncryptionExceptionFilter } from '../../common/exceptions/filter/global-exception.filter';
+import { TicketModule } from '../ticket/ticket.module';
+import { AttachmentModule } from '../attachment/attachment.module';
 
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
@@ -42,6 +44,8 @@ import { EncryptionExceptionFilter } from '../../common/exceptions/filter/global
     RedisModule,
     MailModule,
     EncryptionModule,
+    TicketModule,
+    AttachmentModule,
   ],
   controllers: [AppController],
   providers: [

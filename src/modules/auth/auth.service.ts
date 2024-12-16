@@ -237,11 +237,8 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const tokens = await this.generateTokens(user._id.toString(), user.email);
-    await this.userService.updateRefreshToken(
-      user._id.toString(),
-      tokens.refreshToken,
-    );
+    const tokens = await this.generateTokens(user.id, user.email);
+    await this.userService.updateRefreshToken(user.id, tokens.refreshToken);
     const loginLogPayload: CreateLoginLogDto = {
       userId: user.id,
       ipAddress: loginDto.ipAddress,
@@ -256,6 +253,7 @@ export class AuthService {
   }
 
   async refreshToken(refreshToken: string) {
+    console.log('refreshToken', refreshToken);
     const user = await this.userService.findByRefreshToken(refreshToken);
     if (!user) {
       throw new UnauthorizedException('Invalid refresh token');
@@ -280,7 +278,7 @@ export class AuthService {
     await this.redisService.setOtp(email, otp);
 
     // Send OTP via email
-    await this.mailService.sendPasswordResetEmail(email, otp);
+    // await this.mailService.sendPasswordResetEmail(email, otp);
 
     return getSuccessResponse(
       { message: 'OTP sent successfully' },

@@ -23,4 +23,7 @@ export default () => ({
   SENDGRID_API_KEY: Joi.string().required(),
   SENDGRID_FROM_EMAIL: Joi.string().required(),
   AES_KEY: Joi.string().required(),
+  GCP_PROJECT_ID: Joi.string().required(),
+  GCP_KEY_FILE: Joi.string().required(),
+  GCP_BUCKET_NAME: Joi.string().required(),
 });

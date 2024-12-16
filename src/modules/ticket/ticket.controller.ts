@@ -1,0 +1,103 @@
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  Patch,
+  Query,
+} from '@nestjs/common';
+import { TicketService } from './ticket.service';
+import { CreateTicketDto } from './dto/create-ticket.dto';
+import { CreateChatMessageDto } from './dto/create-chat.dto';
+import { ExtractUserId } from '../../common/decorators/extract-userid';
+import { TicketStatus } from 'src/common/enums/ticket.enum';
+import { UpdateTicketStatusDto } from './dto/update-ticket-status.dto';
+
+@Controller({
+  path: 'tickets',
+  version: '1',
+})
+export class TicketController {
+  constructor(private readonly ticketService: TicketService) {}
+
+  @Post()
+  async createTicket(
+    @ExtractUserId() userId: string,
+    @Body() createTicketDto: CreateTicketDto,
+  ) {
+    return this.ticketService.createTicket(userId, createTicketDto);
+  }
+
+  @Get('assigned')
+  async getAssignedTickets(
+    @ExtractUserId() userId: string,
+    @Query('status') status?: TicketStatus,
+  ) {
+    return this.ticketService.getAssignedTickets(userId, status);
+  }
+
+  @Get(':ticketId')
+  async getTicketById(
+    @Param('ticketId') ticketId: string,
+    @ExtractUserId() userId: string,
+  ) {
+    return this.ticketService.getTicketById(ticketId, userId);
+  }
+
+  @Post('chat')
+  async addChatMessage(
+    @ExtractUserId() userId: string,
+    @Body() createChatDto: CreateChatMessageDto,
+  ) {
+    return this.ticketService.addChatMessage(userId, createChatDto);
+  }
+
+  @Get(':ticketId/chats')
+  async getTicketChats(
+    @Param('ticketId') ticketId: string,
+    @ExtractUserId() userId: string,
+  ) {
+    return this.ticketService.getTicketChats(ticketId, userId);
+  }
+
+  @Patch(':ticketId/status')
+  async updateStatus(
+    @Param('ticketId') ticketId: string,
+    @Body() updateStatusDto: UpdateTicketStatusDto,
+    @ExtractUserId() userId: string,
+  ) {
+    return this.ticketService.updateTicketStatus(
+      ticketId,
+      updateStatusDto.status,
+      userId,
+    );
+  }
+
+  @Patch(':ticketId/assign')
+  async reassignTicket(
+    @Param('ticketId') ticketId: string,
+    @Body('assigneeId') assigneeId: string,
+    @ExtractUserId() userId: string,
+  ) {
+    return this.ticketService.reassignTicket(ticketId, assigneeId, userId);
+  }
+
+  @Get(':ticketId/logs')
+  async getTicketLogs(
+    @Param('ticketId') ticketId: string,
+    @ExtractUserId() userId: string,
+  ) {
+    return this.ticketService.getTicketLogs(ticketId, userId);
+  }
+
+  @Get()
+  async getTickets(
+    @ExtractUserId() userId: string,
+    @Query('status') status?: TicketStatus,
+    @Query('type') type?: string,
+    @Query('service') service?: string,
+  ) {
+    return this.ticketService.getTickets(userId, { status, type, service });
+  }
+}

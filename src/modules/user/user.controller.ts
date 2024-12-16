@@ -4,7 +4,7 @@ import { ExtractUserId } from '../../common/decorators/extract-userid';
 
 @Controller({
   version: '1',
-  path: 'user',
+  path: 'users',
 })
 export class UserController {
   constructor(private readonly userService: UserService) {}

@@ -2,8 +2,10 @@ import { Controller, Get, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { MailService } from './mail.service';
 import { Public } from '../../common/decorators/public.decorator';
+import { SkipEncryption } from 'src/common/decorators/scip-encryption.decorator';
 
 @Public()
+@SkipEncryption()
 @Controller({
   path: 'mail-preview',
   version: '1',

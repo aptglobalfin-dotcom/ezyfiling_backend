@@ -8,6 +8,8 @@ import { Model } from 'mongoose';
 
 import { User } from '../schemas/user.schema';
 import { LoginLogService } from './login-log.service';
+import { getSuccessResponse } from '../../../utils/response/success.response';
+import { HttpResponseMessage } from '../../../common/enums/http-response-message';
 
 @Injectable()
 export class UserService {
@@ -43,10 +45,13 @@ export class UserService {
       throw new NotFoundException('User not found');
     }
     const lastLoginLogs = await this.loginLogService.getLoginLogs(id);
-    return {
-      user,
-      lastLoginLogs,
-    };
+    return getSuccessResponse(
+      {
+        user,
+        lastLoginLogs,
+      },
+      HttpResponseMessage.OK,
+    );
   }
 
   async updateRefreshToken(
