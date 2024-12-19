@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import * as Joi from 'joi';
@@ -15,9 +15,9 @@ import { AuthModule } from '../auth/auth.module';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { RedisModule } from '../../services/redis/redis.module';
 import { MailModule } from '../../services/mail/mail.module';
-import { EncryptionInterceptor } from '../../common/interceptors/encryption.interceptor';
+// import { EncryptionInterceptor } from '../../common/interceptors/encryption.interceptor';
 import { EncryptionModule } from '../../services/encryption/encryption.module';
-import { EncryptionExceptionFilter } from '../../common/exceptions/filter/global-exception.filter';
+// import { EncryptionExceptionFilter } from '../../common/exceptions/filter/global-exception.filter';
 import { TicketModule } from '../ticket/ticket.module';
 import { AttachmentModule } from '../attachment/attachment.module';
 
@@ -53,14 +53,14 @@ import { AttachmentModule } from '../attachment/attachment.module';
       provide: APP_GUARD,
       useClass: AuthGuard,
     },
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: EncryptionInterceptor,
-    },
-    {
-      provide: APP_FILTER,
-      useClass: EncryptionExceptionFilter,
-    },
+    // {
+    //   provide: APP_INTERCEPTOR,
+    //   useClass: EncryptionInterceptor,
+    // },
+    // {
+    //   provide: APP_FILTER,
+    //   useClass: EncryptionExceptionFilter,
+    // },
     AppService,
   ],
 })
