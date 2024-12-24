@@ -1,0 +1,159 @@
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+
+import { OrgLoginDto } from '../dto/org-login.dto';
+import { OrganizationUser } from '../schemas/organization-user.schema';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { OrgLoginLog } from '../schemas/org-login-log.schema';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { getSuccessResponse } from '../../../utils/response/success.response';
+import { HttpResponseMessage } from '../../../common/enums/http-response-message';
+import { IOrgAuthTokenPayload } from '../interfaces/org-auth-token-payload.interface';
+
+@Injectable()
+export class OrganizationAuthService {
+  private readonly jwtSecret: string;
+  private readonly jwtExpiresIn: string;
+  private readonly jwtRefreshSecret: string;
+  private readonly jwtRefreshExpiresIn: string;
+
+  constructor(
+    @InjectModel(OrganizationUser.name)
+    private readonly orgUserModel: Model<OrganizationUser>,
+    @InjectModel(OrgLoginLog.name)
+    private readonly orgLoginLogModel: Model<OrgLoginLog>,
+
+    private jwtService: JwtService,
+    private configService: ConfigService,
+  ) {
+    this.jwtSecret = this.configService.get('jwtAccessTokenSecret');
+    this.jwtExpiresIn = this.configService.get('jwtAccessTokenExpiresIn');
+    this.jwtRefreshSecret = this.configService.get('jwtRefreshTokenSecret');
+    this.jwtRefreshExpiresIn = this.configService.get(
+      'jwtRefreshTokenSecretExpiresIn',
+    );
+  }
+
+  async login(loginDto: OrgLoginDto) {
+    const user = await this.orgUserModel
+      .findOne({ email: loginDto.email })
+      .populate('roleId')
+      .populate('designationId');
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      loginDto.password,
+      user.password,
+    );
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const tokens = await this.generateTokens(user.id.toString());
+
+    // Update user with new refresh token
+    await this.updateRefreshToken(user.id, tokens.refreshToken);
+
+    // Create login log
+    await this.createLoginLog({
+      userId: user.id,
+      ipAddress: loginDto.ipAddress,
+      userAgent: loginDto.userAgent,
+      deviceType: loginDto.deviceType,
+      browser: loginDto.browser,
+      location: loginDto.location,
+    });
+
+    delete user.password;
+
+    return getSuccessResponse(
+      {
+        user: user,
+        tokens: tokens,
+      },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  async refreshToken(refreshToken: string) {
+    try {
+      // Verify the refresh token
+      const payload: IOrgAuthTokenPayload = await this.jwtService.verifyAsync(
+        refreshToken,
+        {
+          secret: this.jwtRefreshSecret,
+        },
+      );
+
+      const user = await this.orgUserModel.findById(payload.sub);
+      if (!user) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      const tokens = await this.generateTokens(user.id);
+      return getSuccessResponse(tokens, HttpResponseMessage.OK);
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+  }
+
+  private async generateTokens(userId: string) {
+    const [accessToken, refreshToken] = await Promise.all([
+      this.jwtService.signAsync(
+        {
+          sub: userId,
+          type: 'organization',
+        },
+        {
+          secret: this.jwtSecret,
+          expiresIn: this.jwtExpiresIn,
+        },
+      ),
+      this.jwtService.signAsync(
+        {
+          sub: userId,
+          type: 'organization',
+        },
+        {
+          secret: this.jwtRefreshSecret,
+          expiresIn: this.jwtRefreshExpiresIn,
+        },
+      ),
+    ]);
+
+    return {
+      accessToken,
+      refreshToken,
+    };
+  }
+
+  private async createLoginLog(logData: {
+    userId: Types.ObjectId;
+    ipAddress?: string;
+    userAgent?: string;
+    deviceType?: string;
+    browser?: string;
+    location?: {
+      latitude: string;
+      longitude: string;
+    };
+  }) {
+    return await this.orgLoginLogModel.create(logData);
+  }
+
+  private async updateRefreshToken(userId: string, refreshToken: string) {
+    const user = await this.orgUserModel.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+    // Update user with new refresh token
+    await this.orgUserModel.findByIdAndUpdate(user._id, {
+      refreshToken: refreshToken,
+    });
+  }
+}

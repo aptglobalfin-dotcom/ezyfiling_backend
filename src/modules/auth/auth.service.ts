@@ -78,7 +78,7 @@ export class AuthService {
         throw new UnauthorizedException('Invalid token payload');
       }
 
-      this.logger.log('payload :>> ', payload);
+      // this.logger.log('payload :>> ', payload);
       return payload;
     } catch (error) {
       this.logger.error('Google auth error:', error);

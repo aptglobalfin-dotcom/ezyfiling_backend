@@ -52,7 +52,7 @@ export class AuthGuard implements CanActivate {
       const payload = await this.jwtService.verifyAsync(token, {
         secret: this.accessTokenSecret,
       });
-      this.logger.log('payload :>> ', payload);
+      // this.logger.log('payload :>> ', payload);
       // Attaches the payload to the request object for use in route handlers.
       request['user'] = payload;
     } catch {

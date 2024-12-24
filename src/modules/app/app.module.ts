@@ -20,6 +20,8 @@ import { EncryptionModule } from '../../services/encryption/encryption.module';
 // import { EncryptionExceptionFilter } from '../../common/exceptions/filter/global-exception.filter';
 import { TicketModule } from '../ticket/ticket.module';
 import { AttachmentModule } from '../attachment/attachment.module';
+import { ServiceModule } from '../service/service.module';
+import { OrganizationModule } from '../organization/organization.module';
 
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
@@ -46,6 +48,8 @@ import { AttachmentModule } from '../attachment/attachment.module';
     EncryptionModule,
     TicketModule,
     AttachmentModule,
+    ServiceModule,
+    OrganizationModule,
   ],
   controllers: [AppController],
   providers: [

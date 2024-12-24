@@ -11,7 +11,7 @@ import { TicketService } from './ticket.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { CreateChatMessageDto } from './dto/create-chat.dto';
 import { ExtractUserId } from '../../common/decorators/extract-userid';
-import { TicketStatus } from 'src/common/enums/ticket.enum';
+import { TicketStatus } from '../../common/enums/ticket.enum';
 import { UpdateTicketStatusDto } from './dto/update-ticket-status.dto';
 
 @Controller({

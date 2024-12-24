@@ -10,7 +10,6 @@ import { AppModule } from './modules/app/app.module';
 async function bootstrap() {
   // Create a Nest application instance
   const app = await NestFactory.create(AppModule, { cors: true });
-
   // Use Helmet for basic security headers
   app.use(helmet());
 
@@ -32,6 +31,5 @@ async function bootstrap() {
   // Start the application and listen on the configured port
   await app.listen(configService.get<string>('port'));
 }
-
 // Call the bootstrap function to start the application
 bootstrap();

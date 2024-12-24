@@ -1,4 +1,13 @@
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class LocationDto {
+  @IsString()
+  latitude: string;
+
+  @IsString()
+  longitude: string;
+}
 
 export class LoginDto {
   @IsEmail()
@@ -24,8 +33,7 @@ export class LoginDto {
   browser?: string;
 
   @IsOptional()
-  location?: {
-    latitude: string;
-    longitude: string;
-  };
+  @ValidateNested({ each: true })
+  @Type(() => LocationDto)
+  location?: LocationDto;
 }

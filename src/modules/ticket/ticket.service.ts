@@ -12,7 +12,7 @@ import { CreateChatMessageDto } from './dto/create-chat.dto';
 import { Ticket } from './schemas/ticket.schema';
 import { ChatMessage } from './schemas/chat-message.schema';
 import { TicketLog, TicketLogAction } from './schemas/ticket-log.schema';
-import { TicketStatus } from 'src/common/enums/ticket.enum';
+import { TicketStatus } from '../../common/enums/ticket.enum';
 import { AttachmentService } from '../attachment/attachment.service';
 
 @Injectable()

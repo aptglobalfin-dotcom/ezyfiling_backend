@@ -4,7 +4,7 @@ import {
   TicketService,
   TicketStatus,
   TicketType,
-} from 'src/common/enums/ticket.enum';
+} from '../../../common/enums/ticket.enum';
 
 @Schema({ timestamps: true })
 export class Ticket extends Document {

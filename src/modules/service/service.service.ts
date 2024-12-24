@@ -1,0 +1,495 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+
+import { Service } from './schemas/service.schema';
+import { PlanGroup } from './schemas/plan-group.schema';
+import { Plan } from './schemas/plan.schema';
+import { ServiceType, QuestionId, QuestionType } from './enums';
+import { seedData } from './seed/data';
+import { Question } from './schemas/question.schema';
+import { IServiceResponse } from './interfaces/service.interface';
+import { getSuccessResponse } from '../../utils/response/success.response';
+import { HttpResponseMessage } from '../../common/enums/http-response-message';
+
+@Injectable()
+export class ServicePlanService {
+  constructor(
+    @InjectModel(Service.name) private serviceModel: Model<Service>,
+    @InjectModel(PlanGroup.name) private planGroupModel: Model<PlanGroup>,
+    @InjectModel(Question.name) private questionModel: Model<Question>,
+    @InjectModel(Plan.name) private planModel: Model<Plan>,
+  ) {}
+
+  async getServiceDetails(serviceType: ServiceType): Promise<IServiceResponse> {
+    const service = await this.serviceModel
+      .findOne({ name: serviceType })
+      .populate({
+        path: 'planGroups',
+        model: 'PlanGroup',
+        populate: [
+          {
+            path: 'subGroups',
+            populate: [{ path: 'questions' }, { path: 'plans' }],
+          },
+          { path: 'questions' },
+          { path: 'plans' },
+        ],
+      })
+      .exec();
+
+    if (!service) {
+      throw new NotFoundException('Service not found');
+    }
+
+    return getSuccessResponse(
+      this.transformServiceResponse(service),
+      HttpResponseMessage.OK,
+    );
+  }
+
+  // private evaluatePlanLogic(
+  //   logic: string,
+  //   answers: Record<QuestionId, any>,
+  // ): boolean {
+  //   console.log("in-evaluate-plan-logic",logic,answers);
+  //   const conditions = logic.includes('|') ? logic.split('|') : [logic];
+
+  //   return conditions.some((condition) => {
+  //     const andConditions = condition.split('&');
+  //     return andConditions.every((singleCondition) => {
+  //       const [questionId, expectedAnswer] = singleCondition.split(':');
+  //       console.log("questionId:",questionId,"expectedAnswer:",expectedAnswer)
+  //       return answers[questionId as QuestionId] === expectedAnswer;
+  //     });
+  //   });
+  // }
+  private evaluatePlanLogic(
+    logic: string,
+    answers: Record<QuestionId, any>,
+  ): boolean {
+    // Split the logic by commas to get each condition (e.g., 'Q3_A:YES')
+    const conditions = logic.split(',');
+
+    // Use `every` to ensure that all conditions must match
+    return conditions.some((condition) => {
+      const [questionId, expectedAnswer] = condition.split(':');
+      // Compare the expected answer with the actual answer in the provided answers
+      return answers[questionId as QuestionId] === expectedAnswer;
+    });
+  }
+
+  private transformServiceResponse(service: any): IServiceResponse {
+    return {
+      id: service._id,
+      name: service.name,
+      description: service.description,
+      planGroups: service.planGroups.map((group) => ({
+        id: group._id,
+        name: group.name,
+        description: group.description,
+        price: group.price,
+        questions: group.questions,
+        plans: group.plans,
+        subGroups: group.subGroups?.map((subGroup) => ({
+          id: subGroup._id,
+          name: subGroup.name,
+          description: subGroup.description,
+          price: subGroup.price,
+          questions: subGroup.questions,
+          plans: subGroup.plans,
+        })),
+      })),
+    };
+  }
+
+  async seedData() {
+    for (const serviceData of seedData.services) {
+      const service = await this.serviceModel.findOneAndUpdate(
+        { name: serviceData.name },
+        {
+          name: serviceData.name,
+          description: serviceData.description,
+        },
+        { upsert: true, new: true },
+      );
+
+      for (const groupData of serviceData.planGroups) {
+        const planGroup = await this.planGroupModel.findOneAndUpdate(
+          { type: groupData.type, serviceId: service._id },
+          {
+            name: groupData.name,
+            description: groupData.description,
+            price: groupData.price,
+            type: groupData.type,
+            serviceId: service._id,
+          },
+          { upsert: true, new: true },
+        );
+
+        // Handle subGroups if they exist
+        if (groupData.subGroups && groupData.subGroups.length > 0) {
+          const subGroupIds = await this.processSubGroups(
+            groupData.subGroups,
+            service.id,
+            planGroup.id,
+          );
+          planGroup.subGroups = subGroupIds;
+        }
+
+        // Handle direct questions if they exist
+        if (groupData.questions && groupData.questions.length > 0) {
+          const questionIds = await this.processQuestions(
+            groupData.questions,
+            planGroup.id,
+          );
+          planGroup.questions = questionIds;
+        }
+
+        // Handle direct plans if they exist
+        if (groupData.plans && groupData.plans.length > 0) {
+          const planIds = await this.processPlans(
+            groupData.plans,
+            planGroup.id,
+          );
+          planGroup.plans = planIds;
+        }
+
+        await planGroup.save();
+
+        if (!service.planGroups.includes(planGroup.id)) {
+          service.planGroups.push(planGroup.id);
+        }
+      }
+      await service.save();
+    }
+    return {
+      message: 'Data seeded successfully',
+      stats: {
+        services: await this.serviceModel.countDocuments(),
+        planGroups: await this.planGroupModel.countDocuments(),
+        questions: await this.questionModel.countDocuments(),
+        plans: await this.planModel.countDocuments(),
+      },
+    };
+  }
+
+  private async processQuestions(questions: any[], planGroupId: string) {
+    const questionIds = [];
+    for (const questionData of questions) {
+      if (questionData.type === QuestionType.GROUP) {
+        const groupQuestion = await this.questionModel.findOneAndUpdate(
+          {
+            questionId: questionData.questionId,
+            planGroupId: planGroupId,
+          },
+          {
+            text: questionData.text,
+            type: questionData.type,
+            planGroupId: planGroupId,
+          },
+          { upsert: true, new: true },
+        );
+        questionIds.push(groupQuestion._id);
+
+        for (const subQuestion of questionData.questions) {
+          const subQ = await this.questionModel.findOneAndUpdate(
+            {
+              questionId: subQuestion.questionId,
+              planGroupId: planGroupId,
+            },
+            {
+              ...subQuestion,
+              planGroupId: planGroupId,
+            },
+            { upsert: true, new: true },
+          );
+          questionIds.push(subQ._id);
+        }
+      } else {
+        const question = await this.questionModel.findOneAndUpdate(
+          {
+            questionId: questionData.questionId,
+            planGroupId: planGroupId,
+          },
+          {
+            ...questionData,
+            planGroupId: planGroupId,
+          },
+          { upsert: true, new: true },
+        );
+        questionIds.push(question._id);
+      }
+    }
+    return questionIds;
+  }
+
+  private async processPlans(plans: any[], planGroupId: string) {
+    const planIds = await Promise.all(
+      plans.map((planData) =>
+        this.planModel.findOneAndUpdate(
+          {
+            name: planData.name,
+            planGroupId: planGroupId,
+          },
+          {
+            ...planData,
+            planGroupId: planGroupId,
+          },
+          { upsert: true, new: true },
+        ),
+      ),
+    );
+    return planIds.map((p) => p.id);
+  }
+
+  private async processSubGroups(
+    subGroups: any[],
+    serviceId: string,
+    parentGroupId: string,
+  ) {
+    const subGroupIds = [];
+
+    for (const subGroupData of subGroups) {
+      const subGroup = await this.planGroupModel.findOneAndUpdate(
+        {
+          name: subGroupData.name,
+          serviceId: serviceId,
+          parentGroup: parentGroupId,
+        },
+        {
+          name: subGroupData.name,
+          description: subGroupData.description,
+          price: subGroupData.price,
+          type: subGroupData.type,
+          serviceId: serviceId,
+          parentGroup: parentGroupId,
+        },
+        { upsert: true, new: true },
+      );
+
+      // Process Questions for SubGroup if they exist
+      if (subGroupData.questions && subGroupData.questions.length > 0) {
+        const questionIds = await this.processQuestions(
+          subGroupData.questions,
+          subGroup.id,
+        );
+        subGroup.questions = questionIds;
+      }
+
+      // Process Plans for SubGroup if they exist
+      if (subGroupData.plans && subGroupData.plans.length > 0) {
+        const planIds = await this.processPlans(
+          subGroupData.plans,
+          subGroup.id,
+        );
+        subGroup.plans = planIds;
+      }
+
+      await subGroup.save();
+      subGroupIds.push(subGroup._id);
+    }
+
+    return subGroupIds;
+  }
+
+  async evaluatePlansForUser(
+    planGroupId: string,
+    answers: Record<QuestionId, any>,
+  ) {
+    const planGroup = await this.planGroupModel
+      .findById(planGroupId)
+      .populate({
+        path: 'plans',
+        model: 'Plan',
+      })
+      .populate({
+        path: 'questions',
+        populate: 'subQuestions',
+      })
+      .exec();
+
+    if (!planGroup) {
+      throw new NotFoundException('Plan group not found');
+    }
+
+    const plans = planGroup.plans as unknown as Plan[];
+
+    // Return the plans that match the logic
+    return plans.filter((plan) => {
+      return this.evaluatePlanLogic(plan.logic, answers); // Ensure we return the result of the evaluation
+    });
+  }
+
+  async getAllServices(): Promise<IServiceResponse[]> {
+    const services = await this.serviceModel
+      .find()
+      .populate({
+        path: 'planGroups',
+        model: 'PlanGroup',
+        match: { parentGroup: { $exists: false } }, // Get only top-level groups
+        populate: {
+          path: 'subGroups',
+          model: 'PlanGroup',
+          populate: [
+            {
+              path: 'subGroups', // Nested subgroups if needed
+              model: 'PlanGroup',
+              select: 'name description price type',
+            },
+          ],
+        },
+      })
+      .lean()
+      .exec();
+
+    return getSuccessResponse(
+      services.map(this.transformServiceResponse),
+      HttpResponseMessage.OK,
+    );
+  }
+
+  async getPlanGroupQuestions(groupId: string) {
+    const planGroup = await this.planGroupModel
+      .findById(groupId)
+      .populate({
+        path: 'questions',
+        model: 'Question',
+      })
+      .lean()
+      .exec();
+
+    if (!planGroup) {
+      throw new NotFoundException('Plan group not found');
+    }
+
+    const allQuestions = planGroup.questions as any[];
+
+    // Get standalone and group questions
+    const mainQuestions = allQuestions.filter((q) => !q.groupId);
+
+    // Organize into hierarchy
+    const hierarchicalQuestions = mainQuestions.map((question) => {
+      if (question.type === QuestionType.GROUP) {
+        return {
+          ...question,
+          questions: allQuestions.filter(
+            (q) => q.groupId === question.questionId,
+          ),
+        };
+      }
+      return question;
+    });
+
+    return getSuccessResponse(hierarchicalQuestions, HttpResponseMessage.OK);
+  }
+
+  async getPlanGroupPlans(groupId: string) {
+    const planGroup = await this.planGroupModel
+      .findById(groupId)
+      .populate({
+        path: 'plans',
+        model: 'Plan',
+      })
+      .exec();
+
+    if (!planGroup) {
+      throw new NotFoundException('Plan group not found');
+    }
+
+    return getSuccessResponse(planGroup.plans, HttpResponseMessage.OK);
+  }
+
+  async getPlanGroupDetails(groupId: string) {
+    const planGroup = await this.planGroupModel
+      .findById(groupId)
+      .populate([
+        {
+          path: 'questions',
+          model: 'Question',
+        },
+        {
+          path: 'plans',
+          model: 'Plan',
+          select: 'name description price features icon logic type',
+        },
+        {
+          path: 'subGroups',
+          model: 'PlanGroup',
+          populate: [
+            {
+              path: 'questions',
+              model: 'Question',
+            },
+            {
+              path: 'plans',
+              model: 'Plan',
+              select: 'name description price features icon logic type',
+            },
+          ],
+        },
+      ])
+      .lean()
+      .exec();
+
+    if (!planGroup) {
+      throw new NotFoundException('Plan group not found');
+    }
+
+    // Transform main group questions
+    const mainQuestions = planGroup.questions.filter((q: any) => !q.groupId);
+    const transformedMainQuestions = mainQuestions.map((question: any) => {
+      if (question.type === QuestionType.GROUP) {
+        return {
+          ...question,
+          questions: planGroup.questions.filter(
+            (q: any) => q.groupId === question.questionId,
+          ),
+        };
+      }
+      return question;
+    });
+
+    // Transform subgroup questions
+    const transformedSubGroups = planGroup.subGroups?.map((subGroup: any) => {
+      const subGroupQuestions = subGroup.questions.filter((q) => !q.groupId);
+      const transformedSubGroupQuestions = subGroupQuestions.map(
+        (question: any) => {
+          if (question.type === QuestionType.GROUP) {
+            return {
+              ...question,
+              questions: subGroup.questions.filter(
+                (q: any) => q.groupId === question.questionId,
+              ),
+            };
+          }
+          return question;
+        },
+      );
+
+      return {
+        id: subGroup._id,
+        name: subGroup.name,
+        description: subGroup.description,
+        price: subGroup.price,
+        type: subGroup.type,
+        questions: transformedSubGroupQuestions,
+        plans: subGroup.plans,
+      };
+    });
+
+    return getSuccessResponse(
+      {
+        id: planGroup._id,
+        name: planGroup.name,
+        description: planGroup.description,
+        price: planGroup.price,
+        type: planGroup.type,
+        questions: transformedMainQuestions,
+        plans: planGroup.plans,
+        subGroups: transformedSubGroups,
+      },
+      HttpResponseMessage.OK,
+    );
+  }
+}
