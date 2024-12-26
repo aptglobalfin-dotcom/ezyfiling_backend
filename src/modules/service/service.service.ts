@@ -11,6 +11,7 @@ import { Question } from './schemas/question.schema';
 import { IServiceResponse } from './interfaces/service.interface';
 import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
+import { get } from 'http';
 
 @Injectable()
 export class ServicePlanService {
@@ -299,9 +300,10 @@ export class ServicePlanService {
     const plans = planGroup.plans as unknown as Plan[];
 
     // Return the plans that match the logic
-    return plans.filter((plan) => {
+    const filteredPlans = plans.filter((plan) => {
       return this.evaluatePlanLogic(plan.logic, answers); // Ensure we return the result of the evaluation
     });
+    return getSuccessResponse(filteredPlans, HttpResponseMessage.OK);
   }
 
   async getAllServices(): Promise<IServiceResponse[]> {
