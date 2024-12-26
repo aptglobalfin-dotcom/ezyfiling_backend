@@ -11,7 +11,6 @@ import { Question } from './schemas/question.schema';
 import { IServiceResponse } from './interfaces/service.interface';
 import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
-import { get } from 'http';
 
 @Injectable()
 export class ServicePlanService {
