@@ -48,22 +48,6 @@ export class ServicePlanService {
     );
   }
 
-  // private evaluatePlanLogic(
-  //   logic: string,
-  //   answers: Record<QuestionId, any>,
-  // ): boolean {
-  //   console.log("in-evaluate-plan-logic",logic,answers);
-  //   const conditions = logic.includes('|') ? logic.split('|') : [logic];
-
-  //   return conditions.some((condition) => {
-  //     const andConditions = condition.split('&');
-  //     return andConditions.every((singleCondition) => {
-  //       const [questionId, expectedAnswer] = singleCondition.split(':');
-  //       console.log("questionId:",questionId,"expectedAnswer:",expectedAnswer)
-  //       return answers[questionId as QuestionId] === expectedAnswer;
-  //     });
-  //   });
-  // }
   private evaluatePlanLogic(
     logic: string,
     answers: Record<QuestionId, any>,
@@ -102,7 +86,6 @@ export class ServicePlanService {
       })),
     };
   }
-
   async seedData() {
     for (const serviceData of seedData.services) {
       const service = await this.serviceModel.findOneAndUpdate(

@@ -39,8 +39,8 @@ export class OrganizationAuthService {
   async login(loginDto: OrgLoginDto) {
     const user = await this.orgUserModel
       .findOne({ email: loginDto.email })
-      .populate('roleId')
-      .populate('designationId');
+      .populate('role')
+      .populate('designation');
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -53,6 +53,9 @@ export class OrganizationAuthService {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
+    // if (!user.isActive) {
+    //   throw new UnauthorizedException('User is inactive');
+    // }
 
     const tokens = await this.generateTokens(user.id.toString());
 
@@ -69,11 +72,12 @@ export class OrganizationAuthService {
       location: loginDto.location,
     });
 
-    delete user.password;
+    const userResponse = { ...user.toObject() };
+    delete userResponse.password;
 
     return getSuccessResponse(
       {
-        user: user,
+        user: userResponse,
         tokens: tokens,
       },
       HttpResponseMessage.OK,

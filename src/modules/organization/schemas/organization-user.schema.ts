@@ -30,16 +30,19 @@ export class OrganizationUser extends Document {
   permissions: Permission[];
 
   @Prop({ type: Types.ObjectId, ref: 'Role', required: true })
-  roleId: Types.ObjectId;
+  role: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: 'Designation', required: true })
-  designationId: Types.ObjectId;
+  designation: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: 'OrganizationUser' })
-  reportingManagerId: Types.ObjectId;
+  reportingManager: Types.ObjectId;
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'OrganizationUser' }] })
-  reportingTeamIds: Types.ObjectId[];
+  reportingTeam: Types.ObjectId[];
+
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Service' }] })
+  service: Types.ObjectId[];
 
   @Prop({ default: true })
   isActive: boolean;

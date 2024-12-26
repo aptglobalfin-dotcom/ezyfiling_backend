@@ -7,12 +7,16 @@ import * as bcrypt from 'bcrypt';
 
 import { OrganizationUser } from '../schemas/organization-user.schema';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { getSuccessResponse } from '../../../utils/response/success.response';
 import { HttpResponseMessage } from '../../../common/enums/http-response-message';
 import { Role } from '../schemas/role.schema';
 import { Designation } from '../schemas/designation.schema';
 import { CreateOrgUserDto } from '../dto/create-org-user.dto';
+import { UpdateOrgUserDto } from '../dto/update-org-user.dto';
+import { UpdateUserStatusDto } from '../dto/update-org-user-status.dto';
+import { GetOrgUsersQueryDto } from '../dto/get-users.dto';
+import { DesignationLog } from '../schemas/designation-log.schema';
 @Injectable()
 export class OrganizationUserService {
   constructor(
@@ -22,6 +26,8 @@ export class OrganizationUserService {
     private readonly roleModel: Model<Role>,
     @InjectModel(Designation.name)
     private readonly designationModel: Model<Designation>,
+    @InjectModel(DesignationLog.name)
+    private readonly designationLogModel: Model<DesignationLog>,
   ) {}
 
   async createUser(createOrgUserDto: CreateOrgUserDto) {
@@ -51,12 +57,18 @@ export class OrganizationUserService {
 
       const user = await this.orgUserModel.create({
         ...createOrgUserDto,
+        reportingManager: createOrgUserDto.reportingManagerId,
+        role: createOrgUserDto.roleId,
+        designation: createOrgUserDto.designationId,
+        reportingTeam: createOrgUserDto.reportingTeamIds,
+        service: createOrgUserDto.serviceIds,
         password: hashedPassword,
         permissions: createOrgUserDto.permissions || [],
       });
-      delete user.password;
+      const userObj = user.toObject();
+      delete userObj.password;
 
-      return getSuccessResponse(user, HttpResponseMessage.CREATED);
+      return getSuccessResponse(userObj, HttpResponseMessage.CREATED);
     } catch (error) {
       if (error.code === 11000) {
         throw new ConflictException('User with this email already exists');
@@ -65,16 +77,140 @@ export class OrganizationUserService {
     }
   }
 
-  async getUsers() {
-    const users = await this.orgUserModel
-      .find()
-      .populate('roleId')
-      .populate('designationId')
-      .populate('reportingManagerId')
-      .select('-password -refreshToken')
-      .lean();
+  async updateUser(
+    id: string,
+    updateUserDto: UpdateOrgUserDto,
+    updatedBy: string,
+  ) {
+    try {
+      const user = await this.orgUserModel.findById(id);
 
-    return getSuccessResponse(users, HttpResponseMessage.OK);
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      const updatedUser = await this.orgUserModel.findByIdAndUpdate(
+        id,
+        {
+          ...updateUserDto,
+          reportingManager: updateUserDto.reportingManagerId,
+          role: updateUserDto.roleId,
+          designation: updateUserDto.designationId,
+          reportingTeam: updateUserDto.reportingTeamIds,
+          service: updateUserDto.serviceIds,
+        },
+        {
+          new: true,
+        },
+      );
+      // If designation is being updated, create job history entry
+      if (
+        updateUserDto.designationId &&
+        user.designation.toString() !== updateUserDto.designationId
+      ) {
+        await this.designationLogModel.create({
+          userId: user._id,
+          fromDesignation: user.designation,
+          toDesignation: updateUserDto.designationId,
+          effectiveDate: new Date(),
+          updatedBy: new Types.ObjectId(updatedBy),
+        });
+      }
+
+      return getSuccessResponse(updatedUser, HttpResponseMessage.OK);
+    } catch (error) {
+      if (error.code === 11000) {
+        throw new ConflictException('User with this email already exists');
+      }
+      throw error;
+    }
+  }
+
+  async getDesignationLogByUserId(userId: string) {
+    const history = await this.designationLogModel
+      .find({ userId: new Types.ObjectId(userId) })
+      .populate('fromDesignation', 'name grade')
+      .populate('toDesignation', 'name grade')
+      .populate('updatedBy', 'name email')
+      .sort({ effectiveDate: -1 });
+
+    return getSuccessResponse(history, HttpResponseMessage.OK);
+  }
+
+  async updateUserStatus(id: string, { isActive }: UpdateUserStatusDto) {
+    const user = await this.orgUserModel.findByIdAndUpdate(
+      id,
+      { isActive },
+      { new: true },
+    );
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return getSuccessResponse(user, HttpResponseMessage.OK);
+  }
+
+  async getUsers(query: GetOrgUsersQueryDto) {
+    const {
+      page = 1,
+      limit = 10,
+      grades,
+      gradeFilter,
+      designationId,
+      permissions,
+      latest,
+    } = query;
+
+    const skip = (page - 1) * limit;
+    const filterQuery: any = {};
+
+    // Handle multiple grades filtering
+    if (grades?.length && gradeFilter) {
+      const gradeOperators = {
+        gt: { $gt: Math.min(...grades) },
+        lt: { $lt: Math.max(...grades) },
+        eq: { $in: grades },
+      };
+
+      const designations = await this.designationModel.find({
+        grade: gradeOperators[gradeFilter],
+      });
+      filterQuery.designation = { $in: designations.map((d) => d._id) };
+    }
+
+    // Handle specific designation
+    if (designationId) {
+      filterQuery.designation = new Types.ObjectId(designationId);
+    }
+
+    // Handle permissions filter
+    if (permissions?.length) {
+      filterQuery['permissions'] = { $all: permissions };
+    }
+
+    const [users, total] = await Promise.all([
+      this.orgUserModel
+        .find(filterQuery)
+        .populate('role')
+        .populate('designation')
+        .sort(latest ? { createdAt: -1 } : {})
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      this.orgUserModel.countDocuments(filterQuery),
+    ]);
+
+    return getSuccessResponse(
+      {
+        users,
+        pagination: {
+          total,
+          page,
+          limit,
+          pages: Math.ceil(total / limit),
+        },
+      },
+      HttpResponseMessage.OK,
+    );
   }
 
   async getUserById(id: string) {
@@ -82,15 +218,20 @@ export class OrganizationUserService {
       .findById(id)
       .select('-password -refreshToken')
       .populate({
-        path: 'designationId',
-        select: 'name grade roleId',
+        path: 'designation',
+        select: 'name grade role',
       })
       .populate({
-        path: 'roleId',
+        path: 'role',
         select: 'name ',
       })
-      .populate('reportingManagerId', 'name email')
-      .populate('reportingTeamIds', 'name email');
+      .populate('reportingManager', 'name email')
+      .populate('reportingTeam', 'name email')
+      .populate({
+        path: 'service',
+        model: 'Service',
+        select: 'name',
+      });
 
     if (!user) {
       throw new NotFoundException('User not found');
@@ -101,10 +242,10 @@ export class OrganizationUserService {
 
   async getUsersByRole(roleId: string) {
     const users = await this.orgUserModel
-      .find({ roleId })
-      .populate('roleId')
-      .populate('designationId')
-      .populate('reportingManagerId')
+      .find({ role: roleId })
+      .populate('role')
+      .populate('designation')
+      .populate('reportingManager')
       .select('-password -refreshToken')
       .lean();
 
@@ -113,13 +254,23 @@ export class OrganizationUserService {
 
   async getUsersByDesignation(designationId: string) {
     const users = await this.orgUserModel
-      .find({ designationId })
-      .populate('roleId')
-      .populate('designationId')
-      .populate('reportingManagerId')
+      .find({ designation: designationId })
+      .populate('role')
+      .populate('designation')
+      .populate('reportingManager')
       .select('-password -refreshToken')
       .lean();
 
     return getSuccessResponse(users, HttpResponseMessage.OK);
+  }
+
+  async deleteUser(id: string) {
+    const user = await this.orgUserModel.findByIdAndDelete(
+      new Types.ObjectId(id),
+    );
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return getSuccessResponse(null, HttpResponseMessage.OK);
   }
 }

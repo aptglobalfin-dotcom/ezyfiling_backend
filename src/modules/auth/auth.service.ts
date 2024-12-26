@@ -253,7 +253,6 @@ export class AuthService {
   }
 
   async refreshToken(refreshToken: string) {
-    console.log('refreshToken', refreshToken);
     const user = await this.userService.findByRefreshToken(refreshToken);
     if (!user) {
       throw new UnauthorizedException('Invalid refresh token');

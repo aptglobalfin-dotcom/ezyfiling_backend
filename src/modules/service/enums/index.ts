@@ -155,7 +155,7 @@ export enum QuestionId {
   INCOME_FOREIGN = 'Q3_F',
 
   TRANSACTION_COUNT = 'Q4', // Added for TDS transaction count check
-  FOREIGN_INCOME_DETAILS = 'Q5', // Added for foreign income details
+  // FOREIGN_INCOME_DETAILS = 'Q5', // Added for foreign income details
 }
 
 export enum AnswerOption {

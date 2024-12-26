@@ -1,7 +1,20 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { OrganizationUserService } from '../services/org-user.service';
 import { CreateOrgUserDto } from '../dto/create-org-user.dto';
 import { ExtractUserId } from '../../../common/decorators/extract-userid';
+import { UpdateUserStatusDto } from '../dto/update-org-user-status.dto';
+import { UpdateOrgUserDto } from '../dto/update-org-user.dto';
+import { GetOrgUsersQueryDto } from '../dto/get-users.dto';
+import { DeleteUserDto } from '../dto/delete-user.dto';
 
 @Controller({
   path: 'organization/user',
@@ -15,13 +28,40 @@ export class OrganizationUserController {
     return this.orgUserService.createUser(createOrgUserDto);
   }
 
+  @Patch(':id/status')
+  updateUserStatus(
+    @Param('id') id: string,
+    @Body() updateUserStatusDto: UpdateUserStatusDto,
+  ) {
+    return this.orgUserService.updateUserStatus(id, updateUserStatusDto);
+  }
+
+  @Get(':id/designation-logs')
+  getDesignationLogs(@Param('id') id: string) {
+    return this.orgUserService.getDesignationLogByUserId(id);
+  }
+
+  @Patch(':id')
+  updateUser(
+    @Param('id') id: string,
+    @ExtractUserId() userId: string,
+    @Body() updateUserDto: UpdateOrgUserDto,
+  ) {
+    return this.orgUserService.updateUser(id, updateUserDto, userId);
+  }
+
   @Get('me')
   getUserById(@ExtractUserId() id: string) {
     return this.orgUserService.getUserById(id);
   }
 
   @Get()
-  getUsers() {
-    return this.orgUserService.getUsers();
+  getUsers(@Query() query: GetOrgUsersQueryDto) {
+    return this.orgUserService.getUsers(query);
+  }
+
+  @Delete(':id')
+  deleteUser(@Param() deleteUserDto: DeleteUserDto) {
+    return this.orgUserService.deleteUser(deleteUserDto.id);
   }
 }

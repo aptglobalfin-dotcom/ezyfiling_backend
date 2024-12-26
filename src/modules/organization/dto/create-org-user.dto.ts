@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsMongoId,
@@ -54,9 +55,19 @@ export class CreateOrgUserDto {
   reportingManagerId?: string;
 
   @IsArray()
+  @IsMongoId({ each: true })
+  @IsOptional()
+  reportingTeamIds?: string[];
+
+  @IsArray()
   @IsEnum(Permission, { each: true })
   @IsOptional()
   permissions?: Permission[];
+
+  @IsArray()
+  @IsMongoId({ each: true })
+  @IsOptional()
+  serviceIds?: string[];
 
   @IsNumber()
   @IsOptional()
@@ -65,4 +76,8 @@ export class CreateOrgUserDto {
   @IsNumber()
   @IsOptional()
   percentageShare?: number;
+
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
 }

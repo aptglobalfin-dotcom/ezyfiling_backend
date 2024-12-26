@@ -2,7 +2,7 @@ import { Controller, Get, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { MailService } from './mail.service';
 import { Public } from '../../common/decorators/public.decorator';
-import { SkipEncryption } from '../../common/decorators/scip-encryption.decorator';
+import { SkipEncryption } from '../../common/decorators/skip-encryption.decorator';
 
 @Public()
 @SkipEncryption()

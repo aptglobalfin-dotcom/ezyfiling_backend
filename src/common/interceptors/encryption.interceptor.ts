@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Reflector } from '@nestjs/core';
 import { EncryptionService } from '../../services/encryption/encryption.service';
-import { SKIP_ENCRYPTION_KEY } from '../decorators/scip-encryption.decorator';
+import { SKIP_ENCRYPTION_KEY } from '../decorators/skip-encryption.decorator';
 
 @Injectable()
 export class EncryptionInterceptor implements NestInterceptor {
@@ -44,13 +44,13 @@ export class EncryptionInterceptor implements NestInterceptor {
       const decryptedBody = this.encryptionService.decrypt(
         request.body.encrypted,
       );
-      console.log('Decrypted body:', decryptedBody);
+      // console.log('Decrypted body:', decryptedBody);
       request.body = decryptedBody;
     }
 
     return next.handle().pipe(
       map((data) => {
-        console.log('Response data before encryption:', data);
+        // console.log('Response data before encryption:', data);
         return {
           encrypted: this.encryptionService.encrypt(data),
         };

@@ -13,6 +13,10 @@ import { OrganizationAuthService } from './services/org-auth.service';
 import { OrganizationAuthController } from './controllers/org-auth.controller';
 import { OrganizationUserController } from './controllers/org-user.controller';
 import { OrganizationUserService } from './services/org-user.service';
+import {
+  DesignationLog,
+  DesignationLogSchema,
+} from './schemas/designation-log.schema';
 
 @Module({
   imports: [
@@ -21,6 +25,7 @@ import { OrganizationUserService } from './services/org-user.service';
       { name: Role.name, schema: RoleSchema },
       { name: Designation.name, schema: DesignationSchema },
       { name: OrgLoginLog.name, schema: OrgLoginLogSchema },
+      { name: DesignationLog.name, schema: DesignationLogSchema },
     ]),
   ],
   controllers: [

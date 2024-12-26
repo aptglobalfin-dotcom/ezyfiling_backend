@@ -230,13 +230,10 @@ export const seedData = {
           price: 1999,
           questions: [
             {
-              questionId: 'QuestionId.TRANSACTION_COUNT',
+              questionId: QuestionId.TRANSACTION_COUNT,
               text: 'Transaction Count (Less than 100 or More than 100)?',
-              type: 'QuestionType.SINGLE_CHOICE',
-              options: [
-                'AnswerOption.LESS_THAN_100',
-                'AnswerOption.MORE_THAN_100',
-              ],
+              type: QuestionType.SINGLE_CHOICE,
+              options: [AnswerOption.LESS_THAN_100, AnswerOption.MORE_THAN_100],
             },
           ],
           plans: [
@@ -247,8 +244,7 @@ export const seedData = {
               price: 1999,
               features: ['Basic Filing', 'Email Support'],
               icon: 'tds-basic-icon.svg',
-              logic:
-                '${QuestionId.TRANSACTION_COUNT}:${AnswerOption.LESS_THAN_100}',
+              logic: `${QuestionId.TRANSACTION_COUNT}:${AnswerOption.LESS_THAN_100}`,
             },
             {
               name: PlanName.TDS_ADVANCED,
@@ -257,8 +253,7 @@ export const seedData = {
               price: 3499,
               features: ['Advanced Filing', '24/7 Support'],
               icon: 'tds-advanced-icon.svg',
-              logic:
-                '${QuestionId.TRANSACTION_COUNT}:${AnswerOption.MORE_THAN_100}',
+              logic: `${QuestionId.TRANSACTION_COUNT}:${AnswerOption.MORE_THAN_100}`,
             },
           ],
         },
