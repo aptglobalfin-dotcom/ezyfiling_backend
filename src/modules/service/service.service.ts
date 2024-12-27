@@ -8,9 +8,11 @@ import { Plan } from './schemas/plan.schema';
 import { ServiceType, QuestionId, QuestionType } from './enums';
 import { seedData } from './seed/data';
 import { Question } from './schemas/question.schema';
+// import { IPlanGroupResponse } from './interfaces/service.interface';
 import { IServiceResponse } from './interfaces/service.interface';
 import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
+import { IPlanGroupData } from './interfaces/plan-group.interface';
 
 @Injectable()
 export class ServicePlanService {
@@ -80,12 +82,14 @@ export class ServicePlanService {
           name: subGroup.name,
           description: subGroup.description,
           price: subGroup.price,
+          features: subGroup.features,
           questions: subGroup.questions,
           plans: subGroup.plans,
         })),
       })),
     };
   }
+
   async seedData() {
     for (const serviceData of seedData.services) {
       const service = await this.serviceModel.findOneAndUpdate(
@@ -97,7 +101,7 @@ export class ServicePlanService {
         { upsert: true, new: true },
       );
 
-      for (const groupData of serviceData.planGroups) {
+      for (const groupData of serviceData.planGroups as IPlanGroupData[]) {
         const planGroup = await this.planGroupModel.findOneAndUpdate(
           { type: groupData.type, serviceId: service._id },
           {

@@ -13,6 +13,10 @@ import { Permission } from '../enums/permissions.enum';
 import { Country } from '../enums/countries.enums';
 
 export class CreateOrgUserDto {
+  @IsMongoId()
+  @IsOptional()
+  profileImageId: string;
+
   @IsString()
   @IsNotEmpty()
   name: string;

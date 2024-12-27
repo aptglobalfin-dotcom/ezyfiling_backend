@@ -10,6 +10,10 @@ export class PlanGroup extends Document {
   @Prop({ required: true })
   name: string;
 
+  @Prop({ type: [String] })
+  features: string[];
+
+
   @Prop({ required: true })
   description: string;
 

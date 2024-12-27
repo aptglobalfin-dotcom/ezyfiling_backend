@@ -10,6 +10,7 @@ export interface IPlanGroupResponse {
   name: string;
   description: string;
   price: number;
+  features: string[];
   questions: IQuestionResponse[];
   plans: IPlanResponse[];
 }

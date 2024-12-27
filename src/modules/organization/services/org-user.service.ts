@@ -57,6 +57,7 @@ export class OrganizationUserService {
 
       const user = await this.orgUserModel.create({
         ...createOrgUserDto,
+        profileImage: createOrgUserDto.profileImageId,
         reportingManager: createOrgUserDto.reportingManagerId,
         role: createOrgUserDto.roleId,
         designation: createOrgUserDto.designationId,
@@ -93,6 +94,7 @@ export class OrganizationUserService {
         id,
         {
           ...updateUserDto,
+          profileImage: updateUserDto.profileImageId,
           reportingManager: updateUserDto.reportingManagerId,
           role: updateUserDto.roleId,
           designation: updateUserDto.designationId,
@@ -217,6 +219,11 @@ export class OrganizationUserService {
     const user = await this.orgUserModel
       .findById(id)
       .select('-password -refreshToken')
+      .populate({
+        path: 'profileImage',
+        model: 'Attachment',
+        select: 'fileUrl fileName mimeType ',
+      })
       .populate({
         path: 'designation',
         select: 'name grade role',

@@ -44,6 +44,9 @@ export class OrganizationUser extends Document {
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Service' }] })
   service: Types.ObjectId[];
 
+  @Prop({ type: Types.ObjectId, ref: 'Attachment' })
+  profileImage: Types.ObjectId;
+
   @Prop({ default: true })
   isActive: boolean;
 
