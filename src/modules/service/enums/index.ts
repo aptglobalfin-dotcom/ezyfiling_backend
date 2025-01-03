@@ -210,3 +210,49 @@ export enum TaxFilingStatus {
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
 }
+
+export enum CountryName {
+  INDIA = 'India',
+  UAE = 'United Arab Emirates',
+  QATAR = 'Qatar',
+  SAUDI_ARABIA = 'Saudi Arabia',
+  SINGAPORE = 'Singapore',
+  HONG_KONG = 'Hong Kong',
+}
+
+export enum CountryCode {
+  INDIA = 'IN',
+  UAE = 'AE',
+  QATAR = 'QA',
+  SAUDI_ARABIA = 'SA',
+  SINGAPORE = 'SG',
+  HONG_KONG = 'HK',
+}
+
+export enum CountryIdentifier {
+  INDIA = 'INDIA',
+  UAE = 'UAE',
+  QATAR = 'QATAR',
+  SAUDI_ARABIA = 'SAUDI_ARABIA',
+  SINGAPORE = 'SINGAPORE',
+  HONG_KONG = 'HONG_KONG',
+}
+
+export enum PriceType {
+  FIXED = 'FIXED',
+  LUMPSUM = 'LUMPSUM',
+  NON_FIXED = 'NON_FIXED',
+}
+
+export enum DocumentType {
+  AADHAAR = 'AADHAAR',
+  PAN_CARD = 'PAN_CARD',
+  PASSPORT = 'PASSPORT',
+  DRIVING_LICENSE = 'DRIVING_LICENSE',
+  VOTER_ID = 'VOTER_ID',
+  BANK_STATEMENT = 'BANK_STATEMENT',
+  FORM_16 = 'FORM_16',
+  RENT_AGREEMENT = 'RENT_AGREEMENT',
+  PROPERTY_PAPERS = 'PROPERTY_PAPERS',
+  BUSINESS_REGISTRATION = 'BUSINESS_REGISTRATION',
+}

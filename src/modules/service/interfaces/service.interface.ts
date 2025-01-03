@@ -2,6 +2,7 @@ export interface IServiceResponse {
   id: string;
   name: string;
   description: string;
+  countries: any[];
   planGroups: IPlanGroupResponse[];
 }
 

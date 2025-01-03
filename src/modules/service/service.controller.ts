@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Param, Body } from '@nestjs/common';
+import { Controller, Get, Post, Param, Body, Query } from '@nestjs/common';
 import { ServicePlanService } from './service.service';
 import { ServiceType, QuestionId } from './enums';
 import { Public } from '../../common/decorators/public.decorator';
+import { GetServicesByCountryDto } from './dto/get-services.dto';
 
 @Public()
 @Controller({
@@ -10,16 +11,6 @@ import { Public } from '../../common/decorators/public.decorator';
 })
 export class ServiceController {
   constructor(private readonly servicePlanService: ServicePlanService) {}
-
-  @Get(':serviceType')
-  async getServiceDetails(@Param('serviceType') serviceType: ServiceType) {
-    return this.servicePlanService.getServiceDetails(serviceType);
-  }
-
-  @Get()
-  async getAllServices() {
-    return this.servicePlanService.getAllServices();
-  }
 
   // @Get('plan-groups/:groupId/questions')
   // async getPlanGroupQuestions(@Param('groupId') groupId: string) {
@@ -47,5 +38,27 @@ export class ServiceController {
   @Post('seed')
   async seedData() {
     return this.servicePlanService.seedData();
+  }
+
+  @Get('countries')
+  async getCountries() {
+    return this.servicePlanService.getAllCountries();
+  }
+
+  @Get('by-country')
+  async getServicesByCountry(@Query() query: GetServicesByCountryDto) {
+    return this.servicePlanService.getServicesByCountry(
+      query.countryIdentifiers,
+    );
+  }
+
+  @Get(':serviceType')
+  async getServiceDetails(@Param('serviceType') serviceType: ServiceType) {
+    return this.servicePlanService.getServiceDetails(serviceType);
+  }
+
+  @Get()
+  async getAllServices() {
+    return this.servicePlanService.getAllServices();
   }
 }

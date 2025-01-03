@@ -10,6 +10,9 @@ export class Service extends Document {
   @Prop({ required: true })
   description: string;
 
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Country', required: true }] })
+  countries: Types.ObjectId[];
+
   @Prop({ type: [{ type: Types.ObjectId, ref: 'PlanGroup' }] })
   planGroups: Types.ObjectId[];
 }

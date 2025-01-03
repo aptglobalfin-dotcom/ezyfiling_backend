@@ -6,6 +6,7 @@ import { Service, ServiceSchema } from './schemas/service.schema';
 import { PlanGroup, PlanGroupSchema } from './schemas/plan-group.schema';
 import { Question, QuestionSchema } from './schemas/question.schema';
 import { Plan, PlanSchema } from './schemas/plan.schema';
+import { Country, CountrySchema } from './schemas/country.schema';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { Plan, PlanSchema } from './schemas/plan.schema';
       { name: PlanGroup.name, schema: PlanGroupSchema },
       { name: Question.name, schema: QuestionSchema },
       { name: Plan.name, schema: PlanSchema },
+      { name: Country.name, schema: CountrySchema },
     ]),
   ],
   controllers: [ServiceController],

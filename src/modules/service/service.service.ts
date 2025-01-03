@@ -5,7 +5,14 @@ import { Model } from 'mongoose';
 import { Service } from './schemas/service.schema';
 import { PlanGroup } from './schemas/plan-group.schema';
 import { Plan } from './schemas/plan.schema';
-import { ServiceType, QuestionId, QuestionType } from './enums';
+import {
+  ServiceType,
+  QuestionId,
+  QuestionType,
+  CountryName,
+  CountryCode,
+  CountryIdentifier,
+} from './enums';
 import { seedData } from './seed/data';
 import { Question } from './schemas/question.schema';
 // import { IPlanGroupResponse } from './interfaces/service.interface';
@@ -13,11 +20,13 @@ import { IServiceResponse } from './interfaces/service.interface';
 import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
 import { IPlanGroupData } from './interfaces/plan-group.interface';
+import { Country } from './schemas/country.schema';
 
 @Injectable()
 export class ServicePlanService {
   constructor(
     @InjectModel(Service.name) private serviceModel: Model<Service>,
+    @InjectModel(Country.name) private countryModel: Model<Country>,
     @InjectModel(PlanGroup.name) private planGroupModel: Model<PlanGroup>,
     @InjectModel(Question.name) private questionModel: Model<Question>,
     @InjectModel(Plan.name) private planModel: Model<Plan>,
@@ -27,16 +36,25 @@ export class ServicePlanService {
     const service = await this.serviceModel
       .findOne({ name: serviceType })
       .populate({
+        path: 'countries',
+        model: 'Country',
+        select: 'name code identifier',
+      })
+      .populate({
         path: 'planGroups',
         model: 'PlanGroup',
-        populate: [
-          {
-            path: 'subGroups',
-            populate: [{ path: 'questions' }, { path: 'plans' }],
-          },
-          { path: 'questions' },
-          { path: 'plans' },
-        ],
+        match: { parentGroup: { $exists: false } }, // Get only top-level groups
+        populate: {
+          path: 'subGroups',
+          model: 'PlanGroup',
+          populate: [
+            {
+              path: 'subGroups', // Nested subgroups if needed
+              model: 'PlanGroup',
+              select: 'name description price type',
+            },
+          ],
+        },
       })
       .exec();
 
@@ -70,6 +88,7 @@ export class ServicePlanService {
       id: service._id,
       name: service.name,
       description: service.description,
+      countries: service.countries,
       planGroups: service.planGroups.map((group) => ({
         id: group._id,
         name: group.name,
@@ -92,11 +111,28 @@ export class ServicePlanService {
 
   async seedData() {
     for (const serviceData of seedData.services) {
+      // Find or create countries first
+      const countryIds = await Promise.all(
+        serviceData.countries.map(async (countryId) => {
+          const country = await this.countryModel.findOneAndUpdate(
+            { identifier: countryId },
+            {
+              identifier: countryId,
+              name: CountryName[countryId],
+              code: CountryCode[countryId],
+              isActive: true,
+            },
+            { upsert: true, new: true },
+          );
+          return country._id;
+        }),
+      );
       const service = await this.serviceModel.findOneAndUpdate(
         { name: serviceData.name },
         {
           name: serviceData.name,
           description: serviceData.description,
+          countries: countryIds, // Link countries to service
         },
         { upsert: true, new: true },
       );
@@ -107,6 +143,7 @@ export class ServicePlanService {
           {
             name: groupData.name,
             description: groupData.description,
+            features: groupData.features,
             price: groupData.price,
             type: groupData.type,
             serviceId: service._id,
@@ -154,6 +191,7 @@ export class ServicePlanService {
       message: 'Data seeded successfully',
       stats: {
         services: await this.serviceModel.countDocuments(),
+        countries: await this.countryModel.countDocuments(),
         planGroups: await this.planGroupModel.countDocuments(),
         questions: await this.questionModel.countDocuments(),
         plans: await this.planModel.countDocuments(),
@@ -247,6 +285,7 @@ export class ServicePlanService {
         {
           name: subGroupData.name,
           description: subGroupData.description,
+          features: subGroupData.features,
           price: subGroupData.price,
           type: subGroupData.type,
           serviceId: serviceId,
@@ -312,6 +351,11 @@ export class ServicePlanService {
   async getAllServices(): Promise<IServiceResponse[]> {
     const services = await this.serviceModel
       .find()
+      .populate({
+        path: 'countries',
+        model: 'Country',
+        select: 'name code identifier',
+      })
       .populate({
         path: 'planGroups',
         model: 'PlanGroup',
@@ -399,7 +443,7 @@ export class ServicePlanService {
         {
           path: 'plans',
           model: 'Plan',
-          select: 'name description price features icon logic type',
+          // select: 'name description price features icon logic type',
         },
         {
           path: 'subGroups',
@@ -412,7 +456,7 @@ export class ServicePlanService {
             {
               path: 'plans',
               model: 'Plan',
-              select: 'name description price features icon logic type',
+              // select: 'name description price features icon logic type',
             },
           ],
         },
@@ -477,6 +521,59 @@ export class ServicePlanService {
         plans: planGroup.plans,
         subGroups: transformedSubGroups,
       },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  async getAllCountries() {
+    const countries = await this.countryModel
+      .find({ isActive: true })
+      .select('name identifier code')
+      .lean()
+      .exec();
+    return getSuccessResponse(countries, HttpResponseMessage.OK);
+  }
+
+  async getServicesByCountry(countryIdentifiers: CountryIdentifier[]) {
+    const countries = await this.countryModel.find({
+      identifier: { $in: countryIdentifiers },
+      isActive: true,
+    });
+
+    if (!countries.length) {
+      throw new NotFoundException('Countries not found');
+    }
+
+    const countryIds = countries.map((country) => country._id);
+
+    const services = await this.serviceModel
+      .find({ countries: { $in: countryIds } })
+      .populate({
+        path: 'countries',
+        model: 'Country',
+        select: 'name code identifier',
+      })
+      .populate({
+        path: 'planGroups',
+        model: 'PlanGroup',
+        match: { parentGroup: { $exists: false } }, // Get only top-level groups
+        populate: {
+          path: 'subGroups',
+          model: 'PlanGroup',
+          populate: [
+            {
+              path: 'subGroups', // Nested subgroups if needed
+              model: 'PlanGroup',
+              select: 'name description price type',
+            },
+          ],
+        },
+      })
+      .lean()
+      .exec();
+
+    return getSuccessResponse(
+      services.map(this.transformServiceResponse),
       HttpResponseMessage.OK,
     );
   }

@@ -13,7 +13,6 @@ export class PlanGroup extends Document {
   @Prop({ type: [String] })
   features: string[];
 
-
   @Prop({ required: true })
   description: string;
 
