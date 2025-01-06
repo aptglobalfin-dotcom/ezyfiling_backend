@@ -22,6 +22,7 @@ import { TicketModule } from '../ticket/ticket.module';
 import { AttachmentModule } from '../attachment/attachment.module';
 import { ServiceModule } from '../service/service.module';
 import { OrganizationModule } from '../organization/organization.module';
+import { PartnerOnboardingModule } from '../partner-onboarding/partner-onboarding.module';
 
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
@@ -50,6 +51,7 @@ import { OrganizationModule } from '../organization/organization.module';
     AttachmentModule,
     ServiceModule,
     OrganizationModule,
+    PartnerOnboardingModule,
   ],
   controllers: [AppController],
   providers: [

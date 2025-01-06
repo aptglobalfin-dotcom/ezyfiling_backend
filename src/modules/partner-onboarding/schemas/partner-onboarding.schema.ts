@@ -1,0 +1,50 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { HydratedDocument, Types } from 'mongoose';
+import { Certificate } from './certificate.schema';
+import { Experience } from './experience.schema';
+import { Legal } from './legal.schema';
+import { PaymentDetails, PaymentDetailsSchema } from './payment-details.schema';
+
+export type PartnerOnboardingDocument = HydratedDocument<PartnerOnboarding>;
+
+@Schema({ timestamps: true })
+export class PartnerOnboarding {
+  @Prop({ required: true, trim: true })
+  fullName: string;
+
+  @Prop({ required: true, trim: true })
+  businessName: string;
+
+  @Prop({ required: true, trim: true })
+  address: string;
+
+  @Prop({ required: true, trim: true, lowercase: true })
+  email: string;
+
+  @Prop({ required: true, trim: true })
+  phoneNumber: string;
+
+  @Prop({ required: true })
+  services: string[];
+
+  @Prop({ required: true })
+  country: string;
+
+  @Prop({ type: PaymentDetailsSchema, required: true })
+  paymentDetails: PaymentDetails;
+
+  @Prop({ type: [Certificate], required: true })
+  certificate: Types.Array<Certificate>;
+
+  @Prop({ type: [Experience], required: true })
+  experience: Types.Array<Experience>;
+
+  @Prop({ type: [Legal], required: true })
+  legal: Types.Array<Legal>;
+}
+
+export const PartnerOnboardingSchema =
+  SchemaFactory.createForClass(PartnerOnboarding);
+
+//todo
+// services ids use ref
