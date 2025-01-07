@@ -32,6 +32,9 @@ export class Plan extends Document {
   @Prop({ type: [{ type: String, enum: DocumentType }], required: true })
   requiredDocuments: DocumentType[];
 
+  @Prop({ type: Types.ObjectId, ref: 'Service', required: true })
+  service: Types.ObjectId;
+
   @Prop({ type: Types.ObjectId, ref: 'PlanGroup', required: true })
   planGroupId: Types.ObjectId;
 }

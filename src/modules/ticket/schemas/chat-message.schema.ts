@@ -3,7 +3,7 @@ import { Document, Types } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class ChatMessage extends Document {
-  @Prop({ type: Types.ObjectId, ref: 'Ticket', required: true })
+  @Prop({ type: Types.ObjectId, ref: 'Ticket' })
   ticketId: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })

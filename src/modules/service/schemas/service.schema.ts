@@ -15,6 +15,9 @@ export class Service extends Document {
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'PlanGroup' }] })
   planGroups: Types.ObjectId[];
+
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Plan' }] })
+  plans: Types.ObjectId[];
 }
 
 export const ServiceSchema = SchemaFactory.createForClass(Service);

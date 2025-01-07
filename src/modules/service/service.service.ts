@@ -175,8 +175,13 @@ export class ServicePlanService {
           const planIds = await this.processPlans(
             groupData.plans,
             planGroup.id,
+            service.id,
           );
           planGroup.plans = planIds;
+
+          // // Add plans to service
+          // console.log('planIds :>> ', planIds);
+          // service.planIds.push(...planIds);
         }
 
         await planGroup.save();
@@ -249,7 +254,11 @@ export class ServicePlanService {
     return questionIds;
   }
 
-  private async processPlans(plans: any[], planGroupId: string) {
+  private async processPlans(
+    plans: any[],
+    planGroupId: string,
+    serviceId: string,
+  ) {
     const planIds = await Promise.all(
       plans.map((planData) =>
         this.planModel.findOneAndUpdate(
@@ -260,6 +269,7 @@ export class ServicePlanService {
           {
             ...planData,
             planGroupId: planGroupId,
+            service: serviceId,
           },
           { upsert: true, new: true },
         ),
@@ -308,8 +318,13 @@ export class ServicePlanService {
         const planIds = await this.processPlans(
           subGroupData.plans,
           subGroup.id,
+          serviceId,
         );
         subGroup.plans = planIds;
+        // Find and update the service to add these plans
+        await this.serviceModel.findByIdAndUpdate(serviceId, {
+          $addToSet: { plans: { $each: planIds } },
+        });
       }
 
       await subGroup.save();

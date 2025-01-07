@@ -1,0 +1,32 @@
+export enum LeadTimelineAction {
+  LEAD_CREATED = 'LEAD_CREATED',
+  DOCUMENT_UPLOADED = 'DOCUMENT_UPLOADED',
+  DOCUMENT_VERIFIED = 'DOCUMENT_VERIFIED',
+  DOCUMENT_REJECTED = 'DOCUMENT_REJECTED',
+  STATUS_UPDATED = 'STATUS_UPDATED',
+  ASSIGNED_TO_CHANGED = 'ASSIGNED_TO_CHANGED',
+  PAYMENT_COMPLETED = 'PAYMENT_COMPLETED',
+  QUOTE_PROVIDED = 'QUOTE_PROVIDED',
+}
+
+export enum LeadStatus {
+  NEW = 'NEW',
+  IN_PROGRESS = 'IN_PROGRESS',
+  CLOSED = 'CLOSED',
+}
+
+export enum UserType {
+  USER = 'User',
+  ORGANIZATION_USER = 'OrganizationUser',
+}
+
+export enum LeadType {
+  WIP = 'WIP_LEAD',
+  NEW = 'NEW_LEAD',
+}
+
+export enum DocumentStatus {
+  PENDING = 'PENDING',
+  VERIFIED = 'VERIFIED',
+  REJECTED = 'REJECTED',
+}
