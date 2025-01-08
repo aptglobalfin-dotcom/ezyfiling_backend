@@ -15,6 +15,8 @@ import { CreateLeadDto } from './dto/create-lead.dto';
 import { LeadFilterDto } from './dto/lead-filter.dto';
 import { ExtractUserId } from 'src/common/decorators/extract-userid';
 import { VerifyDocumentDto } from './dto/verify-document.dto';
+import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
+import { GetMyLeadDto } from './dto/get-my-lead';
 
 @Controller({
   version: '1',
@@ -54,18 +56,17 @@ export class LeadController {
     );
   }
 
-  // Add chat message to lead
-  // @Post(':id/chat')
-  // addChatMessage(
-  //   @Param('id') leadId: string,
-  //   @Body() chatDto: CreateLeadChatDto,
-  // ) {
-  //   return this.leadService.addChatMessage(leadId, chatDto);
-  // }
+  @Post(':id/chat')
+  async addChatMessage(
+    @Param('id') leadId: string,
+    @ExtractUserId() userId: string,
+    @Body() createChatDto: CreateLeadChatDto,
+  ) {
+    return this.leadService.addChatMessage(leadId, userId, createChatDto);
+  }
 
-  // Get chat history for lead
-  @Get(':id/chat')
-  getLeadChats(@Param('id') leadId: string) {
+  @Get(':id/chats')
+  async getLeadChats(@Param('id') leadId: string) {
     return this.leadService.getLeadChats(leadId);
   }
 
@@ -91,6 +92,11 @@ export class LeadController {
     @Body() reassignDto: ReassignLeadDto,
   ) {
     return this.leadService.reassignLead(leadId, reassignDto);
+  }
+
+  @Get('me')
+  getMyLeads(@ExtractUserId() userId: string, @Query() userType: GetMyLeadDto) {
+    return this.leadService.getMyLeads(userId, userType);
   }
 
   // Get lead details by ID

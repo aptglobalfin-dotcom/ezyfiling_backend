@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, ClientSession } from 'mongoose';
 import { Lead } from './schemas/lead.schema';
@@ -17,6 +22,12 @@ import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { LeadDocument } from './schemas/document.schema';
 import { VerifyDocumentDto } from './dto/verify-document.dto';
+import { RoleName } from '../organization/enums/role-name.enum';
+import { OrganizationUserService } from '../organization/services/org-user.service';
+import { CountryCode, PlanType, ServiceCode } from '../service/enums';
+import { ServicePlanService } from '../service/service.service';
+import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
+import { GetMyLeadDto } from './dto/get-my-lead';
 
 @Injectable()
 export class LeadService {
@@ -26,22 +37,41 @@ export class LeadService {
     @InjectModel(LeadTimeline.name) private timelineModel: Model<LeadTimeline>,
     @InjectModel(LeadDocument.name)
     private leadDocumentModel: Model<LeadDocument>,
+    private readonly orgUserService: OrganizationUserService,
+    @Inject(forwardRef(() => ServicePlanService))
+    private readonly servicePlanService: ServicePlanService,
   ) {}
 
-  private async generateLeadNo(): Promise<string> {
+  private async generateLeadNo(
+    countryCode: CountryCode = CountryCode.INDIA,
+    serviceCode: ServiceCode = ServiceCode.ITR_SERVICE,
+  ): Promise<string> {
     const date = new Date();
-    const year = date.getFullYear().toString().slice(-2);
+
+    const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const count = await this.leadModel.countDocuments({
-      createdAt: {
-        $gte: new Date(date.getFullYear(), date.getMonth(), 1),
-        $lt: new Date(date.getFullYear(), date.getMonth() + 1, 1),
-      },
-    });
-    return `LEAD${year}${month}${(count + 1).toString().padStart(4, '0')}`;
+    const year = date.getFullYear().toString();
+
+    // Generate random 6 digit number
+    const randomNum = Math.floor(100000 + Math.random() * 900000);
+
+    return `${countryCode}/${serviceCode}/${day}${month}${year}/${randomNum}`;
   }
 
   async createLead(createLeadDto: CreateLeadDto, userId: string) {
+    const plan = await this.servicePlanService.getPlanById(
+      createLeadDto.planId,
+    );
+
+    const countries = plan?.data?.service?.countries;
+    let countryCode = CountryCode.INDIA;
+    if (countries.length > 0) {
+      countryCode = countries[0].code;
+    }
+    const leadId = await this.generateLeadNo(
+      countryCode,
+      ServiceCode[plan?.data?.service?.name],
+    );
     const session = await this.leadModel.startSession();
     session.startTransaction();
 
@@ -49,7 +79,7 @@ export class LeadService {
       const lead = new this.leadModel({
         type: LeadType.WIP,
         plan: new Types.ObjectId(createLeadDto.planId),
-        leadNo: await this.generateLeadNo(),
+        leadNo: leadId,
         createdBy: new Types.ObjectId(userId),
         status: LeadStatus.IN_PROGRESS,
       });
@@ -72,16 +102,62 @@ export class LeadService {
 
       await session.commitTransaction();
 
-      return getSuccessResponse(
-        this.getLeadById(lead.id),
-        HttpResponseMessage.CREATED,
-      );
+      // Get the populated lead data after creation
+      const createdLead = await this.getLeadById(lead.id);
+
+      this.assignLeadBasedOnPlanType(lead.id, createLeadDto.planId);
+
+      return createdLead;
     } catch (error) {
       await session.abortTransaction();
       throw error;
     } finally {
       session.endSession();
     }
+  }
+
+  async assignLeadBasedOnPlanType(leadId: string, planId: string) {
+    const lead = await this.leadModel.findById(leadId);
+    if (!lead) {
+      throw new NotFoundException('Lead not found');
+    }
+
+    const plan = await this.servicePlanService.getPlanById(planId);
+    const planType: PlanType = plan.type as PlanType;
+
+    const roleToAssign =
+      planType === PlanType.COMPLEX
+        ? RoleName.ADMIN
+        : RoleName.SENIOR_CONSULTANT;
+
+    // Find appropriate user with the required role
+    const assignee =
+      await this.orgUserService.findAvailableUserByRole(roleToAssign);
+
+    if (!assignee) {
+      throw new NotFoundException(
+        `No available ${roleToAssign} found to assign the lead`,
+      );
+    }
+
+    // Update lead with new assignee
+    lead.assignedTo = assignee._id as Types.ObjectId;
+    lead.startDate = new Date().toUTCString();
+    await lead.save();
+
+    // Create timeline entry for assignment
+    await this.createTimelineEntry({
+      lead: lead.id,
+      action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+      performedBy: null,
+      performedByType: UserType.SYSTEM,
+      metadata: {
+        previousAssignee: null,
+        newAssignee: assignee._id,
+        assignmentType: 'Automatic',
+        planType: planType,
+      },
+    });
   }
 
   async getLeads(filters: LeadFilterDto) {
@@ -97,21 +173,39 @@ export class LeadService {
     }
     query.type = filters.leadType;
 
-    const leads = await this.leadModel
-      .find(query)
-      .populate('assignedTo', 'name email')
-      .populate({
-        path: 'plan',
-        select: 'name description',
-        populate: {
-          path: 'service',
-          select: 'name description',
-        },
-      })
-      .populate('createdBy', 'fullName email')
+    const skip = (filters.page - 1) * filters.limit;
 
-      .sort({ createdAt: -1 });
-    return getSuccessResponse(leads, HttpResponseMessage.OK);
+    const [leads, total] = await Promise.all([
+      this.leadModel
+        .find(query)
+        .populate('assignedTo', 'name email')
+        .populate({
+          path: 'plan',
+          select: 'name description requiredDocuments',
+          populate: {
+            path: 'service',
+            select: 'name description',
+          },
+        })
+        .populate('createdBy', 'fullName email')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(filters.limit)
+        .lean(),
+      this.leadModel.countDocuments(query),
+    ]);
+    return getSuccessResponse(
+      {
+        leads: leads,
+        pagination: {
+          total,
+          page: filters.page,
+          limit: filters.limit,
+          pages: Math.ceil(total / filters.limit),
+        },
+      },
+      HttpResponseMessage.OK,
+    );
   }
 
   async getLeadById(id: string) {
@@ -126,6 +220,14 @@ export class LeadService {
           path: 'attachmentId',
           model: 'Attachment',
           select: 'fileName fileUrl mimeType size',
+        },
+      })
+      .populate({
+        path: 'plan',
+        select: 'name description requiredDocuments',
+        populate: {
+          path: 'service',
+          select: 'name description',
         },
       });
 
@@ -226,6 +328,14 @@ export class LeadService {
       throw new NotFoundException('Lead not found');
     }
 
+    // if (lead.status === LeadStatus.CLOSED) {
+    //   throw new BadRequestException('Lead is already closed');
+    // }
+
+    if (updateStatusDto.status === LeadStatus.CLOSED) {
+      lead.endDate = new Date().toUTCString();
+    }
+
     const previousStatus = lead.status;
     lead.status = updateStatusDto.status;
     await lead.save();
@@ -281,18 +391,51 @@ export class LeadService {
 
     return this.getLeadById(leadId);
   }
+  async addChatMessage(
+    leadId: string,
+    userId: string,
+    createChatDto: CreateLeadChatDto,
+  ) {
+    const lead = await this.leadModel.findById(leadId);
+    if (!lead) {
+      throw new NotFoundException('Lead not found');
+    }
 
-  async getLeadChats(leadId: string) {
-    return this.leadChatModel
-      .find({ leadId: new Types.ObjectId(leadId) })
-      .sort({ createdAt: 1 })
-      .populate('senderId', 'name email fullName')
-      .populate({
-        path: 'attachments',
-        select: 'fileName fileUrl mimeType size',
-      });
+    const chatMessage = new this.leadChatModel({
+      leadId: new Types.ObjectId(leadId),
+      senderId: new Types.ObjectId(userId),
+      senderType: createChatDto.senderType,
+      message: createChatDto.message,
+      attachments:
+        createChatDto.attachmentIds?.map((id) => new Types.ObjectId(id)) || [],
+    });
+
+    const savedChatMessage = await chatMessage.save();
+
+    await this.leadModel.findByIdAndUpdate(leadId, {
+      $push: {
+        messages: savedChatMessage._id,
+      },
+    });
+
+    const populatedChatMessage = savedChatMessage;
+
+    return getSuccessResponse(
+      populatedChatMessage,
+      HttpResponseMessage.CREATED,
+    );
   }
 
+  async getLeadChats(leadId: string) {
+    const chats = await this.leadChatModel
+      .find({ leadId: new Types.ObjectId(leadId) })
+      .sort({ createdAt: 1 })
+      .populate('senderId', 'name email')
+      .populate('attachments', 'fileName fileUrl mimeType size')
+      .lean();
+
+    return getSuccessResponse(chats, HttpResponseMessage.OK);
+  }
   private async createTimelineEntry(
     data: {
       lead: Types.ObjectId;
@@ -305,5 +448,78 @@ export class LeadService {
   ) {
     const timeline = new this.timelineModel(data);
     return session ? timeline.save({ session }) : timeline.save();
+  }
+
+  async getMyLeads(userId: string, getMyLeadDto: GetMyLeadDto) {
+    const query =
+      getMyLeadDto.userType === UserType.ORGANIZATION_USER
+        ? { assignedTo: new Types.ObjectId(userId) }
+        : { createdBy: new Types.ObjectId(userId) };
+
+    const skip = (getMyLeadDto.page - 1) * getMyLeadDto.limit;
+
+    const [leads, total] = await Promise.all([
+      this.leadModel
+        .find(query)
+        .populate('assignedTo', 'name email')
+        .populate({
+          path: 'plan',
+          select: 'name description requiredDocuments',
+          populate: {
+            path: 'service',
+            select: 'name description',
+          },
+        })
+        .populate('createdBy', 'fullName email')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(getMyLeadDto.limit)
+        .lean(),
+      this.leadModel.countDocuments(query),
+    ]);
+
+    return getSuccessResponse(
+      {
+        leads,
+        pagination: {
+          total,
+          page: getMyLeadDto.page,
+          limit: getMyLeadDto.limit,
+          pages: Math.ceil(total / getMyLeadDto.limit),
+        },
+      },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  async getMyAllLeads(userId: string, userType: UserType) {
+    const query =
+      userType === UserType.ORGANIZATION_USER
+        ? { assignedTo: new Types.ObjectId(userId) }
+        : { createdBy: new Types.ObjectId(userId) };
+
+    const [leads] = await Promise.all([
+      this.leadModel
+        .find(query)
+        .populate('assignedTo', 'name email')
+        .populate({
+          path: 'plan',
+          select: 'name description',
+          populate: {
+            path: 'service',
+            select: 'name description',
+          },
+        })
+        .populate('createdBy', 'fullName email')
+        .sort({ createdAt: -1 })
+        .lean(),
+      this.leadModel.countDocuments(query),
+    ]);
+
+    return getSuccessResponse(
+      leads,
+
+      HttpResponseMessage.OK,
+    );
   }
 }

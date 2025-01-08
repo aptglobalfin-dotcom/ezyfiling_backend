@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
@@ -21,6 +26,9 @@ import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
 import { IPlanGroupData } from './interfaces/plan-group.interface';
 import { Country } from './schemas/country.schema';
+import { OrganizationUserService } from '../organization/services/org-user.service';
+import { UserType } from '../lead/enums';
+import { LeadService } from '../lead/lead.service';
 
 @Injectable()
 export class ServicePlanService {
@@ -30,6 +38,9 @@ export class ServicePlanService {
     @InjectModel(PlanGroup.name) private planGroupModel: Model<PlanGroup>,
     @InjectModel(Question.name) private questionModel: Model<Question>,
     @InjectModel(Plan.name) private planModel: Model<Plan>,
+    private readonly orgUserService: OrganizationUserService,
+    @Inject(forwardRef(() => LeadService))
+    private readonly leadService: LeadService,
   ) {}
 
   async getServiceDetails(serviceType: ServiceType): Promise<IServiceResponse> {
@@ -591,5 +602,59 @@ export class ServicePlanService {
       services.map(this.transformServiceResponse),
       HttpResponseMessage.OK,
     );
+  }
+
+  async getPlanById(planId: string) {
+    const plan = await this.planModel.findById(planId).populate({
+      path: 'service',
+      populate: {
+        path: 'countries',
+        model: 'Country',
+      },
+    });
+    if (!plan) {
+      throw new NotFoundException('Plan not found');
+    }
+    return getSuccessResponse(plan, HttpResponseMessage.OK);
+  }
+
+  async getMyServicesList(
+    userId: string,
+    userType: UserType,
+  ): Promise<Partial<any>[]> {
+    if (userType === UserType.ORGANIZATION_USER) {
+      const orgUser = await this.orgUserService.getUserById(userId);
+
+      if (!orgUser?.service?.length) {
+        return getSuccessResponse([], HttpResponseMessage.OK);
+      }
+
+      const services = await this.serviceModel
+        .find({ _id: { $in: orgUser.service } })
+        .select('name description')
+        .lean()
+        .exec();
+
+      return getSuccessResponse(services, HttpResponseMessage.OK);
+    }
+
+    // For regular users, get services through leads
+    const userLeads = await this.leadService.getMyAllLeads(userId, userType);
+    const serviceIds = [
+      ...new Set(
+        (userLeads?.data ?? [])
+          .map((lead) => lead?.plan?.service?._id)
+          .filter(Boolean),
+      ),
+    ];
+
+    const services = await this.serviceModel
+      .find({ _id: { $in: serviceIds } })
+      .select('name description')
+      .hint({ _id: 1 })
+      .lean()
+      .exec();
+
+    return getSuccessResponse(services, HttpResponseMessage.OK);
   }
 }

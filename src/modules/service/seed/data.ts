@@ -761,5 +761,60 @@ export const seedData = {
         },
       ],
     },
+    {
+      name: ServiceType.GST_FILING,
+      description: 'GST Filing and Compliance Services',
+      countries: [
+        CountryIdentifier.INDIA,
+        CountryIdentifier.UAE,
+        CountryIdentifier.SINGAPORE,
+      ],
+      planGroups: [
+        // Add plan groups for GST filing
+      ],
+    },
+    {
+      name: ServiceType.FEMA_COMPLIANCE,
+      description: 'FEMA Compliance and Advisory Services',
+      countries: [
+        CountryIdentifier.INDIA,
+        CountryIdentifier.SINGAPORE,
+        CountryIdentifier.HONG_KONG,
+      ],
+      planGroups: [
+        // Add plan groups for FEMA compliance
+      ],
+    },
+    {
+      name: ServiceType.ROC_SERVICES,
+      description: 'Registrar of Companies Services',
+      countries: [CountryIdentifier.INDIA],
+      planGroups: [
+        // Add plan groups for ROC services
+      ],
+    },
+    {
+      name: ServiceType.BUSINESS_ADVISORY,
+      description: 'Business Advisory and Consulting Services',
+      countries: [
+        CountryIdentifier.INDIA,
+        CountryIdentifier.UAE,
+        CountryIdentifier.QATAR,
+        CountryIdentifier.SAUDI_ARABIA,
+        CountryIdentifier.SINGAPORE,
+        CountryIdentifier.HONG_KONG,
+      ],
+      planGroups: [
+        // Add plan groups for business advisory
+      ],
+    },
+    {
+      name: ServiceType.TDS_FILING,
+      description: 'TDS Filing Services',
+      countries: [CountryIdentifier.INDIA],
+      planGroups: [
+        // Add plan groups for TDS filing
+      ],
+    },
   ],
 };

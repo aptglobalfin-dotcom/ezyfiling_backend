@@ -18,6 +18,7 @@ export enum LeadStatus {
 export enum UserType {
   USER = 'User',
   ORGANIZATION_USER = 'OrganizationUser',
+  SYSTEM = 'System',
 }
 
 export enum LeadType {

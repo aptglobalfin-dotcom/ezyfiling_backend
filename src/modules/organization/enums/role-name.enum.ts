@@ -4,4 +4,5 @@ export enum RoleName {
   EMPLOYEE = 'Employee',
   ANALYTICS = 'Analytics',
   PARTNERS = 'Partners',
+  SENIOR_CONSULTANT = 'Senior Consultant',
 }

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { LeadController } from './lead.controller';
 import { LeadService } from './lead.service';
@@ -10,10 +10,8 @@ import {
 } from './schemas/lead-timeline.schema';
 import { AttachmentModule } from '../attachment/attachment.module';
 import { OrganizationModule } from '../organization/organization.module';
-import {
-  LeadDocument,
-  LeadDocumentSchema,
-} from './schemas/document.schema';
+import { LeadDocument, LeadDocumentSchema } from './schemas/document.schema';
+import { ServiceModule } from '../service/service.module';
 
 @Module({
   imports: [
@@ -25,6 +23,7 @@ import {
     ]),
     AttachmentModule,
     OrganizationModule,
+    forwardRef(() => ServiceModule),
   ],
   controllers: [LeadController],
   providers: [LeadService],

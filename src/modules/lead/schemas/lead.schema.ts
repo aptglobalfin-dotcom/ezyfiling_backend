@@ -35,11 +35,17 @@ export class Lead extends Document {
   @Prop({ type: [{ type: Types.ObjectId, ref: 'LeadDocument' }] })
   documents: Types.ObjectId[];
 
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'ChatMessage' }] })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'LeadChat' }] })
   messages: Types.ObjectId[];
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'LeadTimeline' }] })
   timeline: Types.ObjectId[];
+
+  @Prop({ type: String })
+  startDate: string;
+
+  @Prop({ type: String })
+  endDate: string;
 }
 
 export const LeadSchema = SchemaFactory.createForClass(Lead);

@@ -1,5 +1,12 @@
 import { Type } from 'class-transformer';
-import { IsArray, ValidateNested, IsString, IsMongoId } from 'class-validator';
+import {
+  IsArray,
+  ValidateNested,
+  IsString,
+  IsMongoId,
+  IsEnum,
+} from 'class-validator';
+import { DocumentType } from '../../../modules/service/enums';
 
 export class UploadLeadDocsDto {
   @IsArray()
@@ -10,7 +17,8 @@ export class UploadLeadDocsDto {
 
 export class LeadDocumentDto {
   @IsString()
-  documentType: string;
+  @IsEnum(DocumentType)
+  documentType: DocumentType;
 
   @IsMongoId()
   attachmentId: string;

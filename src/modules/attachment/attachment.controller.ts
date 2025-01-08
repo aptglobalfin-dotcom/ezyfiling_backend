@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { AttachmentService } from './attachment.service';
+import { Public } from '../../common/decorators/public.decorator';
 
 @Controller({
   path: 'attachments',
@@ -18,6 +19,7 @@ import { AttachmentService } from './attachment.service';
 export class AttachmentController {
   constructor(private readonly attachmentService: AttachmentService) {}
 
+  @Public()
   @Post('upload')
   @UseInterceptors(FilesInterceptor('files', 10))
   async uploadFiles(

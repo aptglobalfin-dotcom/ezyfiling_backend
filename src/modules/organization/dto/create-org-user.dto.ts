@@ -15,7 +15,7 @@ import { Country } from '../enums/countries.enums';
 export class CreateOrgUserDto {
   @IsMongoId()
   @IsOptional()
-  profileImageId: string;
+  profileImageId?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -25,9 +25,9 @@ export class CreateOrgUserDto {
   @IsNotEmpty()
   email: string;
 
-  @IsString()
-  @IsNotEmpty()
-  password: string;
+  // @IsString()
+  // @IsNotEmpty()
+  // password: string;
 
   @IsString()
   @IsOptional()

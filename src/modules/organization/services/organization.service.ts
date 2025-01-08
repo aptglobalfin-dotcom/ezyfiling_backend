@@ -11,7 +11,6 @@ import { HttpResponseMessage } from '../../../common/enums/http-response-message
 import { getSuccessResponse } from '../../../utils/response/success.response';
 import { Permission } from '../enums/permissions.enum';
 import { UpdateRoleDto } from '../dto/update-role.dto';
-import { CreateOrgUserDto } from '../dto/create-org-user.dto';
 import { CreateDesignationDto } from '../dto/create-designation.dto';
 import { Country } from '../enums/countries.enums';
 
@@ -62,28 +61,28 @@ export class OrganizationService {
     return getSuccessResponse(role, HttpResponseMessage.OK);
   }
 
-  async createUser(createOrgUserDto: CreateOrgUserDto) {
-    const hashedPassword = await hashPassword(createOrgUserDto.password);
+  // async createUser(createOrgUserDto: CreateOrgUserDto) {
+  //   const hashedPassword = await hashPassword(createOrgUserDto.password);
 
-    const role = await this.roleModel.findById(createOrgUserDto.roleId);
-    if (!role) {
-      throw new NotFoundException('Role not found');
-    }
+  //   const role = await this.roleModel.findById(createOrgUserDto.roleId);
+  //   if (!role) {
+  //     throw new NotFoundException('Role not found');
+  //   }
 
-    const designation = await this.designationModel.findById(
-      createOrgUserDto.designationId,
-    );
-    if (!designation) {
-      throw new NotFoundException('Designation not found');
-    }
+  //   const designation = await this.designationModel.findById(
+  //     createOrgUserDto.designationId,
+  //   );
+  //   if (!designation) {
+  //     throw new NotFoundException('Designation not found');
+  //   }
 
-    const user = await this.orgUserModel.create({
-      ...createOrgUserDto,
-      password: hashedPassword,
-    });
+  //   const user = await this.orgUserModel.create({
+  //     ...createOrgUserDto,
+  //     password: hashedPassword,
+  //   });
 
-    return getSuccessResponse(user, HttpResponseMessage.CREATED);
-  }
+  //   return getSuccessResponse(user, HttpResponseMessage.CREATED);
+  // }
 
   async seedOrganizationData() {
     const roles = await this.seedRoles();

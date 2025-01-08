@@ -17,6 +17,8 @@ import { UpdateOrgUserDto } from '../dto/update-org-user.dto';
 import { UpdateUserStatusDto } from '../dto/update-org-user-status.dto';
 import { GetOrgUsersQueryDto } from '../dto/get-users.dto';
 import { DesignationLog } from '../schemas/designation-log.schema';
+import { RoleName } from '../enums/role-name.enum';
+import { generateStrongPassword } from '../../../utils/password/generate-password';
 @Injectable()
 export class OrganizationUserService {
   constructor(
@@ -32,7 +34,8 @@ export class OrganizationUserService {
 
   async createUser(createOrgUserDto: CreateOrgUserDto) {
     try {
-      const hashedPassword = await bcrypt.hash(createOrgUserDto.password, 10);
+      const password = generateStrongPassword();
+      const hashedPassword = await bcrypt.hash(password, 10);
 
       const role = await this.roleModel.findById(createOrgUserDto.roleId);
       if (!role) {
@@ -279,5 +282,59 @@ export class OrganizationUserService {
       throw new NotFoundException('User not found');
     }
     return getSuccessResponse(null, HttpResponseMessage.OK);
+  }
+
+  async findAvailableUserByRole(roleName: RoleName): Promise<OrganizationUser> {
+    const role = await this.roleModel.findOne({ name: roleName });
+
+    if (!role) {
+      throw new NotFoundException('Role not found');
+    }
+
+    // Aggregate to get users with their current lead counts
+    const usersWithLeadCounts = await this.orgUserModel.aggregate([
+      {
+        $match: {
+          role: role.id,
+          isActive: true,
+        },
+      },
+      {
+        $lookup: {
+          from: 'leads',
+          localField: '_id',
+          foreignField: 'assignedTo',
+          pipeline: [
+            {
+              $match: {
+                status: { $nin: ['COMPLETED', 'CANCELLED'] },
+              },
+            },
+          ],
+          as: 'activeLeads',
+        },
+      },
+      {
+        $project: {
+          id: 1,
+          _id: 1,
+          name: 1,
+          email: 1,
+          activeLeadCount: { $size: '$activeLeads' },
+        },
+      },
+      {
+        $sort: { activeLeadCount: 1 },
+      },
+      {
+        $limit: 1,
+      },
+    ]);
+
+    if (!usersWithLeadCounts.length) {
+      throw new NotFoundException(`No available ${roleName} found`);
+    }
+
+    return usersWithLeadCounts[0];
   }
 }
