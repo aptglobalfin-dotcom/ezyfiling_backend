@@ -12,5 +12,6 @@ export interface IPartnerOnboarding {
     fileUrl: string;
   }[];
   status: string;
+  comments: string;
   submissionDate: Date;
 }

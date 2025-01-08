@@ -6,6 +6,8 @@ import {
   IsOptional,
   IsNotEmpty,
   ValidateNested,
+  IsStrongPassword,
+  IsNumber,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ServiceType, CountryIdentifier } from '../../service/enums';
@@ -66,9 +68,20 @@ class ExperienceDto {
   @IsNotEmpty()
   description: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   value: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  Upload_Portfolio: string[];
+
+  @IsOptional()
+  @IsString()
+  Client_Portfolio: string;
+
+
 }
 
 class LegalDto {
@@ -133,4 +146,23 @@ export class CreatePartnerDto {
   @ValidateNested({ each: true })
   @Type(() => LegalDto)
   legal: LegalDto[];
+
+  @IsStrongPassword({
+    minLength: 8,
+    minLowercase: 1,
+    minUppercase: 1,
+    minNumbers: 1,
+    minSymbols: 1
+  })
+  password: string;
+
+  @IsNumber()
+  @IsOptional()
+  hourlyRate: number;
+
+  @IsNumber()
+  @IsOptional()
+  percentageShare: number;
+
+
 }

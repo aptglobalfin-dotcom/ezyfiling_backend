@@ -41,6 +41,21 @@ export class PartnerOnboarding {
 
   @Prop({ type: [Legal], required: true })
   legal: Types.Array<Legal>;
+  
+  @Prop({ required: true })
+  password: string;
+
+  @Prop({ default: 'unverified' })
+  status: string;
+
+  @Prop({ default: 'empty' })
+  comments: string;
+
+  @Prop({ type: Number })
+  hourlyRate: number;
+
+  @Prop({ type: Number })
+  percentageShare: number;
 }
 
 export const PartnerOnboardingSchema =

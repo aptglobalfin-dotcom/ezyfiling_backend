@@ -3,10 +3,12 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { IPartnerOnboarding } from './interfaces/partner-onboarding.interface';
 import { CreatePartnerDto } from './dto/create-partner.dto';
+import { UpdateStatusDto } from './dto/update-status.dto';
 import { ServiceType } from '../service/enums';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
 import { getSuccessResponse } from '../../utils/response/success.response';
@@ -270,6 +272,17 @@ export class PartnerOnboardingService {
     return getSuccessResponse(partner, HttpResponseMessage.OK);
   }
 
+ async updateStatus(id:string,updateStatusDto: UpdateStatusDto){
+    const partner = await this.partnerModel.findById(id).exec();
+    if (!partner) {
+      throw new NotFoundException('Partner not found');
+    }
+    partner.status = updateStatusDto.status;
+    partner.comments = updateStatusDto.comments;
+    await partner.save();
+    return getSuccessResponse(partner, HttpResponseMessage.OK);
+ }
+
   async create(createPartnerDto: CreatePartnerDto) {
     const allRequirements = this.getRequirements(
       createPartnerDto.country,
@@ -278,6 +291,8 @@ export class PartnerOnboardingService {
     if (!allRequirements) {
       throw new BadRequestException('Invalid country or service selection');
     }
+
+    const hashedpassword= await bcrypt.hash(createPartnerDto.password,10)
 
     this.validateMandatoryFields(createPartnerDto);
     await this.validateDocumentRequirements(createPartnerDto, allRequirements);
@@ -288,6 +303,7 @@ export class PartnerOnboardingService {
 
     const partnerData = {
       ...createPartnerDto,
+      password: hashedpassword,
       status: 'PENDING',
       submissionDate: new Date(),
       lastUpdated: new Date(),
@@ -367,13 +383,37 @@ export class PartnerOnboardingService {
     });
   }
 
-  async findAll() {
-    const partners = await this.partnerModel
-      .find()
-      .sort({ submissionDate: -1 })
-      .exec();
-    return getSuccessResponse(partners, HttpResponseMessage.OK);
+  // async findAll() {
+  //   const partners = await this.partnerModel
+  //     .find()
+  //     .sort({ submissionDate: -1 })
+  //     .exec();
+  //   return getSuccessResponse(partners, HttpResponseMessage.OK);
+  // }
+  async findAll(page = 1, limit = 10) {
+    const skip = (page - 1) * limit;
+  
+    const [partners, total] = await Promise.all([
+      this.partnerModel
+        .find()
+        .sort({ submissionDate: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.partnerModel.countDocuments()
+    ]);
+  
+    return getSuccessResponse({
+      partners,
+      pagination: {
+        total,
+        page,
+        limit,
+        pages: Math.ceil(total / limit)
+      }
+    }, HttpResponseMessage.OK);
   }
+  
 
   getRequirements(country: string, services: ServiceType[]): any {
     if (country.toLowerCase() === 'india') {

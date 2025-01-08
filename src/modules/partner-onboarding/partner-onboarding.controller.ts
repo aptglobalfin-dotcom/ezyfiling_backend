@@ -1,7 +1,8 @@
-import { Controller, Post, Get, Body, Param } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param ,Patch} from '@nestjs/common';
 import { PartnerOnboardingService } from './partner-onboarding.service';
 import { CreatePartnerDto } from './dto/create-partner.dto';
 import { GetRequirementsDto } from './dto/get-requirements.dto';
+import { UpdateStatusDto } from './dto/update-status.dto';
 
 @Controller({
   path: 'partner-onboarding',
@@ -25,6 +26,10 @@ export class PartnerOnboardingController {
   @Get()
   async findAll() {
     return this.partnerOnboardingService.findAll();
+  }
+  @Patch(':id/status')
+  async updateStatus(@Param('id') id:string,@Body() updateStatusDto: UpdateStatusDto,){
+    return await this.partnerOnboardingService.updateStatus(id,updateStatusDto);
   }
 
   @Post('requirements')
