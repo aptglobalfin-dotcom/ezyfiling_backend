@@ -20,5 +20,3 @@ export class Legal {
 }
 
 export const LegalSchema = SchemaFactory.createForClass(Legal);
-//todo
-// name type attachmentids description

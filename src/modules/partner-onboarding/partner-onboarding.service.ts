@@ -265,7 +265,16 @@ export class PartnerOnboardingService {
   };
 
   async findById(id: string) {
-    const partner = await this.partnerModel.findById(id).exec();
+    const partner = await this.partnerModel.findById(id).populate({
+      path: 'legal.attachments',
+      model: 'Attachment',
+      select: 'fileName fileUrl mimeType size'
+    })
+    .populate({
+      path: 'experience.Upload_Portfolio',
+      model: 'Attachment',
+      select: 'fileName fileUrl mimeType size'
+    }).exec();
     if (!partner) {
       throw new NotFoundException('Partner not found');
     }
@@ -304,7 +313,7 @@ export class PartnerOnboardingService {
     const partnerData = {
       ...createPartnerDto,
       password: hashedpassword,
-      status: 'PENDING',
+      status: 'unverified',
       submissionDate: new Date(),
       lastUpdated: new Date(),
     };
@@ -383,13 +392,6 @@ export class PartnerOnboardingService {
     });
   }
 
-  // async findAll() {
-  //   const partners = await this.partnerModel
-  //     .find()
-  //     .sort({ submissionDate: -1 })
-  //     .exec();
-  //   return getSuccessResponse(partners, HttpResponseMessage.OK);
-  // }
   async findAll(page = 1, limit = 10) {
     const skip = (page - 1) * limit;
   

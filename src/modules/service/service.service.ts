@@ -17,6 +17,7 @@ import {
   CountryName,
   CountryCode,
   CountryIdentifier,
+  AnswerOption
 } from './enums';
 import { seedData } from './seed/data';
 import { Question } from './schemas/question.schema';
@@ -79,20 +80,23 @@ export class ServicePlanService {
     );
   }
 
-  private evaluatePlanLogic(
-    logic: string,
-    answers: Record<QuestionId, any>,
-  ): boolean {
-    // Split the logic by commas to get each condition (e.g., 'Q3_A:YES')
-    const conditions = logic.split(',');
-
-    // Use `every` to ensure that all conditions must match
-    return conditions.some((condition) => {
-      const [questionId, expectedAnswer] = condition.split(':');
-      // Compare the expected answer with the actual answer in the provided answers
-      return answers[questionId as QuestionId] === expectedAnswer;
+  private evaluatePlanLogic(logic: string, answers: Record<QuestionId, any>): boolean {
+    // Split by comma to get AND conditions
+    const andConditions = logic.split(',');
+    
+    // Check each AND condition
+    return andConditions.every(andCondition => {
+      // Split by | to get OR conditions
+      const orConditions = andCondition.split('|');
+      
+      // Return true if any OR condition matches
+      return orConditions.some(condition => {
+        const [questionId, expectedAnswer] = condition.split(':');
+        return answers[questionId as QuestionId] === expectedAnswer;
+      });
     });
   }
+  
 
   private transformServiceResponse(service: any): IServiceResponse {
     return {
@@ -367,11 +371,24 @@ export class ServicePlanService {
 
     const plans = planGroup.plans as unknown as Plan[];
 
-    // Return the plans that match the logic
-    const filteredPlans = plans.filter((plan) => {
-      return this.evaluatePlanLogic(plan.logic, answers); // Ensure we return the result of the evaluation
-    });
-    return getSuccessResponse(filteredPlans, HttpResponseMessage.OK);
+     // Special handling for INCOME_BUSINESS
+  if (answers[QuestionId.INCOME_BUSINESS] === AnswerOption.YES) {
+    const businessPlans = plans.filter(plan => 
+      this.evaluatePlanLogic(plan.logic, answers)
+    ).slice(0, 2);
+    return getSuccessResponse(businessPlans, HttpResponseMessage.OK);
+  }
+
+      // Find first matching plan
+    const matchingPlan = plans.find(plan => this.evaluatePlanLogic(plan.logic, answers));
+  
+   // Return first matching plan if found, otherwise return all plans
+    const resultPlans = matchingPlan ? [matchingPlan] : plans;
+
+
+
+
+    return getSuccessResponse(resultPlans, HttpResponseMessage.OK);
   }
 
   async getAllServices(): Promise<IServiceResponse[]> {
