@@ -28,6 +28,7 @@ import { CountryCode, PlanType, ServiceCode } from '../service/enums';
 import { ServicePlanService } from '../service/service.service';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
+import { UserService } from '../user/services/user.service';
 
 @Injectable()
 export class LeadService {
@@ -38,6 +39,7 @@ export class LeadService {
     @InjectModel(LeadDocument.name)
     private leadDocumentModel: Model<LeadDocument>,
     private readonly orgUserService: OrganizationUserService,
+    private readonly userService: UserService,
     @Inject(forwardRef(() => ServicePlanService))
     private readonly servicePlanService: ServicePlanService,
   ) {}
@@ -81,7 +83,7 @@ export class LeadService {
         plan: new Types.ObjectId(createLeadDto.planId),
         leadNo: leadId,
         createdBy: new Types.ObjectId(userId),
-        status: LeadStatus.IN_PROGRESS,
+        status: LeadStatus.FIRST_REVIEW,
       });
 
       await lead.save({ session });
@@ -162,7 +164,6 @@ export class LeadService {
 
   async getLeads(filters: LeadFilterDto) {
     const query: any = {};
-
     if (filters.status) query.status = filters.status;
     if (filters.assignedTo)
       query.assignedTo = new Types.ObjectId(filters.assignedTo);
@@ -173,35 +174,47 @@ export class LeadService {
     }
     query.type = filters.leadType;
 
-    const skip = (filters.page - 1) * filters.limit;
+    const leadsQuery = this.leadModel.find(query);
 
-    const [leads, total] = await Promise.all([
-      this.leadModel
-        .find(query)
-        .populate('assignedTo', 'name email')
-        .populate({
-          path: 'plan',
-          select: 'name description requiredDocuments',
-          populate: {
-            path: 'service',
-            select: 'name description',
+    if (filters.serviceIds?.length) {
+      leadsQuery.populate({
+        path: 'plan',
+        match: {
+          service: {
+            $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
           },
-        })
+        },
+        select: 'name description requiredDocuments service',
+        populate: {
+          path: 'service',
+          select: 'name description',
+        },
+      });
+    }
+
+    const [leads, totalCount] = await Promise.all([
+      leadsQuery
+        .populate('assignedTo', 'name email')
         .populate('createdBy', 'fullName email')
         .sort({ createdAt: -1 })
-        .skip(skip)
+        .skip((filters.page - 1) * filters.limit)
         .limit(filters.limit)
         .lean(),
       this.leadModel.countDocuments(query),
     ]);
+
+    const filteredLeads = filters.serviceIds?.length
+      ? leads.filter((lead) => lead.plan)
+      : leads;
+
     return getSuccessResponse(
       {
-        leads: leads,
+        leads: filteredLeads,
         pagination: {
-          total,
+          total: totalCount,
           page: filters.page,
           limit: filters.limit,
-          pages: Math.ceil(total / filters.limit),
+          pages: Math.ceil(totalCount / filters.limit),
         },
       },
       HttpResponseMessage.OK,
@@ -244,26 +257,34 @@ export class LeadService {
       throw new NotFoundException('Lead not found');
     }
 
-    // Create lead documents using LeadDocument schema
+    // Create or update lead documents in a single batch
     const documents = await Promise.all(
-      uploadDocsDto.documents.map(async (doc) => {
-        const leadDocument = await this.leadDocumentModel.create({
-          leadId: lead._id,
-          documentType: doc.documentType,
-          status: DocumentStatus.PENDING,
-          attachmentId: new Types.ObjectId(doc.attachmentId),
-          isVerified: false,
-        });
-        return leadDocument._id;
-      }),
+      uploadDocsDto.documents.map((doc) =>
+        this.leadDocumentModel.findOneAndUpdate(
+          {
+            leadId: leadId,
+            documentType: doc.documentType,
+          },
+          {
+            $set: {
+              status: DocumentStatus.PENDING,
+              attachmentId: new Types.ObjectId(doc.attachmentId),
+              isVerified: false,
+            },
+          },
+          { upsert: true, new: true },
+        ),
+      ),
     );
 
-    // Update lead with document references
-    const savedLead = await this.leadModel.findByIdAndUpdate(
-      leadId,
-      { $push: { documents: { $each: documents } } },
-      { new: true },
-    );
+    // Direct update with new document IDs
+    const savedLead = await this.leadModel
+      .findByIdAndUpdate(
+        leadId,
+        { $set: { documents: documents.map((doc) => doc._id) } },
+        { new: true },
+      )
+      .populate('documents');
 
     await this.createTimelineEntry({
       lead: lead.id,
@@ -375,6 +396,7 @@ export class LeadService {
 
     const previousAssignee = lead.assignedTo;
     lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
+    lead.status = LeadStatus.ON_GOING;
     await lead.save();
 
     await this.createTimelineEntry({
@@ -478,9 +500,23 @@ export class LeadService {
       this.leadModel.countDocuments(query),
     ]);
 
+    const leadsWithDocumentCounts = leads.map((lead: any) => ({
+      ...lead,
+      documentProgress: {
+        required: lead.plan.requiredDocuments?.length || 0,
+        uploaded: lead.documents?.length || 0,
+        percentage: lead.plan.requiredDocuments?.length
+          ? Math.round(
+              ((lead.documents?.length || 0) * 100) /
+                lead.plan.requiredDocuments.length,
+            )
+          : 0,
+      },
+    }));
+
     return getSuccessResponse(
       {
-        leads,
+        leads: leadsWithDocumentCounts,
         pagination: {
           total,
           page: getMyLeadDto.page,

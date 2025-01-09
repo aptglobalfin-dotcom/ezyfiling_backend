@@ -1,16 +1,38 @@
 import {
+  IsArray,
   IsDateString,
   IsEnum,
   IsMongoId,
   IsNotEmpty,
   IsNumber,
   IsOptional,
+  IsString,
   Min,
 } from 'class-validator';
 import { LeadStatus, LeadType } from '../enums';
 import { Transform } from 'class-transformer';
 
 export class LeadFilterDto {
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  @IsMongoId({ each: true })
+  serviceIds?: string[];
+
+  @IsOptional()
+  @IsString()
+  country?: string;
+
+  @IsOptional()
+  @IsString()
+  state?: string;
+
+  @IsOptional()
+  @IsEnum(['latest', 'oldest'])
+  sortOrder?: string = 'latest';
+
   @IsOptional()
   @IsEnum(LeadStatus)
   status?: LeadStatus;

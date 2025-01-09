@@ -12,6 +12,7 @@ import { AttachmentModule } from '../attachment/attachment.module';
 import { OrganizationModule } from '../organization/organization.module';
 import { LeadDocument, LeadDocumentSchema } from './schemas/document.schema';
 import { ServiceModule } from '../service/service.module';
+import { UserModule } from '../user/user.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { ServiceModule } from '../service/service.module';
       { name: LeadTimeline.name, schema: LeadTimelineSchema },
       { name: LeadDocument.name, schema: LeadDocumentSchema },
     ]),
+    UserModule,
     AttachmentModule,
     OrganizationModule,
     forwardRef(() => ServiceModule),

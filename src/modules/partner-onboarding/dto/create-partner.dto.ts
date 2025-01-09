@@ -80,8 +80,6 @@ class ExperienceDto {
   @IsOptional()
   @IsString()
   Client_Portfolio: string;
-
-
 }
 
 class LegalDto {
@@ -152,7 +150,7 @@ export class CreatePartnerDto {
     minLowercase: 1,
     minUppercase: 1,
     minNumbers: 1,
-    minSymbols: 1
+    minSymbols: 1,
   })
   password: string;
 
@@ -163,6 +161,4 @@ export class CreatePartnerDto {
   @IsNumber()
   @IsOptional()
   percentageShare: number;
-
-
 }

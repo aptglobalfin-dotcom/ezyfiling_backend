@@ -41,7 +41,7 @@ export class PartnerOnboarding {
 
   @Prop({ type: [Legal], required: true })
   legal: Types.Array<Legal>;
-  
+
   @Prop({ required: true })
   password: string;
 

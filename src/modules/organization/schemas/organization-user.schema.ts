@@ -1,7 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import { Permission } from '../enums/permissions.enum';
-import { Country } from '../enums/countries.enums';
 
 @Schema({ timestamps: true })
 export class OrganizationUser extends Document {
@@ -17,8 +16,8 @@ export class OrganizationUser extends Document {
   @Prop()
   phone: string;
 
-  @Prop({ type: [String], enum: Country, required: true })
-  countries: Country[];
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Country' }], required: true })
+  countries: Types.ObjectId[];
 
   @Prop()
   state: string;

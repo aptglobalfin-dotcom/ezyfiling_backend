@@ -166,7 +166,7 @@ export class AuthService {
     await this.redisService.setOtp(token, otp);
 
     // Send OTP via email
-    // await this.mailService.sendOtpEmail(sendOtpDto.email, otp);
+    await this.mailService.sendOtpEmail(sendOtpDto.email, otp);
 
     return getSuccessResponse({ token }, HttpResponseMessage.OK);
   }

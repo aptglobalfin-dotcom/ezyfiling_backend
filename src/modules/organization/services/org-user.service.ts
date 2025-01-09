@@ -66,6 +66,7 @@ export class OrganizationUserService {
         designation: createOrgUserDto.designationId,
         reportingTeam: createOrgUserDto.reportingTeamIds,
         service: createOrgUserDto.serviceIds,
+        countries: createOrgUserDto.countryIds,
         password: hashedPassword,
         permissions: createOrgUserDto.permissions || [],
       });
@@ -103,6 +104,7 @@ export class OrganizationUserService {
           designation: updateUserDto.designationId,
           reportingTeam: updateUserDto.reportingTeamIds,
           service: updateUserDto.serviceIds,
+          countries: updateUserDto.countryIds,
         },
         {
           new: true,
@@ -168,6 +170,11 @@ export class OrganizationUserService {
     const skip = (page - 1) * limit;
     const filterQuery: any = {};
 
+    // Add search filter
+    if (query.search) {
+      filterQuery.name = { $regex: query.search, $options: 'i' };
+    }
+
     // Handle multiple grades filtering
     if (grades?.length && gradeFilter) {
       const gradeOperators = {
@@ -197,6 +204,12 @@ export class OrganizationUserService {
         .find(filterQuery)
         .populate('role')
         .populate('designation')
+        .populate('reportingManager', 'name email')
+        .populate({
+          path: 'countries',
+          model: 'Country',
+          select: 'name code identifier',
+        })
         .sort(latest ? { createdAt: -1 } : {})
         .skip(skip)
         .limit(limit)
@@ -235,6 +248,11 @@ export class OrganizationUserService {
         path: 'role',
         select: 'name ',
       })
+      .populate({
+        path: 'countries',
+        model: 'Country',
+        select: 'name code identifier',
+      })
       .populate('reportingManager', 'name email')
       .populate('reportingTeam', 'name email')
       .populate({
@@ -250,29 +268,29 @@ export class OrganizationUserService {
     return getSuccessResponse(user, HttpResponseMessage.OK);
   }
 
-  async getUsersByRole(roleId: string) {
-    const users = await this.orgUserModel
-      .find({ role: roleId })
-      .populate('role')
-      .populate('designation')
-      .populate('reportingManager')
-      .select('-password -refreshToken')
-      .lean();
+  // async getUsersByRole(roleId: string) {
+  //   const users = await this.orgUserModel
+  //     .find({ role: roleId })
+  //     .populate('role')
+  //     .populate('designation')
+  //     .populate('reportingManager')
+  //     .select('-password -refreshToken')
+  //     .lean();
 
-    return getSuccessResponse(users, HttpResponseMessage.OK);
-  }
+  //   return getSuccessResponse(users, HttpResponseMessage.OK);
+  // }
 
-  async getUsersByDesignation(designationId: string) {
-    const users = await this.orgUserModel
-      .find({ designation: designationId })
-      .populate('role')
-      .populate('designation')
-      .populate('reportingManager')
-      .select('-password -refreshToken')
-      .lean();
+  // async getUsersByDesignation(designationId: string) {
+  //   const users = await this.orgUserModel
+  //     .find({ designation: designationId })
+  //     .populate('role')
+  //     .populate('designation')
+  //     .populate('reportingManager')
+  //     .select('-password -refreshToken')
+  //     .lean();
 
-    return getSuccessResponse(users, HttpResponseMessage.OK);
-  }
+  //   return getSuccessResponse(users, HttpResponseMessage.OK);
+  // }
 
   async deleteUser(id: string) {
     const user = await this.orgUserModel.findByIdAndDelete(

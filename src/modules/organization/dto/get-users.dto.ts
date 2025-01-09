@@ -65,4 +65,8 @@ export class GetOrgUsersQueryDto {
   @IsBoolean()
   @Transform(({ value }) => value === 'true')
   latest?: boolean = false;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
 }

@@ -14,7 +14,7 @@ export enum TicketService {
 
 export enum TicketStatus {
   OPEN = 'OPEN',
-  IN_PROGRESS = 'IN_PROGRESS',
+  ON_GOING = 'ON_GOING',
   RESOLVED = 'RESOLVED',
   CLOSED = 'CLOSED',
 }

@@ -10,7 +10,6 @@ import {
   IsString,
 } from 'class-validator';
 import { Permission } from '../enums/permissions.enum';
-import { Country } from '../enums/countries.enums';
 
 export class CreateOrgUserDto {
   @IsMongoId()
@@ -34,9 +33,9 @@ export class CreateOrgUserDto {
   phone?: string;
 
   @IsArray()
-  @IsEnum(Country, { each: true })
   @IsNotEmpty()
-  countries: Country[];
+  @IsMongoId({ each: true })
+  countryIds: string[];
 
   @IsString()
   @IsOptional()

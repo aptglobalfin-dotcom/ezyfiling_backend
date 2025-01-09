@@ -85,4 +85,23 @@ export class UserService {
       { new: true },
     );
   }
+
+  async getUserIdsByLocation(country?: string, state?: string): Promise<any[]> {
+    const query: any = {};
+
+    if (country) {
+      query.country = {
+        $regex: new RegExp(country, 'i'),
+      };
+    }
+
+    if (state) {
+      query.state = {
+        $regex: new RegExp(state, 'i'),
+      };
+    }
+
+    const users = await this.userModel.find(query).select('_id');
+    return users.map((user) => user._id);
+  }
 }

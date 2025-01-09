@@ -30,6 +30,7 @@ import { Country } from './schemas/country.schema';
 import { OrganizationUserService } from '../organization/services/org-user.service';
 import { UserType } from '../lead/enums';
 import { LeadService } from '../lead/lead.service';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class ServicePlanService {
@@ -284,7 +285,7 @@ export class ServicePlanService {
           {
             ...planData,
             planGroupId: planGroupId,
-            service: serviceId,
+            service: new Types.ObjectId(serviceId),
           },
           { upsert: true, new: true },
         ),

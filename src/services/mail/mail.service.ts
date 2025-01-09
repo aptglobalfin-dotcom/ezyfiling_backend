@@ -8,8 +8,10 @@ import { promises as fs } from 'fs';
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
+  private sendGridFromMail: string;
   constructor(private readonly configService: ConfigService) {
     SendGrid.setApiKey(this.configService.get<string>('sendGridApiKey'));
+    this.sendGridFromMail = this.configService.get<string>('sendGridFromEmail');
   }
 
   private async renderTemplate(templateName: string, data: any): Promise<any> {
@@ -37,9 +39,10 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.configService.get<string>('SENDGRID_FROM_EMAIL'),
+      from: this.sendGridFromMail,
       html: htmlContent,
     };
+    // console.log('mail :>> ', mail);
 
     try {
       const transport = await SendGrid.send(mail);
@@ -57,9 +60,10 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.configService.get<string>('SENDGRID_FROM_EMAIL'),
+      from: this.sendGridFromMail,
       html: htmlContent,
     };
+    // console.log('mail :>> ', mail);
 
     try {
       const transport = await SendGrid.send(mail);

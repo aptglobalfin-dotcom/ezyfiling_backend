@@ -11,7 +11,8 @@ export enum LeadTimelineAction {
 
 export enum LeadStatus {
   NEW = 'NEW',
-  IN_PROGRESS = 'IN_PROGRESS',
+  FIRST_REVIEW = 'FIRST_REVIEW',
+  ON_GOING = 'ON_GOING',
   CLOSED = 'CLOSED',
 }
 

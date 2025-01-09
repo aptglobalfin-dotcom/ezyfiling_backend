@@ -281,7 +281,7 @@ export class PartnerOnboardingService {
     return getSuccessResponse(partner, HttpResponseMessage.OK);
   }
 
- async updateStatus(id:string,updateStatusDto: UpdateStatusDto){
+  async updateStatus(id: string, updateStatusDto: UpdateStatusDto) {
     const partner = await this.partnerModel.findById(id).exec();
     if (!partner) {
       throw new NotFoundException('Partner not found');
@@ -290,7 +290,7 @@ export class PartnerOnboardingService {
     partner.comments = updateStatusDto.comments;
     await partner.save();
     return getSuccessResponse(partner, HttpResponseMessage.OK);
- }
+  }
 
   async create(createPartnerDto: CreatePartnerDto) {
     const allRequirements = this.getRequirements(
@@ -301,7 +301,7 @@ export class PartnerOnboardingService {
       throw new BadRequestException('Invalid country or service selection');
     }
 
-    const hashedpassword= await bcrypt.hash(createPartnerDto.password,10)
+    const hashedpassword = await bcrypt.hash(createPartnerDto.password, 10);
 
     this.validateMandatoryFields(createPartnerDto);
     await this.validateDocumentRequirements(createPartnerDto, allRequirements);
@@ -394,7 +394,7 @@ export class PartnerOnboardingService {
 
   async findAll(page = 1, limit = 10) {
     const skip = (page - 1) * limit;
-  
+
     const [partners, total] = await Promise.all([
       this.partnerModel
         .find()
@@ -402,20 +402,22 @@ export class PartnerOnboardingService {
         .skip(skip)
         .limit(limit)
         .exec(),
-      this.partnerModel.countDocuments()
+      this.partnerModel.countDocuments(),
     ]);
-  
-    return getSuccessResponse({
-      partners,
-      pagination: {
-        total,
-        page,
-        limit,
-        pages: Math.ceil(total / limit)
-      }
-    }, HttpResponseMessage.OK);
+
+    return getSuccessResponse(
+      {
+        partners,
+        pagination: {
+          total,
+          page,
+          limit,
+          pages: Math.ceil(total / limit),
+        },
+      },
+      HttpResponseMessage.OK,
+    );
   }
-  
 
   getRequirements(country: string, services: ServiceType[]): any {
     if (country.toLowerCase() === 'india') {
