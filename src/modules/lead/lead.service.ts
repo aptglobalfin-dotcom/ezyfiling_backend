@@ -2,6 +2,7 @@ import {
   forwardRef,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -32,6 +33,7 @@ import { UserService } from '../user/services/user.service';
 
 @Injectable()
 export class LeadService {
+  private readonly logger: Logger = new Logger(LeadService.name);
   constructor(
     @InjectModel(Lead.name) private leadModel: Model<Lead>,
     @InjectModel(LeadChat.name) private leadChatModel: Model<LeadChat>,
@@ -107,7 +109,16 @@ export class LeadService {
       // Get the populated lead data after creation
       const createdLead = await this.getLeadById(lead.id);
 
-      this.assignLeadBasedOnPlanType(lead.id, createLeadDto.planId);
+      // Run lead assignment in background
+      setImmediate(() => {
+        this.assignLeadBasedOnPlanType(lead.id, createLeadDto.planId).catch(
+          (error) => {
+            this.logger.error(
+              `Failed to assign lead ${lead.id}: ${error.message}`,
+            );
+          },
+        );
+      });
 
       return createdLead;
     } catch (error) {
