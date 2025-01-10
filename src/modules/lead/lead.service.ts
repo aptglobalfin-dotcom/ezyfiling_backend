@@ -269,7 +269,7 @@ export class LeadService {
     }
 
     // Create or update lead documents in a single batch
-    const documents = await Promise.all(
+    const newDocuments = await Promise.all(
       uploadDocsDto.documents.map((doc) =>
         this.leadDocumentModel.findOneAndUpdate(
           {
@@ -288,11 +288,25 @@ export class LeadService {
       ),
     );
 
-    // Direct update with new document IDs
+    // Get existing documents that don't match the uploaded docTypes
+    const existingDocs = await this.leadDocumentModel.find({
+      leadId: leadId,
+      documentType: {
+        $nin: uploadDocsDto.documents.map((d) => d.documentType),
+      },
+    });
+
+    // Combine existing and new document IDs
+    const allDocumentIds = [
+      ...existingDocs.map((doc) => doc._id),
+      ...newDocuments.map((doc) => doc._id),
+    ];
+
+    // Update lead with combined document IDs
     const savedLead = await this.leadModel
       .findByIdAndUpdate(
         leadId,
-        { $set: { documents: documents.map((doc) => doc._id) } },
+        { $set: { documents: allDocumentIds } },
         { new: true },
       )
       .populate('documents');
@@ -303,7 +317,7 @@ export class LeadService {
       performedBy: lead.createdBy,
       performedByType: UserType.USER,
       metadata: {
-        documentCount: documents.length,
+        documentCount: newDocuments.length,
         documentTypes: uploadDocsDto.documents.map((d) => d.documentType),
       },
     });
