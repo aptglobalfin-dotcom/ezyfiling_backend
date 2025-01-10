@@ -60,4 +60,3 @@ export class PartnerOnboarding {
 
 export const PartnerOnboardingSchema =
   SchemaFactory.createForClass(PartnerOnboarding);
-

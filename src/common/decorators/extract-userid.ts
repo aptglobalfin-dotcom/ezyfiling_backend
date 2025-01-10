@@ -1,4 +1,3 @@
-// src/common/decorators/extract-token.decorator.ts
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 // Decorator to extract the user ID from the request object.

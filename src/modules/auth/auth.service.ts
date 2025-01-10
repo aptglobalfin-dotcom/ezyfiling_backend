@@ -153,7 +153,7 @@ export class AuthService {
     const verificationTokenPayload: IVerificationTokenPayload = {
       fullName: sendOtpDto.fullName,
       email: sendOtpDto.email,
-      mobileNumber: sendOtpDto.mobileNumber,
+      phone: sendOtpDto.phone,
       password: hashedPassword,
     };
     const token = await this.jwtService.signAsync(verificationTokenPayload, {
@@ -199,7 +199,7 @@ export class AuthService {
       const user = await this.userService.create({
         fullName: decoded.fullName,
         email: decoded.email,
-        mobileNumber: decoded.mobileNumber,
+        phone: decoded.phone,
         password: decoded.password,
       });
 

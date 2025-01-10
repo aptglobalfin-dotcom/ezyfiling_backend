@@ -10,7 +10,7 @@ export class SendOtpDto {
 
   @IsString()
   @IsNotEmpty()
-  mobileNumber: string;
+  phone: string;
 
   @IsString()
   @IsNotEmpty()

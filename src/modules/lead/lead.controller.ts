@@ -65,6 +65,11 @@ export class LeadController {
     return this.leadService.addChatMessage(leadId, userId, createChatDto);
   }
 
+  @Get('analytics/counts')
+  getLeadAnalytics() {
+    return this.leadService.getLeadAnalytics();
+  }
+
   @Get(':id/chats')
   async getLeadChats(@Param('id') leadId: string) {
     return this.leadService.getLeadChats(leadId);

@@ -19,6 +19,7 @@ import { GetOrgUsersQueryDto } from '../dto/get-users.dto';
 import { DesignationLog } from '../schemas/designation-log.schema';
 import { RoleName } from '../enums/role-name.enum';
 import { generateStrongPassword } from '../../../utils/password/generate-password';
+import { MailService } from '../../../services/mail/mail.service';
 @Injectable()
 export class OrganizationUserService {
   constructor(
@@ -30,6 +31,8 @@ export class OrganizationUserService {
     private readonly designationModel: Model<Designation>,
     @InjectModel(DesignationLog.name)
     private readonly designationLogModel: Model<DesignationLog>,
+
+    private readonly mailService: MailService,
   ) {}
 
   async createUser(createOrgUserDto: CreateOrgUserDto) {
@@ -66,10 +69,21 @@ export class OrganizationUserService {
         designation: createOrgUserDto.designationId,
         reportingTeam: createOrgUserDto.reportingTeamIds,
         service: createOrgUserDto.serviceIds,
-        countries: createOrgUserDto.countryIds,
+        countries: createOrgUserDto.countryIds.map(
+          (countryId) => new Types.ObjectId(countryId),
+        ),
         password: hashedPassword,
         permissions: createOrgUserDto.permissions || [],
       });
+
+      // Send credentials email
+      await this.mailService.sendUserCredentials(
+        user.email,
+        user.name,
+        user.email,
+        password,
+      );
+
       const userObj = user.toObject();
       delete userObj.password;
 
@@ -104,7 +118,9 @@ export class OrganizationUserService {
           designation: updateUserDto.designationId,
           reportingTeam: updateUserDto.reportingTeamIds,
           service: updateUserDto.serviceIds,
-          countries: updateUserDto.countryIds,
+          countries: updateUserDto.countryIds.map(
+            (countryId) => new Types.ObjectId(countryId),
+          ),
         },
         {
           new: true,
@@ -165,6 +181,8 @@ export class OrganizationUserService {
       designationId,
       permissions,
       latest,
+      countryIds,
+      state,
     } = query;
 
     const skip = (page - 1) * limit;
@@ -194,9 +212,21 @@ export class OrganizationUserService {
       filterQuery.designation = new Types.ObjectId(designationId);
     }
 
+    // Add country filter
+    if (countryIds?.length) {
+      filterQuery.countries = {
+        $in: countryIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
     // Handle permissions filter
     if (permissions?.length) {
       filterQuery['permissions'] = { $all: permissions };
+    }
+
+    // Add state filter
+    if (state) {
+      filterQuery.state = { $regex: state, $options: 'i' };
     }
 
     const [users, total] = await Promise.all([

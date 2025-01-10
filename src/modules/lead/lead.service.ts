@@ -18,8 +18,8 @@ import { UploadLeadDocsDto } from './dto/upload-lead-docs.dto';
 import { UpdateLeadStatusDto } from './dto/update-lead-status.dto';
 import { ReassignLeadDto } from './dto/reassign-lead.dto';
 import { CreateLeadDto } from './dto/create-lead.dto';
-import { getSuccessResponse } from 'src/utils/response/success.response';
-import { HttpResponseMessage } from 'src/common/enums/http-response-message';
+import { getSuccessResponse } from '../../utils/response/success.response';
+import { HttpResponseMessage } from '../../common/enums/http-response-message';
 import { LeadDocument } from './schemas/document.schema';
 import { VerifyDocumentDto } from './dto/verify-document.dto';
 import { RoleName } from '../organization/enums/role-name.enum';
@@ -144,7 +144,7 @@ export class LeadService {
 
     // Update lead with new assignee
     lead.assignedTo = assignee._id as Types.ObjectId;
-    lead.startDate = new Date().toUTCString();
+    lead.startDate = new Date().toISOString();
     await lead.save();
 
     // Create timeline entry for assignment
@@ -196,7 +196,7 @@ export class LeadService {
       leadsQuery
         .populate('assignedTo', 'name email')
         .populate('createdBy', 'fullName email')
-        .sort({ createdAt: -1 })
+        .sort(filters.latest ? { createdAt: -1 } : {})
         .skip((filters.page - 1) * filters.limit)
         .limit(filters.limit)
         .lean(),
@@ -224,8 +224,8 @@ export class LeadService {
   async getLeadById(id: string) {
     const lead = await this.leadModel
       .findById(id)
-      .populate('assignedTo', 'name email')
-      .populate('createdBy', 'fullName email')
+      .populate('assignedTo', 'name email phone')
+      .populate('createdBy', 'fullName email phone')
       .populate({
         path: 'documents',
         model: 'LeadDocument',
@@ -555,6 +555,69 @@ export class LeadService {
     return getSuccessResponse(
       leads,
 
+      HttpResponseMessage.OK,
+    );
+  }
+
+  async getLeadAnalytics() {
+    const leadAnalytics = await this.leadModel.aggregate([
+      {
+        $lookup: {
+          from: 'plans',
+          localField: 'plan',
+          foreignField: '_id',
+          as: 'planData',
+        },
+      },
+      {
+        $unwind: '$planData',
+      },
+      {
+        $lookup: {
+          from: 'services',
+          localField: 'planData.service',
+          foreignField: '_id',
+          as: 'serviceData',
+        },
+      },
+      {
+        $unwind: '$serviceData',
+      },
+      {
+        $group: {
+          _id: {
+            serviceId: '$serviceData._id',
+            serviceName: '$serviceData.name',
+            status: '$status',
+          },
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            id: '$_id.serviceId',
+            name: '$_id.serviceName',
+          },
+          statusCounts: {
+            $push: {
+              status: '$_id.status',
+              count: '$count',
+            },
+          },
+          totalCount: { $sum: '$count' },
+        },
+      },
+    ]);
+
+    return getSuccessResponse(
+      {
+        analytics: leadAnalytics,
+        summary: {
+          totalLeads: await this.leadModel.countDocuments(),
+          serviceWiseBreakdown: leadAnalytics,
+        },
+      },
       HttpResponseMessage.OK,
     );
   }

@@ -18,4 +18,3 @@ export class Certificate {
   value: string;
 }
 export const CertificateSchema = SchemaFactory.createForClass(Certificate);
-

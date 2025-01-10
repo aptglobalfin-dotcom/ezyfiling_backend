@@ -17,7 +17,7 @@ import {
   CountryName,
   CountryCode,
   CountryIdentifier,
-  AnswerOption
+  AnswerOption,
 } from './enums';
 import { seedData } from './seed/data';
 import { Question } from './schemas/question.schema';
@@ -81,23 +81,25 @@ export class ServicePlanService {
     );
   }
 
-  private evaluatePlanLogic(logic: string, answers: Record<QuestionId, any>): boolean {
+  private evaluatePlanLogic(
+    logic: string,
+    answers: Record<QuestionId, any>,
+  ): boolean {
     // Split by comma to get AND conditions
     const andConditions = logic.split(',');
-    
+
     // Check each AND condition
-    return andConditions.every(andCondition => {
+    return andConditions.every((andCondition) => {
       // Split by | to get OR conditions
       const orConditions = andCondition.split('|');
-      
+
       // Return true if any OR condition matches
-      return orConditions.some(condition => {
+      return orConditions.some((condition) => {
         const [questionId, expectedAnswer] = condition.split(':');
         return answers[questionId as QuestionId] === expectedAnswer;
       });
     });
   }
-  
 
   private transformServiceResponse(service: any): IServiceResponse {
     return {
@@ -372,22 +374,21 @@ export class ServicePlanService {
 
     const plans = planGroup.plans as unknown as Plan[];
 
-     // Special handling for INCOME_BUSINESS
-  if (answers[QuestionId.INCOME_BUSINESS] === AnswerOption.YES) {
-    const businessPlans = plans.filter(plan => 
-      this.evaluatePlanLogic(plan.logic, answers)
-    ).slice(0, 2);
-    return getSuccessResponse(businessPlans, HttpResponseMessage.OK);
-  }
+    // Special handling for INCOME_BUSINESS
+    if (answers[QuestionId.INCOME_BUSINESS] === AnswerOption.YES) {
+      const businessPlans = plans
+        .filter((plan) => this.evaluatePlanLogic(plan.logic, answers))
+        .slice(0, 2);
+      return getSuccessResponse(businessPlans, HttpResponseMessage.OK);
+    }
 
-      // Find first matching plan
-    const matchingPlan = plans.find(plan => this.evaluatePlanLogic(plan.logic, answers));
-  
-   // Return first matching plan if found, otherwise return all plans
+    // Find first matching plan
+    const matchingPlan = plans.find((plan) =>
+      this.evaluatePlanLogic(plan.logic, answers),
+    );
+
+    // Return first matching plan if found, otherwise return all plans
     const resultPlans = matchingPlan ? [matchingPlan] : plans;
-
-
-
 
     return getSuccessResponse(resultPlans, HttpResponseMessage.OK);
   }

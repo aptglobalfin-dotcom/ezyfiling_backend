@@ -73,4 +73,33 @@ export class MailService {
       throw error;
     }
   }
+
+  async sendUserCredentials(
+    to: string,
+    name: string,
+    email: string,
+    password: string,
+  ) {
+    const subject = 'Your Login Credentials';
+    const htmlContent = await this.renderTemplate('org-user-credentials', {
+      name,
+      email,
+      password,
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
 }

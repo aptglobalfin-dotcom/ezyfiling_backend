@@ -265,16 +265,19 @@ export class PartnerOnboardingService {
   };
 
   async findById(id: string) {
-    const partner = await this.partnerModel.findById(id).populate({
-      path: 'legal.attachments',
-      model: 'Attachment',
-      select: 'fileName fileUrl mimeType size'
-    })
-    .populate({
-      path: 'experience.Upload_Portfolio',
-      model: 'Attachment',
-      select: 'fileName fileUrl mimeType size'
-    }).exec();
+    const partner = await this.partnerModel
+      .findById(id)
+      .populate({
+        path: 'legal.attachments',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .populate({
+        path: 'experience.Upload_Portfolio',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .exec();
     if (!partner) {
       throw new NotFoundException('Partner not found');
     }
