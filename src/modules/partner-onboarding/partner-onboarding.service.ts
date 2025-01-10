@@ -9,6 +9,8 @@ import { Model } from 'mongoose';
 import { IPartnerOnboarding } from './interfaces/partner-onboarding.interface';
 import { CreatePartnerDto } from './dto/create-partner.dto';
 import { UpdateStatusDto } from './dto/update-status.dto';
+import { PartnerFilterDto } from './dto/partner-filter.dto';
+import { IQueryFilter } from './interfaces/query-filter.interface';
 import { ServiceType } from '../service/enums';
 import { HttpResponseMessage } from '../../common/enums/http-response-message';
 import { getSuccessResponse } from '../../utils/response/success.response';
@@ -16,6 +18,7 @@ import {
   CertificateTypes,
   ExperienceTypes,
   LegalTypes,
+  PartnerStatus
 } from './enums/document-types.enum';
 import { AttachmentService } from '../attachment/attachment.service';
 
@@ -316,7 +319,7 @@ export class PartnerOnboardingService {
     const partnerData = {
       ...createPartnerDto,
       password: hashedpassword,
-      status: 'unverified',
+      status: PartnerStatus.UNVERIFIED,
       submissionDate: new Date(),
       lastUpdated: new Date(),
     };
@@ -395,12 +398,30 @@ export class PartnerOnboardingService {
     });
   }
 
-  async findAll(page = 1, limit = 10) {
+  async findAll({ page = 1, limit = 10,status, services, year }: PartnerFilterDto) { 
     const skip = (page - 1) * limit;
+
+  
+    const query:IQueryFilter = {};
+  
+    if (status) {
+      query.status = status;
+    }
+  
+    if (services?.length) {
+      query.services = { $in: services };
+    }
+  
+    if (year) {
+      query.createdAt = {
+        $gte: new Date(year, 0, 1),
+        $lte: new Date(year, 11, 31)
+      };
+    }
 
     const [partners, total] = await Promise.all([
       this.partnerModel
-        .find()
+        .find(query)
         .sort({ submissionDate: -1 })
         .skip(skip)
         .limit(limit)
