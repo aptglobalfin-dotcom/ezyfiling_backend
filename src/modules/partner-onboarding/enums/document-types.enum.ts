@@ -34,3 +34,9 @@ export enum LegalTypes {
   COMMITMENT_LETTER = 'COMMITMENT_LETTER',
   NDA = 'NDA',
 }
+
+export enum PartnerStatus{
+  UNVERIFIED='unverified',
+  VERIFIED='verified',
+  REJECTED='rejected',
+}

@@ -1,8 +1,9 @@
-import { Controller, Post, Get, Body, Param, Patch } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, Patch,Query } from '@nestjs/common';
 import { PartnerOnboardingService } from './partner-onboarding.service';
 import { CreatePartnerDto } from './dto/create-partner.dto';
 import { GetRequirementsDto } from './dto/get-requirements.dto';
 import { UpdateStatusDto } from './dto/update-status.dto';
+import { PartnerFilterDto } from './dto/partner-filter.dto';  
 import { Public } from '../../common/decorators/public.decorator';
 
 @Controller({
@@ -24,12 +25,10 @@ export class PartnerOnboardingController {
   async findById(@Param('id') id: string) {
     return this.partnerOnboardingService.findById(id);
   }
-
   @Get()
-  async findAll() {
-    return this.partnerOnboardingService.findAll();
-  }
-
+  async findAll(@Query() filters: PartnerFilterDto) {
+    return this.partnerOnboardingService.findAll(filters as any);
+  } 
   @Patch(':id/status')
   async updateStatus(
     @Param('id') id: string,
