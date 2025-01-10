@@ -207,6 +207,14 @@ export class LeadService {
       leadsQuery
         .populate('assignedTo', 'name email')
         .populate('createdBy', 'fullName email')
+        .populate({
+          path: 'plan',
+          select: 'name description requiredDocuments service',
+          populate: {
+            path: 'service',
+            select: 'name description',
+          },
+        })
         .sort(filters.latest ? { createdAt: -1 } : {})
         .skip((filters.page - 1) * filters.limit)
         .limit(filters.limit)
