@@ -18,7 +18,8 @@ import {
   CertificateTypes,
   ExperienceTypes,
   LegalTypes,
-  PartnerStatus
+  PartnerStatus,
+  inputType
 } from './enums/document-types.enum';
 import { AttachmentService } from '../attachment/attachment.service';
 
@@ -36,21 +37,25 @@ export class PartnerOnboardingService {
           name: CertificateTypes.AADHAR,
           type: CertificateTypes.AADHAR,
           description: CertificateTypes.AADHAR,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.GST_REGISTRATION,
           type: CertificateTypes.GST_REGISTRATION,
           description: CertificateTypes.GST_REGISTRATION,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.ICAI_MEMBERSHIP,
           type: CertificateTypes.ICAI_MEMBERSHIP,
           description: CertificateTypes.ICAI_MEMBERSHIP,
+          inputType:inputType.TEXT
         },
       ],
       experience: [
@@ -58,11 +63,13 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.TAX_FILING_EXPERIENCE,
           type: ExperienceTypes.TAX_FILING_EXPERIENCE,
           description: ExperienceTypes.TAX_FILING_EXPERIENCE,
+          inputType:inputType.TEXT
         },
         {
           name: ExperienceTypes.CLIENT_PORTFOLIO,
           type: ExperienceTypes.CLIENT_PORTFOLIO,
           description: ExperienceTypes.CLIENT_PORTFOLIO,
+          inputType:inputType.DOC
         },
       ],
       legal: [
@@ -70,16 +77,19 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
         {
           name: LegalTypes.PROFESSIONAL_INSURANCE,
           type: LegalTypes.PROFESSIONAL_INSURANCE,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
         {
           name: LegalTypes.SERVICE_AGREEMENT,
           type: LegalTypes.SERVICE_AGREEMENT,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
       ],
     },
@@ -89,21 +99,25 @@ export class PartnerOnboardingService {
           name: CertificateTypes.GST_PRACTITIONER_ID,
           type: CertificateTypes.GST_PRACTITIONER_ID,
           description: CertificateTypes.GST_PRACTITIONER_ID,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.ICAI_REGISTRATION,
           type: CertificateTypes.ICAI_REGISTRATION,
           description: CertificateTypes.ICAI_REGISTRATION,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.GST_REGISTRATION,
           type: CertificateTypes.GST_REGISTRATION,
           description: CertificateTypes.GST_REGISTRATION,
+          inputType:inputType.TEXT
         },
       ],
       experience: [
@@ -111,6 +125,7 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.GST_FILING_EXPERIENCE,
           type: ExperienceTypes.GST_FILING_EXPERIENCE,
           description: ExperienceTypes.GST_FILING_EXPERIENCE,
+          inputType:inputType.DOC
         },
       ],
       legal: [
@@ -118,11 +133,13 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
         {
           name: LegalTypes.NOC,
           type: LegalTypes.NOC,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
       ],
     },
@@ -132,21 +149,25 @@ export class PartnerOnboardingService {
           name: CertificateTypes.ICAI_MEMBERSHIP,
           type: CertificateTypes.ICAI_MEMBERSHIP,
           description: CertificateTypes.ICAI_MEMBERSHIP,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.RBI_FEMA_CERTIFICATION,
           type: CertificateTypes.RBI_FEMA_CERTIFICATION,
           description: CertificateTypes.RBI_FEMA_CERTIFICATION,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.LEGAL_PRACTICE_CERTIFICATION,
           type: CertificateTypes.LEGAL_PRACTICE_CERTIFICATION,
           description: CertificateTypes.LEGAL_PRACTICE_CERTIFICATION,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
+          inputType:inputType.TEXT
         },
       ],
       experience: [
@@ -154,11 +175,13 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.FEMA_EXPERIENCE,
           type: ExperienceTypes.FEMA_EXPERIENCE,
           description: ExperienceTypes.FEMA_EXPERIENCE,
+          inputType:inputType.TEXT
         },
         {
           name: ExperienceTypes.FEMA_PROJECTS,
           type: ExperienceTypes.FEMA_PROJECTS,
           description: ExperienceTypes.FEMA_PROJECTS,
+          inputType:inputType.DOC
         },
       ],
       legal: [
@@ -166,11 +189,13 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
         {
           name: LegalTypes.ACCURACY_UNDERTAKING,
           type: LegalTypes.ACCURACY_UNDERTAKING,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
       ],
     },
@@ -180,16 +205,20 @@ export class PartnerOnboardingService {
           name: CertificateTypes.ICSI_MEMBERSHIP,
           type: CertificateTypes.ICSI_MEMBERSHIP,
           description: CertificateTypes.ICSI_MEMBERSHIP,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.ICAI_REGISTRATION,
           type: CertificateTypes.ICAI_REGISTRATION,
           description: CertificateTypes.ICAI_REGISTRATION,
+          inputType:inputType.TEXT
+          
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
+          inputType:inputType.TEXT
         },
       ],
       experience: [
@@ -197,11 +226,13 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.ROC_EXPERTISE,
           type: ExperienceTypes.ROC_EXPERTISE,
           description: ExperienceTypes.ROC_EXPERTISE,
+          inputType:inputType.DOC
         },
         {
           name: ExperienceTypes.CLIENT_CASE_STUDIES,
           type: ExperienceTypes.CLIENT_CASE_STUDIES,
           description: ExperienceTypes.CLIENT_CASE_STUDIES,
+          inputType:inputType.DOC
         },
       ],
       legal: [
@@ -209,16 +240,19 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
         {
           name: LegalTypes.COMPANY_INCORPORATION,
           type: LegalTypes.COMPANY_INCORPORATION,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
         {
           name: LegalTypes.COMMITMENT_LETTER,
           type: LegalTypes.COMMITMENT_LETTER,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
       ],
     },
@@ -228,16 +262,19 @@ export class PartnerOnboardingService {
           name: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
           type: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
           description: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.BUSINESS_REGISTRATION,
           type: CertificateTypes.BUSINESS_REGISTRATION,
           description: CertificateTypes.BUSINESS_REGISTRATION,
+          inputType:inputType.TEXT
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
+          inputType:inputType.TEXT
         },
       ],
       experience: [
@@ -245,11 +282,13 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
           type: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
           description: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
+          inputType:inputType.TEXT
         },
         {
           name: ExperienceTypes.CASE_STUDIES,
           type: ExperienceTypes.CASE_STUDIES,
           description: ExperienceTypes.CASE_STUDIES,
+          inputType:inputType.DOC
         },
       ],
       legal: [
@@ -257,11 +296,13 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
         {
           name: LegalTypes.NDA,
           type: LegalTypes.NDA,
           description: 'File format should be PDF and should not exceed 5MB.',
+          inputType:inputType.DOC
         },
       ],
     },

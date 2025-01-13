@@ -17,6 +17,9 @@ export class Experience {
   @Prop({ required: false, trim: true }) // Make 'value' optional
   value?: string; // Optional field
 
+  @Prop([{ type: Types.ObjectId, ref: Attachment.name }])
+  attachments?: Types.ObjectId[];
+
   @Prop({
     type: [{ type: Types.ObjectId, ref: Attachment.name }],
     required: false,
