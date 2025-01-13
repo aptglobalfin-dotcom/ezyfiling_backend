@@ -21,6 +21,10 @@ export class PartnerOnboardingController {
     return this.partnerOnboardingService.create(createPartnerDto);
   }
 
+  @Get('download')
+  async download() {
+    return this.partnerOnboardingService.findAllUsers();
+  }
   @Get(':id')
   async findById(@Param('id') id: string) {
     return this.partnerOnboardingService.findById(id);
@@ -29,6 +33,11 @@ export class PartnerOnboardingController {
   async findAll(@Query() filters: PartnerFilterDto) {
     return this.partnerOnboardingService.findAll(filters as any);
   } 
+
+
+
+
+
   @Patch(':id/status')
   async updateStatus(
     @Param('id') id: string,

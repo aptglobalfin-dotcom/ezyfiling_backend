@@ -267,6 +267,20 @@ export class PartnerOnboardingService {
     },
   };
 
+
+  async findAllUsers() {
+    const partners = await this.partnerModel
+    .find()
+    .sort({ createdAt: 'desc' })
+    .exec();
+
+  return getSuccessResponse(
+    { partners },
+    HttpResponseMessage.OK,
+  );
+    
+  }
+
   async findById(id: string) {
     const partner = await this.partnerModel
       .findById(id)
@@ -420,11 +434,21 @@ export class PartnerOnboardingService {
     }
       // Add search filter
   if (search) {
-    query.$or = [
-      { fullName: { $regex: search, $options: 'i' } },
-      { _id: search.match(/^[0-9a-fA-F]{24}$/) ? search : null }
+    const matchingIds = await this.partnerModel
+    .find()
+    .select('_id')
+    .where('_id')
+    .exists(true)
+    .exec()
+    .then(docs => docs
+      .filter(doc => doc._id.toString().includes(search))
+      .map(doc => doc._id)
+    );
 
-    ];
+  query.$or = [
+    { fullName: { $regex: search, $options: 'i' } },
+    { _id: { $in: matchingIds } }
+  ];
   }
 
     const [partners, total] = await Promise.all([
@@ -454,22 +478,32 @@ export class PartnerOnboardingService {
   getRequirements(country: string, services: ServiceType[]): any {
     if (country.toLowerCase() === 'india') {
       const requirements = {
-        certificate: new Set(),
-        experience: new Set(),
-        legal: new Set(),
+        certificate: new Set<{ type: string }>(),
+        experience: new Set<{ type: string }>(),
+        legal: new Set<{ type: string }>(),
       };
 
       services.forEach((service) => {
         const serviceKey = `${service} Partners`;
         const serviceReqs = this.serviceRequirements[serviceKey];
+        console.log("legal", requirements.legal);
         if (serviceReqs) {
-          serviceReqs.certificate.forEach((cert) =>
-            requirements.certificate.add(cert),
-          );
-          serviceReqs.experience.forEach((exp) =>
-            requirements.experience.add(exp),
-          );
-          serviceReqs.legal.forEach((legal) => requirements.legal.add(legal));
+          serviceReqs.certificate.forEach((cert) => {
+            // Check if item with same type already exists
+            if (![...requirements.certificate].some(existing => existing.type === cert.type)) {
+              requirements.certificate.add(cert);
+            }
+          });
+          serviceReqs.experience.forEach((exp) => {
+            if (![...requirements.experience].some(existing => existing.type === exp.type)) {
+              requirements.experience.add(exp);
+            }
+          });
+          serviceReqs.legal.forEach((legal) => {
+            if (![...requirements.legal].some(existing => existing.type === legal.type)) {
+              requirements.legal.add(legal);
+            }
+          });
         }
       });
 

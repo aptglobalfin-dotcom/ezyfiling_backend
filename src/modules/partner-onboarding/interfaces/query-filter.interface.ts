@@ -10,6 +10,6 @@ export interface IQueryFilter {
   };
   $or?: [
     { fullName: { $regex: string, $options: string } },
-    { _id: string | null }
+    { _id: {$in :any [] |string | null} }
   ];
 }
