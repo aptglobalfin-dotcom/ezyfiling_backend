@@ -8,4 +8,8 @@ export interface IQueryFilter {
     $gte: Date;
     $lte: Date;
   };
+  $or?: [
+    { fullName: { $regex: string, $options: string } },
+    { _id: string | null }
+  ];
 }

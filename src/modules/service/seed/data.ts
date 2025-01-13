@@ -230,6 +230,7 @@ export const seedData = {
               type: PlanGroupType.ITR_FILING,
               name: 'NRI',
               description: 'For individual tax payers',
+              features: ['Basic Filing', 'Email Support'],
               price: 4999,
               questions: [
                 {

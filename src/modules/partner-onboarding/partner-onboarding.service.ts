@@ -398,7 +398,7 @@ export class PartnerOnboardingService {
     });
   }
 
-  async findAll({ page = 1, limit = 10,status, services, year }: PartnerFilterDto) { 
+  async findAll({ page = 1, limit = 10,status, services, year,search,orderBy }: PartnerFilterDto) { 
     const skip = (page - 1) * limit;
 
   
@@ -418,11 +418,19 @@ export class PartnerOnboardingService {
         $lte: new Date(year, 11, 31)
       };
     }
+      // Add search filter
+  if (search) {
+    query.$or = [
+      { fullName: { $regex: search, $options: 'i' } },
+      { _id: search.match(/^[0-9a-fA-F]{24}$/) ? search : null }
+
+    ];
+  }
 
     const [partners, total] = await Promise.all([
       this.partnerModel
         .find(query)
-        .sort({ submissionDate: -1 })
+        .sort({ createdAt:orderBy })
         .skip(skip)
         .limit(limit)
         .exec(),
