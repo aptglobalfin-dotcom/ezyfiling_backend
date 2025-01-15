@@ -13,6 +13,7 @@ export enum LeadStatus {
   NEW = 'NEW',
   FIRST_REVIEW = 'FIRST_REVIEW',
   ON_GOING = 'ON_GOING',
+  IN_REVIEW = 'IN_REVIEW',
   CLOSED = 'CLOSED',
 }
 
