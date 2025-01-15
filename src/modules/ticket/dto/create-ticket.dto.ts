@@ -4,8 +4,9 @@ import {
   IsEnum,
   IsArray,
   IsOptional,
+  IsMongoId,
 } from 'class-validator';
-import { TicketType, TicketService } from '../../../common/enums/ticket.enum';
+import { TicketType } from '../../../common/enums/ticket.enum';
 
 export class CreateTicketDto {
   @IsString()
@@ -19,8 +20,9 @@ export class CreateTicketDto {
   @IsEnum(TicketType)
   type: TicketType;
 
-  @IsEnum(TicketService)
-  service: TicketService;
+  @IsNotEmpty()
+  @IsMongoId()
+  serviceId: string;
 
   @IsArray()
   @IsOptional()

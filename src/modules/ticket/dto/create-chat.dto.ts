@@ -1,4 +1,11 @@
-import { IsNotEmpty, IsString, IsArray, IsOptional } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsArray,
+  IsOptional,
+  IsEnum,
+} from 'class-validator';
+import { UserType } from 'src/modules/lead/enums';
 
 export class CreateChatMessageDto {
   @IsString()
@@ -8,6 +15,10 @@ export class CreateChatMessageDto {
   @IsString()
   @IsNotEmpty()
   ticketId: string;
+
+  @IsNotEmpty()
+  @IsEnum(UserType)
+  senderType: UserType;
 
   @IsArray()
   @IsOptional()

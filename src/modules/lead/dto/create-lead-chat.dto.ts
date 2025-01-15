@@ -9,9 +9,9 @@ import {
 import { UserType } from '../enums';
 
 export class CreateLeadChatDto {
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  message: string;
+  message?: string;
 
   @IsOptional()
   @IsArray()

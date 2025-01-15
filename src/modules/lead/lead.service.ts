@@ -66,6 +66,38 @@ export class LeadService {
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
     );
+    // console.log('plan :>> ', plan);
+    // {
+    //   success: true,
+    //   message: 'OK',
+    //   data: {
+    //     _id: new ObjectId('677e4b02e8ee3c181e4e5219'),
+    //     name: 'INCOME_ABOVE_50L',
+    //     planGroupId: '677e4b01e8ee3c181e4e520f',
+    //     __v: 0,
+    //     createdAt: 2025-01-08T09:53:06.354Z,
+    //     description: 'Premium ITR Filing',
+    //     features: [ 'Advanced Filing', '24/7 Support', 'Tax Saving Advice' ],
+    //     icon: 'premium-icon.svg',
+    //     logic: 'Q2:YES',
+    //     price: 1999,
+    //     priceType: 'FIXED',
+    //     requiredDocuments: [ 'AADHAAR', 'PAN_CARD', 'FORM_16', 'BANK_STATEMENT' ],
+    //     service: {
+    //       _id: new ObjectId('677e4b01e8ee3c181e4e520d'),
+    //       name: 'ITR_SERVICE',
+    //       __v: 1,
+    //       countries: [Array],
+    //       createdAt: 2025-01-08T09:53:05.850Z,
+    //       description: 'Income Tax Return Filing Services',
+    //       planGroups: [Array],
+    //       plans: [Array],
+    //       updatedAt: 2025-01-09T05:20:27.222Z
+    //     },
+    //     type: 'SIMPLE',
+    //     updatedAt: 2025-01-09T05:20:24.044Z
+    //   }
+    // }
 
     const countries = plan?.data?.service?.countries;
     let countryCode = CountryCode.INDIA;
@@ -145,7 +177,9 @@ export class LeadService {
 
     // Find appropriate user with the required role
     const assignee =
-      await this.orgUserService.findAvailableUserByRole(roleToAssign);
+      await this.orgUserService.findAvailableUserByRoleAndServiceId(
+        roleToAssign,
+      );
 
     if (!assignee) {
       throw new NotFoundException(
@@ -175,6 +209,11 @@ export class LeadService {
 
   async getLeads(filters: LeadFilterDto) {
     const query: any = {};
+    // Add new filters
+    if (filters.search) {
+      query.leadNo = { $regex: filters.search, $options: 'i' };
+    }
+
     if (filters.status) query.status = filters.status;
     if (filters.assignedTo)
       query.assignedTo = new Types.ObjectId(filters.assignedTo);
@@ -243,16 +282,23 @@ export class LeadService {
   async getLeadById(id: string) {
     const lead = await this.leadModel
       .findById(id)
-      .populate('assignedTo', 'name email phone')
+      .populate('assignedTo', 'name email phone hourlyRate percentageShare')
       .populate('createdBy', 'fullName email phone')
       .populate({
         path: 'documents',
         model: 'LeadDocument',
-        populate: {
-          path: 'attachmentId',
-          model: 'Attachment',
-          select: 'fileName fileUrl mimeType size',
-        },
+        populate: [
+          {
+            path: 'attachmentId',
+            model: 'Attachment',
+            select: 'fileName fileUrl mimeType size',
+          },
+          {
+            path: 'verifiedBy',
+            model: 'OrganizationUser',
+            select: 'name email phone',
+          },
+        ],
       })
       .populate({
         path: 'plan',
@@ -486,7 +532,11 @@ export class LeadService {
       .find({ leadId: new Types.ObjectId(leadId) })
       .sort({ createdAt: 1 })
       .populate('senderId', 'name email')
-      .populate('attachments', 'fileName fileUrl mimeType size')
+      .populate({
+        path: 'attachments',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
       .lean();
 
     return getSuccessResponse(chats, HttpResponseMessage.OK);

@@ -1,13 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import {
-  TicketService,
-  TicketStatus,
-  TicketType,
-} from '../../../common/enums/ticket.enum';
+import { TicketStatus, TicketType } from '../../../common/enums/ticket.enum';
 
 @Schema({ timestamps: true })
 export class Ticket extends Document {
+  @Prop({ required: true })
+  ticketNo: string;
+
   @Prop({ required: true })
   title: string;
 
@@ -17,7 +16,7 @@ export class Ticket extends Document {
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   createdBy: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', default: null })
+  @Prop({ type: Types.ObjectId, ref: 'OrganizationUser', default: null })
   assignedTo: Types.ObjectId;
 
   @Prop({
@@ -34,12 +33,8 @@ export class Ticket extends Document {
   })
   type: TicketType;
 
-  @Prop({
-    type: String,
-    enum: TicketService,
-    required: true,
-  })
-  service: TicketService;
+  @Prop({ type: Types.ObjectId, ref: 'Service' })
+  service: Types.ObjectId;
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Attachment' }] })
   attachments: Types.ObjectId[];

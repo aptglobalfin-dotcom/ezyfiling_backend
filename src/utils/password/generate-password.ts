@@ -2,7 +2,7 @@ export function generateStrongPassword(length: number = 12): string {
   const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const lowercase = 'abcdefghijklmnopqrstuvwxyz';
   const numbers = '0123456789';
-  const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+  const symbols = '!@#$%&()[]{}?';
 
   const allChars = uppercase + lowercase + numbers + symbols;
   let password = '';

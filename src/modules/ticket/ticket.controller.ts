@@ -37,12 +37,14 @@ export class TicketController {
     return this.ticketService.getAssignedTickets(userId, status);
   }
 
-  @Get(':ticketId')
-  async getTicketById(
-    @Param('ticketId') ticketId: string,
+  @Get('me')
+  async getTickets(
     @ExtractUserId() userId: string,
+    @Query('status') status?: TicketStatus,
+    @Query('type') type?: string,
+    @Query('service') service?: string,
   ) {
-    return this.ticketService.getTicketById(ticketId, userId);
+    return this.ticketService.getTickets(userId, { status, type, service });
   }
 
   @Post('chat')
@@ -51,6 +53,14 @@ export class TicketController {
     @Body() createChatDto: CreateChatMessageDto,
   ) {
     return this.ticketService.addChatMessage(userId, createChatDto);
+  }
+
+  @Get(':ticketId')
+  async getTicketById(
+    @Param('ticketId') ticketId: string,
+    @ExtractUserId() userId: string,
+  ) {
+    return this.ticketService.getTicketById(ticketId, userId);
   }
 
   @Get(':ticketId/chats')
@@ -92,12 +102,11 @@ export class TicketController {
   }
 
   @Get()
-  async getTickets(
-    @ExtractUserId() userId: string,
+  async getAllTickets(
     @Query('status') status?: TicketStatus,
     @Query('type') type?: string,
     @Query('service') service?: string,
   ) {
-    return this.ticketService.getTickets(userId, { status, type, service });
+    return this.ticketService.getAllTickets({ status, type, service });
   }
 }

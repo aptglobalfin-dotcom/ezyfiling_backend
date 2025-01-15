@@ -24,15 +24,19 @@ export class LeadFilterDto {
 
   @IsOptional()
   @IsString()
-  country?: string;
+  search?: string;
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  @IsMongoId({ each: true })
+  countryIds?: string[];
 
   @IsOptional()
   @IsString()
   state?: string;
-
-  @IsOptional()
-  @IsEnum(['latest', 'oldest'])
-  sortOrder?: string = 'latest';
 
   @IsOptional()
   @IsEnum(LeadStatus)

@@ -77,6 +77,14 @@ export class GetOrgUsersQueryDto {
   )
   @IsArray()
   @IsMongoId({ each: true })
+  serviceIds?: string[];
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  @IsMongoId({ each: true })
   countryIds?: string[];
 
   @IsOptional()

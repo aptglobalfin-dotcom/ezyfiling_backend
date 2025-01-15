@@ -14,6 +14,11 @@ import { ChatMessage } from './schemas/chat-message.schema';
 import { TicketLog, TicketLogAction } from './schemas/ticket-log.schema';
 import { TicketStatus } from '../../common/enums/ticket.enum';
 import { AttachmentService } from '../attachment/attachment.service';
+import { OrganizationUserService } from '../organization/services/org-user.service';
+import { RoleName } from '../organization/enums/role-name.enum';
+import { getSuccessResponse } from '../../utils/response/success.response';
+import { HttpResponseMessage } from 'src/common/enums/http-response-message';
+import { CountryCode, ServiceCode } from '../service/enums';
 
 @Injectable()
 export class TicketService {
@@ -23,19 +28,47 @@ export class TicketService {
     @InjectModel(TicketLog.name) private ticketLogModel: Model<TicketLog>,
     @InjectModel(User.name) private userModel: Model<User>,
     private readonly attachmentService: AttachmentService,
+    private readonly orgUserService: OrganizationUserService,
   ) {}
+
+  private async generateTicketNo(
+    countryCode: CountryCode = CountryCode.INDIA,
+    serviceCode: ServiceCode = ServiceCode.ITR_SERVICE,
+  ): Promise<string> {
+    const date = new Date();
+
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear().toString();
+
+    // Generate random 6 digit number
+    const randomNum = Math.floor(100000 + Math.random() * 900000);
+
+    return `${countryCode}/${serviceCode}/${day}${month}${year}/${randomNum}`;
+  }
 
   async createTicket(userId: string, createTicketDto: CreateTicketDto) {
     const session = await this.ticketModel.startSession();
     session.startTransaction();
 
     try {
-      const assignedUser = await this.getRandomAssignee();
+      const ticketNo = await this.generateTicketNo();
+      const assignedUser =
+        await this.orgUserService.findAvailableUserByRoleAndServiceId(
+          RoleName.ADMIN,
+          createTicketDto.serviceId,
+        );
+
+      if (!assignedUser) {
+        throw new ForbiddenException('No user found for this service');
+      }
 
       const ticket = new this.ticketModel({
         ...createTicketDto,
+        ticketNo,
         createdBy: new Types.ObjectId(userId),
         assignedTo: assignedUser._id,
+        service: new Types.ObjectId(createTicketDto.serviceId),
         status: TicketStatus.OPEN,
         attachments:
           createTicketDto.attachmentIds?.map((id) => new Types.ObjectId(id)) ||
@@ -44,7 +77,7 @@ export class TicketService {
       await ticket.save({ session });
 
       const chatMessage = new this.chatModel({
-        ticketId: ticket._id,
+        ticketId: new Types.ObjectId(ticket.id),
         senderId: new Types.ObjectId(userId),
         message: createTicketDto.description,
         attachments:
@@ -74,13 +107,27 @@ export class TicketService {
         },
         metadata: {
           type: createTicketDto.type,
-          service: createTicketDto.service,
+          service: createTicketDto.serviceId,
+        },
+      });
+
+      await this.createTicketLog({
+        ticketId: new Types.ObjectId(ticket.id),
+        performedBy: new Types.ObjectId(userId),
+        action: TicketLogAction.ASSIGNEE_CHANGED,
+        newState: {
+          status: TicketStatus.OPEN,
+          assignedTo: assignedUser._id,
+        },
+        metadata: {
+          type: createTicketDto.type,
+          service: createTicketDto.serviceId,
         },
       });
 
       await session.commitTransaction();
 
-      return ticket;
+      return getSuccessResponse(ticket, HttpResponseMessage.OK);
     } catch (error) {
       await session.abortTransaction();
       throw error;
@@ -93,33 +140,111 @@ export class TicketService {
     userId: string,
     filters: { status?: TicketStatus; type?: string; service?: string },
   ) {
+    console.log('userId :>> ', userId);
     const query: any = { createdBy: new Types.ObjectId(userId) };
 
     if (filters.status) query.status = filters.status;
     if (filters.type) query.type = filters.type;
     if (filters.service) query.service = filters.service;
-
-    return this.ticketModel
+    const tickets = await this.ticketModel
       .find(query)
-      .populate('assignedTo', 'fullName email')
+      .populate([
+        {
+          path: 'assignedTo',
+          model: 'OrganizationUser',
+          select: 'name email',
+        },
+        {
+          path: 'createdBy',
+          model: 'User',
+          select: 'fullName email',
+        },
+        {
+          path: 'service',
+          model: 'Service',
+          select: 'name',
+        },
+      ])
       .sort({ createdAt: -1 });
+    return await getSuccessResponse(tickets, HttpResponseMessage.OK);
+  }
+
+  async getAllTickets(filters: {
+    status?: TicketStatus;
+    type?: string;
+    service?: string;
+  }) {
+    const query: any = {};
+
+    if (filters.status) query.status = filters.status;
+    if (filters.type) query.type = filters.type;
+    if (filters.service) query.service = filters.service;
+    const tickets = await this.ticketModel
+      .find(query)
+      .populate([
+        {
+          path: 'assignedTo',
+          model: 'OrganizationUser',
+          select: 'name email',
+        },
+        {
+          path: 'createdBy',
+          model: 'User',
+          select: 'fullName email',
+        },
+        {
+          path: 'service',
+          model: 'Service',
+          select: 'name',
+        },
+      ])
+      .sort({ createdAt: -1 });
+    return await getSuccessResponse(tickets, HttpResponseMessage.OK);
   }
 
   async getAssignedTickets(userId: string, status?: TicketStatus) {
     const query: any = { assignedTo: new Types.ObjectId(userId) };
     if (status) query.status = status;
 
-    return this.ticketModel
+    const tickets = await this.ticketModel
       .find(query)
-      .populate('createdBy', 'fullName email')
+      .populate([
+        {
+          path: 'assignedTo',
+          model: 'OrganizationUser',
+          select: 'name email',
+        },
+        {
+          path: 'createdBy',
+          model: 'User',
+          select: 'fullName email',
+        },
+        {
+          path: 'service',
+          model: 'Service',
+          select: 'name',
+        },
+      ])
       .sort({ createdAt: -1 });
+
+    return getSuccessResponse(tickets, HttpResponseMessage.OK);
   }
 
   async getTicketById(ticketId: string, userId: string) {
     const ticket = await this.ticketModel
       .findById(ticketId)
-      .populate('assignedTo', 'fullName email')
-      .populate('createdBy', 'fullName email')
+      .populate([
+        {
+          path: 'assignedTo',
+          model: 'OrganizationUser',
+          select: 'name email',
+        },
+        {
+          path: 'createdBy',
+          model: 'User',
+          select: 'fullName email',
+        },
+      ])
       .populate({
         path: 'attachments',
         model: 'Attachment',
@@ -134,15 +259,16 @@ export class TicketService {
       throw new ForbiddenException('Access denied to this ticket');
     }
 
-    return ticket;
+    return getSuccessResponse(ticket, HttpResponseMessage.OK);
   }
 
   async addChatMessage(userId: string, createChatDto: CreateChatMessageDto) {
-    const ticket = await this.getTicketById(createChatDto.ticketId, userId);
+    await this.getTicketById(createChatDto.ticketId, userId);
 
     const chatMessage = new this.chatModel({
-      ticketId: ticket._id,
+      ticketId: new Types.ObjectId(createChatDto.ticketId),
       senderId: new Types.ObjectId(userId),
+      senderType: createChatDto.senderType,
       message: createChatDto.message,
       attachments:
         createChatDto.attachmentIds?.map((id) => new Types.ObjectId(id)) || [],
@@ -169,7 +295,7 @@ export class TicketService {
     //   },
     // });
 
-    return chatMessage.populate([
+    const chat = await chatMessage.populate([
       { path: 'senderId', select: 'fullName email' },
       {
         path: 'attachments',
@@ -177,12 +303,13 @@ export class TicketService {
         select: 'fileName fileUrl mimeType size',
       },
     ]);
+    return getSuccessResponse(chat, HttpResponseMessage.OK);
   }
 
   async getTicketChats(ticketId: string, userId: string) {
     await this.getTicketById(ticketId, userId);
 
-    return this.chatModel
+    const chat = await this.chatModel
       .find({ ticketId: new Types.ObjectId(ticketId) })
       .sort({ createdAt: 1 })
       .populate('senderId', 'fullName email')
@@ -191,6 +318,8 @@ export class TicketService {
         model: 'Attachment',
         select: 'fileName fileUrl mimeType size',
       });
+
+    return getSuccessResponse(chat, HttpResponseMessage.OK);
   }
 
   async updateTicketStatus(
@@ -205,7 +334,7 @@ export class TicketService {
     await ticket.save();
 
     await this.createTicketLog({
-      ticketId: new Types.ObjectId(ticket.id),
+      ticketId: ticket.id,
       performedBy: new Types.ObjectId(userId),
       action: TicketLogAction.STATUS_UPDATED,
       previousState: { status: previousStatus },
@@ -245,16 +374,18 @@ export class TicketService {
   async getTicketLogs(ticketId: string, userId: string) {
     await this.getTicketById(ticketId, userId);
 
-    return this.ticketLogModel
+    const ticketLogs = await this.ticketLogModel
       .find({ ticketId: new Types.ObjectId(ticketId) })
       .sort({ createdAt: -1 })
       .populate('performedBy', 'fullName email');
+
+    return getSuccessResponse(ticketLogs, HttpResponseMessage.OK);
   }
 
-  private async getRandomAssignee() {
-    const assignee = await this.userModel.aggregate([{ $sample: { size: 1 } }]);
-    return assignee[0];
-  }
+  // private async getRandomAssignee() {
+  //   const assignee = await this.userModel.aggregate([{ $sample: { size: 1 } }]);
+  //   return assignee[0];
+  // }
 
   private async createTicketLog(logData: {
     ticketId: Types.ObjectId;

@@ -43,7 +43,6 @@ export class PartnerOnboardingController {
   async findAll(@Query() filters: PartnerFilterDto) {
     return this.partnerOnboardingService.findAll(filters as any);
   }
-
   @Patch(':id/status')
   async updateStatus(
     @Param('id') id: string,

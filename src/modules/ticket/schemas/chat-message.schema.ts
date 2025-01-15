@@ -1,13 +1,24 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { UserType } from '../../../modules/lead/enums';
 
 @Schema({ timestamps: true })
 export class ChatMessage extends Document {
   @Prop({ type: Types.ObjectId, ref: 'Ticket' })
   ticketId: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  @Prop({
+    type: Types.ObjectId,
+    refPath: 'senderType',
+  })
   senderId: Types.ObjectId;
+
+  @Prop({
+    type: String,
+    enum: UserType,
+    required: true,
+  })
+  senderType: UserType;
 
   @Prop({ required: true })
   message: string;

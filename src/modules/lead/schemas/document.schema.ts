@@ -24,6 +24,9 @@ export class LeadDocument extends Document {
 
   @Prop({ type: Types.ObjectId, ref: 'OrganizationUser' })
   verifiedBy: Types.ObjectId;
+
+  @Prop()
+  remarks: string;
 }
 
 export const LeadDocumentSchema = SchemaFactory.createForClass(LeadDocument);

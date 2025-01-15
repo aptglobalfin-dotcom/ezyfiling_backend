@@ -345,7 +345,6 @@ export class PartnerOnboardingService {
 
   async updateStatus(id: string, updateStatusDto: UpdateStatusDto) {
     const partner = await this.partnerModel.findById(id).exec();
-    const email = partner.email;
     if (!partner) {
       throw new NotFoundException('Partner not found');
     }

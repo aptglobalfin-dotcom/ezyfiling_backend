@@ -7,6 +7,7 @@ import { ChatMessage, ChatMessageSchema } from './schemas/chat-message.schema';
 import { TicketLog, TicketLogSchema } from './schemas/ticket-log.schema';
 import { User, UserSchema } from '../user/schemas/user.schema';
 import { AttachmentModule } from '../attachment/attachment.module';
+import { OrganizationModule } from '../organization/organization.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { AttachmentModule } from '../attachment/attachment.module';
       { name: User.name, schema: UserSchema },
     ]),
     AttachmentModule,
+    OrganizationModule,
   ],
   controllers: [TicketController],
   providers: [TicketService],

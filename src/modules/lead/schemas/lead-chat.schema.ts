@@ -20,11 +20,11 @@ export class LeadChat extends Document {
   })
   senderType: UserType;
 
-  @Prop({ required: true })
-  message: string;
+  @Prop()
+  message?: string;
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Attachment' }] })
-  attachments: Types.ObjectId[];
+  attachments?: Types.ObjectId[];
 }
 
 export const LeadChatSchema = SchemaFactory.createForClass(LeadChat);

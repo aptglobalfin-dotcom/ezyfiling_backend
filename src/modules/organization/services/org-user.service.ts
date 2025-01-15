@@ -68,7 +68,9 @@ export class OrganizationUserService {
         role: createOrgUserDto.roleId,
         designation: createOrgUserDto.designationId,
         reportingTeam: createOrgUserDto.reportingTeamIds,
-        service: createOrgUserDto.serviceIds,
+        service: createOrgUserDto.serviceIds.map(
+          (serviceId) => new Types.ObjectId(serviceId),
+        ),
         countries: createOrgUserDto.countryIds.map(
           (countryId) => new Types.ObjectId(countryId),
         ),
@@ -117,7 +119,9 @@ export class OrganizationUserService {
           role: updateUserDto.roleId,
           designation: updateUserDto.designationId,
           reportingTeam: updateUserDto.reportingTeamIds,
-          service: updateUserDto.serviceIds,
+          service: updateUserDto.serviceIds.map(
+            (serviceId) => new Types.ObjectId(serviceId),
+          ),
           countries: updateUserDto.countryIds.map(
             (countryId) => new Types.ObjectId(countryId),
           ),
@@ -183,6 +187,7 @@ export class OrganizationUserService {
       latest,
       countryIds,
       state,
+      serviceIds,
     } = query;
 
     const skip = (page - 1) * limit;
@@ -212,6 +217,13 @@ export class OrganizationUserService {
       filterQuery.designation = new Types.ObjectId(designationId);
     }
 
+    // Add service filter
+    if (serviceIds?.length) {
+      filterQuery.service = {
+        $in: serviceIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
     // Add country filter
     if (countryIds?.length) {
       filterQuery.countries = {
@@ -235,6 +247,12 @@ export class OrganizationUserService {
         .populate('role')
         .populate('designation')
         .populate('reportingManager', 'name email')
+        .populate('reportingTeam', 'name email')
+        .populate({
+          path: 'service',
+          model: 'Service',
+          select: 'name',
+        })
         .populate({
           path: 'countries',
           model: 'Country',
@@ -332,20 +350,30 @@ export class OrganizationUserService {
     return getSuccessResponse(null, HttpResponseMessage.OK);
   }
 
-  async findAvailableUserByRole(roleName: RoleName): Promise<OrganizationUser> {
+  async findAvailableUserByRoleAndServiceId(
+    roleName: RoleName,
+    serviceId?: string,
+  ): Promise<OrganizationUser> {
     const role = await this.roleModel.findOne({ name: roleName });
 
     if (!role) {
       throw new NotFoundException('Role not found');
     }
 
+    const matchStage: any = {
+      role: role.id,
+      isActive: true,
+    };
+
+    // Add service filter if serviceId is provided
+    if (serviceId) {
+      matchStage.service = new Types.ObjectId(serviceId);
+    }
+
     // Aggregate to get users with their current lead counts
     const usersWithLeadCounts = await this.orgUserModel.aggregate([
       {
-        $match: {
-          role: role.id,
-          isActive: true,
-        },
+        $match: matchStage,
       },
       {
         $lookup: {
