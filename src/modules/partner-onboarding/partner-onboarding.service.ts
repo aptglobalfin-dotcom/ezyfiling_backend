@@ -335,6 +335,11 @@ export class PartnerOnboardingService {
         model: 'Attachment',
         select: 'fileName fileUrl mimeType size',
       })
+      .populate({
+        path: 'experience.attachments',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
       .exec();
     if (!partner) {
       throw new NotFoundException('Partner not found');

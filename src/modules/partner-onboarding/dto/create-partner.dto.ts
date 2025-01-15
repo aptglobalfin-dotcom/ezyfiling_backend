@@ -80,11 +80,16 @@ class ExperienceDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  Upload_Portfolio: string[];
+  attachments?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  Upload_Portfolio?: string[];
 
   @IsOptional()
   @IsString()
-  Client_Portfolio: string;
+  Client_Portfolio?: string;
 }
 
 class LegalDto {
