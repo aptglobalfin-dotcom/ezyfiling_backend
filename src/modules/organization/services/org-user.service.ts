@@ -244,6 +244,11 @@ export class OrganizationUserService {
     const [users, total] = await Promise.all([
       this.orgUserModel
         .find(filterQuery)
+        .populate({
+          path: 'profileImage',
+          model: 'Attachment',
+          select: 'fileUrl fileName mimeType ',
+        })
         .populate('role')
         .populate('designation')
         .populate('reportingManager', 'name email')

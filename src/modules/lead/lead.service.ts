@@ -208,71 +208,95 @@ export class LeadService {
   }
 
   async getLeads(filters: LeadFilterDto) {
-    const query: any = {};
-    // Add new filters
+    const matchStage: any = {
+      type: filters.leadType,
+    };
+
     if (filters.search) {
-      query.leadNo = { $regex: filters.search, $options: 'i' };
+      matchStage.leadNo = { $regex: filters.search, $options: 'i' };
     }
-
-    if (filters.status) query.status = filters.status;
+    if (filters.status) matchStage.status = filters.status;
     if (filters.assignedTo)
-      query.assignedTo = new Types.ObjectId(filters.assignedTo);
+      matchStage.assignedTo = new Types.ObjectId(filters.assignedTo);
     if (filters.startDate || filters.endDate) {
-      query.createdAt = {};
-      if (filters.startDate) query.createdAt.$gte = new Date(filters.startDate);
-      if (filters.endDate) query.createdAt.$lte = new Date(filters.endDate);
+      matchStage.createdAt = {};
+      if (filters.startDate)
+        matchStage.createdAt.$gte = new Date(filters.startDate);
+      if (filters.endDate)
+        matchStage.createdAt.$lte = new Date(filters.endDate);
     }
-    query.type = filters.leadType;
 
-    const leadsQuery = this.leadModel.find(query);
+    const pipeline = [
+      { $match: matchStage },
+      {
+        $lookup: {
+          from: 'plans',
+          localField: 'plan',
+          foreignField: '_id',
+          as: 'plan',
+        },
+      },
+      { $unwind: '$plan' },
+      {
+        $lookup: {
+          from: 'services',
+          localField: 'plan.service',
+          foreignField: '_id',
+          as: 'plan.service',
+        },
+      },
+      { $unwind: '$plan.service' },
+    ];
 
     if (filters.serviceIds?.length) {
-      leadsQuery.populate({
-        path: 'plan',
-        match: {
-          service: {
+      pipeline.push({
+        $match: {
+          'plan.service._id': {
             $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
           },
-        },
-        select: 'name description requiredDocuments service',
-        populate: {
-          path: 'service',
-          select: 'name description',
         },
       });
     }
 
-    const [leads, totalCount] = await Promise.all([
-      leadsQuery
-        .populate('assignedTo', 'name email')
-        .populate('createdBy', 'fullName email')
-        .populate({
-          path: 'plan',
-          select: 'name description requiredDocuments service',
-          populate: {
-            path: 'service',
-            select: 'name description',
+    const facetStage: any = {
+      $facet: {
+        leads: [
+          { $sort: filters.latest ? { createdAt: -1 } : { _id: 1 } },
+          { $skip: (filters.page - 1) * filters.limit },
+          { $limit: filters.limit },
+          {
+            $lookup: {
+              from: 'organizationusers',
+              localField: 'assignedTo',
+              foreignField: '_id',
+              as: 'assignedTo',
+            },
           },
-        })
-        .sort(filters.latest ? { createdAt: -1 } : {})
-        .skip((filters.page - 1) * filters.limit)
-        .limit(filters.limit)
-        .lean(),
-      this.leadModel.countDocuments(query),
-    ]);
+          {
+            $lookup: {
+              from: 'users',
+              localField: 'createdBy',
+              foreignField: '_id',
+              as: 'createdBy',
+            },
+          },
+        ],
+        totalCount: [{ $count: 'count' }],
+      },
+    };
 
-    const filteredLeads = filters.serviceIds?.length
-      ? leads.filter((lead) => lead.plan)
-      : leads;
+    pipeline.push(facetStage);
+
+    const [result] = await this.leadModel.aggregate(pipeline);
 
     return getSuccessResponse(
       {
-        leads: filteredLeads,
+        leads: result.leads,
         pagination: {
-          total: totalCount,
+          total: result.totalCount[0]?.count || 0,
           page: filters.page,
           limit: filters.limit,
-          pages: Math.ceil(totalCount / filters.limit),
+          pages: Math.ceil((result.totalCount[0]?.count || 0) / filters.limit),
         },
       },
       HttpResponseMessage.OK,

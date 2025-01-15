@@ -747,7 +747,7 @@ export const seedData = {
                   name: PlanName.APPEAL_ITAT,
                   type: PlanType.COMPLEX,
                   price: 44999,
-                  priceType: PriceType.LUMPSUM,
+                  priceType: PriceType.NON_FIXED,
                   description: 'Appeal in Form 36 (ITAT)',
                   features: ['Appeal Filing', '24/7 Support'],
                   icon: 'appeal-itat-icon.svg',

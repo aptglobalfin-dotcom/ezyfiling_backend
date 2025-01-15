@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { OrganizationUser } from '../schemas/organization-user.schema';
 import { Designation } from '../schemas/designation.schema';
 import { Role } from '../schemas/role.schema';
@@ -46,9 +50,19 @@ export class OrganizationService {
   }
 
   async createDesignation(createDesignationDto: CreateDesignationDto) {
-    const designation =
-      await this.designationModel.create(createDesignationDto);
-    return getSuccessResponse(designation, HttpResponseMessage.CREATED);
+    try {
+      const designation =
+        await this.designationModel.create(createDesignationDto);
+      return getSuccessResponse(designation, HttpResponseMessage.CREATED);
+    } catch (error) {
+      if (error.code === 11000) {
+        // MongoDB duplicate key error code
+        throw new ConflictException(
+          'Designation with this name already exists',
+        );
+      }
+      throw error;
+    }
   }
 
   async updateRole(id: string, updateRoleDto: UpdateRoleDto) {
