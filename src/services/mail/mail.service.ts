@@ -102,4 +102,31 @@ export class MailService {
       throw error;
     }
   }
+
+  async sendRejectionEmail(to: string, name: string, comments: string) {
+    const subject = 'Update on Your Partner Application';
+    const htmlContent = await this.renderTemplate('partner-rejection', {
+      name,
+      comments,
+      date:  new Date().toISOString(),
+      supportEmail: 'ezyfilingtechnology@gmail.com',
+      companyName: 'APT Global',
+      websiteUrl: 'https://aptglobal.com',
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const result = await SendGrid.send(mail);
+      return result;
+    } catch (error) {
+      console.error('SendGrid error:', error);
+      throw error;
+    }
+  }
 }

@@ -12,9 +12,9 @@ export enum CertificateTypes {
   BUSINESS_REGISTRATION = 'BUSINESS_REGISTRATION',
 }
 
-export enum inputType{
-  TEXT="TEXT",
-  DOC="DOC",
+export enum inputType {
+  TEXT = 'TEXT',
+  DOC = 'DOC',
 }
 
 export enum ExperienceTypes {
@@ -40,8 +40,8 @@ export enum LegalTypes {
   NDA = 'NDA',
 }
 
-export enum PartnerStatus{
-  UNVERIFIED='unverified',
-  VERIFIED='verified',
-  REJECTED='rejected',
+export enum PartnerStatus {
+  UNVERIFIED = 'unverified',
+  VERIFIED = 'verified',
+  REJECTED = 'rejected',
 }

@@ -11,6 +11,7 @@ import { ConfigService } from '@nestjs/config';
 import { getSuccessResponse } from '../../../utils/response/success.response';
 import { HttpResponseMessage } from '../../../common/enums/http-response-message';
 import { IOrgAuthTokenPayload } from '../interfaces/org-auth-token-payload.interface';
+import { MailService } from '../../../services/mail/mail.service';
 
 @Injectable()
 export class OrganizationAuthService {
@@ -24,6 +25,7 @@ export class OrganizationAuthService {
     private readonly orgUserModel: Model<OrganizationUser>,
     @InjectModel(OrgLoginLog.name)
     private readonly orgLoginLogModel: Model<OrgLoginLog>,
+    private readonly mailService: MailService,
 
     private jwtService: JwtService,
     private configService: ConfigService,
@@ -159,5 +161,33 @@ export class OrganizationAuthService {
     await this.orgUserModel.findByIdAndUpdate(user._id, {
       refreshToken: refreshToken,
     });
+  }
+  async forgotPassword(
+    email: string,
+    newPassword: string,
+    hashedPassword: string,
+  ) {
+    const user = await this.orgUserModel.findOne({ email });
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid email address');
+    }
+
+    // Update user's password in database
+    user.password = hashedPassword;
+    await user.save();
+
+    // Send email with new password
+    await this.mailService.sendUserCredentials(
+      email,
+      user.name,
+      email,
+      newPassword,
+    );
+
+    return getSuccessResponse(
+      { message: 'New password has been sent to your email' },
+      HttpResponseMessage.OK,
+    );
   }
 }

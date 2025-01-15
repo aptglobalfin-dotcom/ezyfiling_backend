@@ -9,7 +9,7 @@ export interface IQueryFilter {
     $lte: Date;
   };
   $or?: [
-    { fullName: { $regex: string, $options: string } },
-    { _id: {$in :any [] |string | null} }
+    { fullName: { $regex: string; $options: string } },
+    { _id: { $in: any[] | string | null } },
   ];
 }

@@ -13,6 +13,7 @@ import { OrganizationAuthService } from './services/org-auth.service';
 import { OrganizationAuthController } from './controllers/org-auth.controller';
 import { OrganizationUserController } from './controllers/org-user.controller';
 import { OrganizationUserService } from './services/org-user.service';
+import { MailModule } from '../../services/mail/mail.module';
 import {
   DesignationLog,
   DesignationLogSchema,
@@ -20,6 +21,7 @@ import {
 
 @Module({
   imports: [
+    MailModule,
     MongooseModule.forFeature([
       { name: OrganizationUser.name, schema: OrganizationUserSchema },
       { name: Role.name, schema: RoleSchema },

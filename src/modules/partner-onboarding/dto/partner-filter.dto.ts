@@ -1,5 +1,13 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsEnum, IsNumber, IsOptional, Min, Max, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  Min,
+  Max,
+  IsString,
+} from 'class-validator';
 import { PartnerStatus } from '../enums/document-types.enum';
 import { ServiceType } from '../../service/enums';
 
@@ -10,14 +18,16 @@ export class PartnerFilterDto {
 
   @IsOptional()
   @IsString()
-  search?:string;
+  search?: string;
 
   @IsOptional()
   @IsEnum(['asc', 'desc'])
-  orderBy?: 'asc'|'desc'='desc';
+  orderBy?: 'asc' | 'desc' = 'desc';
 
   @IsOptional()
-  @Transform(({ value }) => typeof value === 'string' ? value.split(',') : value)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
   @IsArray()
   @IsEnum(ServiceType, { each: true })
   services?: ServiceType[];

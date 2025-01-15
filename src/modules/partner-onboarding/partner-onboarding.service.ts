@@ -19,9 +19,10 @@ import {
   ExperienceTypes,
   LegalTypes,
   PartnerStatus,
-  inputType
+  inputType,
 } from './enums/document-types.enum';
 import { AttachmentService } from '../attachment/attachment.service';
+import { MailService } from '../../services/mail/mail.service';
 
 @Injectable()
 export class PartnerOnboardingService {
@@ -29,6 +30,7 @@ export class PartnerOnboardingService {
     @InjectModel('PartnerOnboarding')
     private readonly partnerModel: Model<IPartnerOnboarding>,
     private readonly attachmentService: AttachmentService,
+    private readonly mailService: MailService,
   ) {}
   private readonly serviceRequirements = {
     [`${ServiceType.TAX_FILING} Partners`]: {
@@ -37,25 +39,25 @@ export class PartnerOnboardingService {
           name: CertificateTypes.AADHAR,
           type: CertificateTypes.AADHAR,
           description: CertificateTypes.AADHAR,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.GST_REGISTRATION,
           type: CertificateTypes.GST_REGISTRATION,
           description: CertificateTypes.GST_REGISTRATION,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.ICAI_MEMBERSHIP,
           type: CertificateTypes.ICAI_MEMBERSHIP,
           description: CertificateTypes.ICAI_MEMBERSHIP,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
       ],
       experience: [
@@ -63,13 +65,13 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.TAX_FILING_EXPERIENCE,
           type: ExperienceTypes.TAX_FILING_EXPERIENCE,
           description: ExperienceTypes.TAX_FILING_EXPERIENCE,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: ExperienceTypes.CLIENT_PORTFOLIO,
           type: ExperienceTypes.CLIENT_PORTFOLIO,
           description: ExperienceTypes.CLIENT_PORTFOLIO,
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
       legal: [
@@ -77,19 +79,19 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
         {
           name: LegalTypes.PROFESSIONAL_INSURANCE,
           type: LegalTypes.PROFESSIONAL_INSURANCE,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
         {
           name: LegalTypes.SERVICE_AGREEMENT,
           type: LegalTypes.SERVICE_AGREEMENT,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
     },
@@ -99,25 +101,25 @@ export class PartnerOnboardingService {
           name: CertificateTypes.GST_PRACTITIONER_ID,
           type: CertificateTypes.GST_PRACTITIONER_ID,
           description: CertificateTypes.GST_PRACTITIONER_ID,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.ICAI_REGISTRATION,
           type: CertificateTypes.ICAI_REGISTRATION,
           description: CertificateTypes.ICAI_REGISTRATION,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.GST_REGISTRATION,
           type: CertificateTypes.GST_REGISTRATION,
           description: CertificateTypes.GST_REGISTRATION,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
       ],
       experience: [
@@ -125,7 +127,7 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.GST_FILING_EXPERIENCE,
           type: ExperienceTypes.GST_FILING_EXPERIENCE,
           description: ExperienceTypes.GST_FILING_EXPERIENCE,
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
       legal: [
@@ -133,13 +135,13 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
         {
           name: LegalTypes.NOC,
           type: LegalTypes.NOC,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
     },
@@ -149,25 +151,25 @@ export class PartnerOnboardingService {
           name: CertificateTypes.ICAI_MEMBERSHIP,
           type: CertificateTypes.ICAI_MEMBERSHIP,
           description: CertificateTypes.ICAI_MEMBERSHIP,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.RBI_FEMA_CERTIFICATION,
           type: CertificateTypes.RBI_FEMA_CERTIFICATION,
           description: CertificateTypes.RBI_FEMA_CERTIFICATION,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.LEGAL_PRACTICE_CERTIFICATION,
           type: CertificateTypes.LEGAL_PRACTICE_CERTIFICATION,
           description: CertificateTypes.LEGAL_PRACTICE_CERTIFICATION,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
       ],
       experience: [
@@ -175,13 +177,13 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.FEMA_EXPERIENCE,
           type: ExperienceTypes.FEMA_EXPERIENCE,
           description: ExperienceTypes.FEMA_EXPERIENCE,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: ExperienceTypes.FEMA_PROJECTS,
           type: ExperienceTypes.FEMA_PROJECTS,
           description: ExperienceTypes.FEMA_PROJECTS,
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
       legal: [
@@ -189,13 +191,13 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
         {
           name: LegalTypes.ACCURACY_UNDERTAKING,
           type: LegalTypes.ACCURACY_UNDERTAKING,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
     },
@@ -205,20 +207,19 @@ export class PartnerOnboardingService {
           name: CertificateTypes.ICSI_MEMBERSHIP,
           type: CertificateTypes.ICSI_MEMBERSHIP,
           description: CertificateTypes.ICSI_MEMBERSHIP,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.ICAI_REGISTRATION,
           type: CertificateTypes.ICAI_REGISTRATION,
           description: CertificateTypes.ICAI_REGISTRATION,
-          inputType:inputType.TEXT
-          
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
       ],
       experience: [
@@ -226,13 +227,13 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.ROC_EXPERTISE,
           type: ExperienceTypes.ROC_EXPERTISE,
           description: ExperienceTypes.ROC_EXPERTISE,
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
         {
           name: ExperienceTypes.CLIENT_CASE_STUDIES,
           type: ExperienceTypes.CLIENT_CASE_STUDIES,
           description: ExperienceTypes.CLIENT_CASE_STUDIES,
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
       legal: [
@@ -240,19 +241,19 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
         {
           name: LegalTypes.COMPANY_INCORPORATION,
           type: LegalTypes.COMPANY_INCORPORATION,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
         {
           name: LegalTypes.COMMITMENT_LETTER,
           type: LegalTypes.COMMITMENT_LETTER,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
     },
@@ -262,19 +263,19 @@ export class PartnerOnboardingService {
           name: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
           type: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
           description: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.BUSINESS_REGISTRATION,
           type: CertificateTypes.BUSINESS_REGISTRATION,
           description: CertificateTypes.BUSINESS_REGISTRATION,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: CertificateTypes.PAN_CARD,
           type: CertificateTypes.PAN_CARD,
           description: CertificateTypes.PAN_CARD,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
       ],
       experience: [
@@ -282,13 +283,13 @@ export class PartnerOnboardingService {
           name: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
           type: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
           description: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
-          inputType:inputType.TEXT
+          inputType: inputType.TEXT,
         },
         {
           name: ExperienceTypes.CASE_STUDIES,
           type: ExperienceTypes.CASE_STUDIES,
           description: ExperienceTypes.CASE_STUDIES,
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
       legal: [
@@ -296,30 +297,25 @@ export class PartnerOnboardingService {
           name: LegalTypes.ID_PROOF,
           type: LegalTypes.ID_PROOF,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
         {
           name: LegalTypes.NDA,
           type: LegalTypes.NDA,
           description: 'File format should be PDF and should not exceed 5MB.',
-          inputType:inputType.DOC
+          inputType: inputType.DOC,
         },
       ],
     },
   };
 
-
   async findAllUsers() {
     const partners = await this.partnerModel
-    .find()
-    .sort({ createdAt: 'desc' })
-    .exec();
+      .find()
+      .sort({ createdAt: 'desc' })
+      .exec();
 
-  return getSuccessResponse(
-    { partners },
-    HttpResponseMessage.OK,
-  );
-    
+    return getSuccessResponse({ partners }, HttpResponseMessage.OK);
   }
 
   async findById(id: string) {
@@ -349,12 +345,24 @@ export class PartnerOnboardingService {
 
   async updateStatus(id: string, updateStatusDto: UpdateStatusDto) {
     const partner = await this.partnerModel.findById(id).exec();
+    const email = partner.email;
     if (!partner) {
       throw new NotFoundException('Partner not found');
     }
     partner.status = updateStatusDto.status;
     partner.comments = updateStatusDto.comments;
     await partner.save();
+    if (updateStatusDto.status === PartnerStatus.REJECTED) {
+      try {
+        await this.mailService.sendRejectionEmail(
+          partner.email,
+          partner.fullName,
+          updateStatusDto.comments,
+        );
+      } catch (error) {
+        console.log('Failed to send rejection email:', error);
+      }
+    }
     return getSuccessResponse(partner, HttpResponseMessage.OK);
   }
 
@@ -458,49 +466,57 @@ export class PartnerOnboardingService {
     });
   }
 
-  async findAll({ page = 1, limit = 10,status, services, year,search,orderBy }: PartnerFilterDto) { 
+  async findAll({
+    page = 1,
+    limit = 10,
+    status,
+    services,
+    year,
+    search,
+    orderBy,
+  }: PartnerFilterDto) {
     const skip = (page - 1) * limit;
 
-  
-    const query:IQueryFilter = {};
-  
+    const query: IQueryFilter = {};
+
     if (status) {
       query.status = status;
     }
-  
+
     if (services?.length) {
       query.services = { $in: services };
     }
-  
+
     if (year) {
       query.createdAt = {
         $gte: new Date(year, 0, 1),
-        $lte: new Date(year, 11, 31)
+        $lte: new Date(year, 11, 31),
       };
     }
-      // Add search filter
-  if (search) {
-    const matchingIds = await this.partnerModel
-    .find()
-    .select('_id')
-    .where('_id')
-    .exists(true)
-    .exec()
-    .then(docs => docs
-      .filter(doc => doc._id.toString().includes(search))
-      .map(doc => doc._id)
-    );
+    // Add search filter
+    if (search) {
+      const matchingIds = await this.partnerModel
+        .find()
+        .select('_id')
+        .where('_id')
+        .exists(true)
+        .exec()
+        .then((docs) =>
+          docs
+            .filter((doc) => doc._id.toString().includes(search))
+            .map((doc) => doc._id),
+        );
 
-  query.$or = [
-    { fullName: { $regex: search, $options: 'i' } },
-    { _id: { $in: matchingIds } }
-  ];
-  }
+      query.$or = [
+        { fullName: { $regex: search, $options: 'i' } },
+        { _id: { $in: matchingIds } },
+      ];
+    }
 
     const [partners, total] = await Promise.all([
       this.partnerModel
         .find(query)
-        .sort({ createdAt:orderBy })
+        .sort({ createdAt: orderBy })
         .skip(skip)
         .limit(limit)
         .exec(),
@@ -532,21 +548,33 @@ export class PartnerOnboardingService {
       services.forEach((service) => {
         const serviceKey = `${service} Partners`;
         const serviceReqs = this.serviceRequirements[serviceKey];
-        console.log("legal", requirements.legal);
+        console.log('legal', requirements.legal);
         if (serviceReqs) {
           serviceReqs.certificate.forEach((cert) => {
             // Check if item with same type already exists
-            if (![...requirements.certificate].some(existing => existing.type === cert.type)) {
+            if (
+              ![...requirements.certificate].some(
+                (existing) => existing.type === cert.type,
+              )
+            ) {
               requirements.certificate.add(cert);
             }
           });
           serviceReqs.experience.forEach((exp) => {
-            if (![...requirements.experience].some(existing => existing.type === exp.type)) {
+            if (
+              ![...requirements.experience].some(
+                (existing) => existing.type === exp.type,
+              )
+            ) {
               requirements.experience.add(exp);
             }
           });
           serviceReqs.legal.forEach((legal) => {
-            if (![...requirements.legal].some(existing => existing.type === legal.type)) {
+            if (
+              ![...requirements.legal].some(
+                (existing) => existing.type === legal.type,
+              )
+            ) {
               requirements.legal.add(legal);
             }
           });
