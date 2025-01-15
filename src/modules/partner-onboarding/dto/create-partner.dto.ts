@@ -71,11 +71,6 @@ class ExperienceDto {
   @IsOptional()
   @IsString()
   value: string;
-  
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  attachments: string[];
 
   @IsOptional()
   @IsArray()
