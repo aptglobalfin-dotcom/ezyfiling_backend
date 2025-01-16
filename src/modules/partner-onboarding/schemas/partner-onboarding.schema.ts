@@ -18,6 +18,18 @@ export class PartnerOnboarding {
   @Prop({ required: true, trim: true })
   address: string;
 
+  @Prop({ type: [String], required: true })
+  countryIds: string[];
+
+  @Prop({ type: String })
+  state: string;
+
+  @Prop({ type: Number })
+  pincode: number;
+
+  @Prop({ type: [String], required: true })
+  serviceIds: string[];
+
   @Prop({ required: true, trim: true, lowercase: true })
   email: string;
 

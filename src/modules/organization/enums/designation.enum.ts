@@ -7,4 +7,5 @@ export enum DesignationName {
   SALES_EXECUTIVE = 'Sales Executive',
   DATA_ANALYST = 'Data Analyst',
   CHANNEL_PARTNER = 'Channel Partner',
+  PARTNERS = 'Partners',
 }

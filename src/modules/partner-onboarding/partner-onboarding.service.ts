@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import mongoose, { Model,Types } from 'mongoose';
 import { IPartnerOnboarding } from './interfaces/partner-onboarding.interface';
 import { CreatePartnerDto } from './dto/create-partner.dto';
 import { UpdateStatusDto } from './dto/update-status.dto';
@@ -23,6 +23,12 @@ import {
 } from './enums/document-types.enum';
 import { AttachmentService } from '../attachment/attachment.service';
 import { MailService } from '../../services/mail/mail.service';
+import { OrganizationUserService } from '../organization/services/org-user.service';
+import { Role } from '../organization/schemas/role.schema';
+import { Designation } from '../organization/schemas/designation.schema';
+import { CreateOrgUserDto } from '../organization/dto/create-org-user.dto';
+import {RoleName} from '../organization/enums/role-name.enum';
+import { DesignationName } from '../organization/enums/designation.enum';
 
 @Injectable()
 export class PartnerOnboardingService {
@@ -31,6 +37,12 @@ export class PartnerOnboardingService {
     private readonly partnerModel: Model<IPartnerOnboarding>,
     private readonly attachmentService: AttachmentService,
     private readonly mailService: MailService,
+    private readonly orgUserService: OrganizationUserService,
+    @InjectModel(Role.name)
+    private readonly roleModel: Model<Role>,
+    @InjectModel(Designation.name)
+    private readonly designationModel: Model<Designation>
+
   ) {}
   private readonly serviceRequirements = {
     [`${ServiceType.TAX_FILING} Partners`]: {
@@ -362,8 +374,36 @@ export class PartnerOnboardingService {
         console.log('Failed to send rejection email:', error);
       }
     }
-    return getSuccessResponse(partner, HttpResponseMessage.OK);
-  }
+    else {
+      try {
+        const partnerRole = await this.roleModel.findOne({ name:RoleName.PARTNERS });
+        const partnerDesignation = await this.designationModel.findOne({ name:DesignationName.PARTNERS });
+      
+        if (!partnerRole || !partnerDesignation) {
+          throw new Error('Partner role or designation not found');
+        }
+    
+        const createOrgUserDto :CreateOrgUserDto= {   
+          name: partner.fullName,
+          email: partner.email,
+          phone: partner.phoneNumber,
+          countryIds: partner.countryIds,
+          state: partner.state,
+          roleId: partnerRole.id,
+          designationId:partnerDesignation.id,
+          serviceIds: partner.serviceIds,
+          hourlyRate: partner.hourlyRate,
+          percentageShare: partner.percentageShare,
+          isActive: true
+        };
+        
+        await this.orgUserService.createUser(createOrgUserDto);
+      } catch(error) {
+        console.log('Failed to add organisation user:', error);
+      }
+    }
+  return getSuccessResponse(partner, HttpResponseMessage.OK);
+}
 
   async create(createPartnerDto: CreatePartnerDto) {
     const allRequirements = this.getRequirements(
@@ -547,7 +587,6 @@ export class PartnerOnboardingService {
       services.forEach((service) => {
         const serviceKey = `${service} Partners`;
         const serviceReqs = this.serviceRequirements[serviceKey];
-        console.log('legal', requirements.legal);
         if (serviceReqs) {
           serviceReqs.certificate.forEach((cert) => {
             // Check if item with same type already exists

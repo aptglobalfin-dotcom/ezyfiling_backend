@@ -8,6 +8,7 @@ import {
   ValidateNested,
   IsStrongPassword,
   IsNumber,
+  IsMongoId
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ServiceType, CountryIdentifier } from '../../service/enums';
@@ -118,12 +119,30 @@ export class CreatePartnerDto {
   @IsOptional()
   address?: string;
 
+  
+  @IsArray()
+  @IsNotEmpty()
+  @IsMongoId({ each: true })
+  countryIds: string[];
+
+  @IsString()
+  @IsOptional()
+  state?: string;
+
+  @IsNumber()
+  @IsOptional()
+  pincode?: number;
+  
+  @IsArray()
+  serviceIds: string[];
+
   @IsEmail()
   email: string;
 
   @IsString()
   phoneNumber: string;
 
+  @IsOptional()
   @IsArray()
   @IsEnum(ServiceType, { each: true })
   services: ServiceType[];

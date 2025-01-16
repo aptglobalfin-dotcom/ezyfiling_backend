@@ -36,6 +36,7 @@ export class OrganizationUserService {
   ) {}
 
   async createUser(createOrgUserDto: CreateOrgUserDto) {
+
     try {
       const password = generateStrongPassword();
       const hashedPassword = await bcrypt.hash(password, 10);
