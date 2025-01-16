@@ -19,6 +19,7 @@ import { RoleName } from '../organization/enums/role-name.enum';
 import { getSuccessResponse } from '../../utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { CountryCode, ServiceCode } from '../service/enums';
+import { UserType } from '../lead/enums';
 
 @Injectable()
 export class TicketService {
@@ -80,6 +81,7 @@ export class TicketService {
         ticketId: new Types.ObjectId(ticket.id),
         senderId: new Types.ObjectId(userId),
         message: createTicketDto.description,
+        senderType: UserType.USER,
         attachments:
           createTicketDto.attachmentIds?.map((id) => new Types.ObjectId(id)) ||
           [],
@@ -140,7 +142,6 @@ export class TicketService {
     userId: string,
     filters: { status?: TicketStatus; type?: string; service?: string },
   ) {
-    console.log('userId :>> ', userId);
     const query: any = { createdBy: new Types.ObjectId(userId) };
 
     if (filters.status) query.status = filters.status;
