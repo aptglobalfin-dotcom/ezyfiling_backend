@@ -109,7 +109,7 @@ export class TicketService {
         },
         metadata: {
           type: createTicketDto.type,
-          service: createTicketDto.serviceId,
+          service: new Types.ObjectId(createTicketDto.serviceId),
         },
       });
 
@@ -245,6 +245,11 @@ export class TicketService {
           model: 'User',
           select: 'fullName email',
         },
+        {
+          path: 'service',
+          model: 'Service',
+          select: 'name',
+        },
       ])
       .populate({
         path: 'attachments',
@@ -378,7 +383,12 @@ export class TicketService {
     const ticketLogs = await this.ticketLogModel
       .find({ ticketId: new Types.ObjectId(ticketId) })
       .sort({ createdAt: -1 })
-      .populate('performedBy', 'fullName email');
+      .populate('performedBy', 'fullName email')
+      .populate({
+        path: 'newState.assignedTo',
+        model: 'OrganizationUser',
+        select: 'name email',
+      });
 
     return getSuccessResponse(ticketLogs, HttpResponseMessage.OK);
   }

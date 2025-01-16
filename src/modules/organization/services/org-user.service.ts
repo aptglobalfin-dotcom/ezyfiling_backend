@@ -36,7 +36,6 @@ export class OrganizationUserService {
   ) {}
 
   async createUser(createOrgUserDto: CreateOrgUserDto) {
-
     try {
       const password = generateStrongPassword();
       const hashedPassword = await bcrypt.hash(password, 10);
@@ -64,15 +63,19 @@ export class OrganizationUserService {
 
       const user = await this.orgUserModel.create({
         ...createOrgUserDto,
-        profileImage: createOrgUserDto.profileImageId,
-        reportingManager: createOrgUserDto.reportingManagerId,
-        role: createOrgUserDto.roleId,
-        designation: createOrgUserDto.designationId,
-        reportingTeam: createOrgUserDto.reportingTeamIds,
-        service: createOrgUserDto.serviceIds.map(
+        profileImage: new Types.ObjectId(createOrgUserDto.profileImageId),
+        reportingManager: new Types.ObjectId(
+          createOrgUserDto.reportingManagerId,
+        ),
+        role: new Types.ObjectId(createOrgUserDto.roleId),
+        designation: new Types.ObjectId(createOrgUserDto.designationId),
+        reportingTeam: createOrgUserDto.reportingTeamIds?.map(
+          (reportingTeamId) => new Types.ObjectId(reportingTeamId),
+        ),
+        service: createOrgUserDto.serviceIds?.map(
           (serviceId) => new Types.ObjectId(serviceId),
         ),
-        countries: createOrgUserDto.countryIds.map(
+        countries: createOrgUserDto.countryIds?.map(
           (countryId) => new Types.ObjectId(countryId),
         ),
         password: hashedPassword,
@@ -115,15 +118,19 @@ export class OrganizationUserService {
         id,
         {
           ...updateUserDto,
-          profileImage: updateUserDto.profileImageId,
-          reportingManager: updateUserDto.reportingManagerId,
-          role: updateUserDto.roleId,
-          designation: updateUserDto.designationId,
-          reportingTeam: updateUserDto.reportingTeamIds,
-          service: updateUserDto.serviceIds.map(
+          profileImage: new Types.ObjectId(updateUserDto.profileImageId),
+          reportingManager: new Types.ObjectId(
+            updateUserDto.reportingManagerId,
+          ),
+          role: new Types.ObjectId(updateUserDto.roleId),
+          designation: new Types.ObjectId(updateUserDto.designationId),
+          reportingTeam: updateUserDto.reportingTeamIds?.map(
+            (reportingTeamId) => new Types.ObjectId(reportingTeamId),
+          ),
+          service: updateUserDto.serviceIds?.map(
             (serviceId) => new Types.ObjectId(serviceId),
           ),
-          countries: updateUserDto.countryIds.map(
+          countries: updateUserDto.countryIds?.map(
             (countryId) => new Types.ObjectId(countryId),
           ),
         },
@@ -183,7 +190,7 @@ export class OrganizationUserService {
       limit = 10,
       grades,
       gradeFilter,
-      designationId,
+      designationIds,
       permissions,
       latest,
       countryIds,
@@ -200,22 +207,35 @@ export class OrganizationUserService {
     }
 
     // Handle multiple grades filtering
-    if (grades?.length && gradeFilter) {
-      const gradeOperators = {
-        gt: { $gt: Math.min(...grades) },
-        lt: { $lt: Math.max(...grades) },
-        eq: { $in: grades },
-      };
+    // Handle grades filtering with proper aggregation
+    if (grades?.length) {
+      const designationQuery = await this.designationModel.aggregate([
+        {
+          $match: {
+            grade:
+              gradeFilter === 'gt'
+                ? { $gt: Math.min(...grades) }
+                : gradeFilter === 'lt'
+                  ? { $lt: Math.max(...grades) }
+                  : { $in: grades },
+          },
+        },
+        {
+          $project: {
+            _id: 1,
+          },
+        },
+      ]);
 
-      const designations = await this.designationModel.find({
-        grade: gradeOperators[gradeFilter],
-      });
-      filterQuery.designation = { $in: designations.map((d) => d._id) };
+      const designationIds = designationQuery.map((d) => d._id);
+      filterQuery.designation = { $in: designationIds };
     }
 
-    // Handle specific designation
-    if (designationId) {
-      filterQuery.designation = new Types.ObjectId(designationId);
+    // Handle specific designations
+    if (designationIds?.length) {
+      filterQuery.designation = {
+        $in: designationIds.map((id) => new Types.ObjectId(id)),
+      };
     }
 
     // Add service filter
@@ -252,7 +272,11 @@ export class OrganizationUserService {
         })
         .populate('role')
         .populate('designation')
-        .populate('reportingManager', 'name email')
+        .populate({
+          path: 'reportingManager',
+          model: 'OrganizationUser',
+          select: 'name email',
+        })
         .populate('reportingTeam', 'name email')
         .populate({
           path: 'service',
@@ -264,7 +288,7 @@ export class OrganizationUserService {
           model: 'Country',
           select: 'name code identifier',
         })
-        .sort(latest ? { createdAt: -1 } : {})
+        .sort({ createdAt: latest ? -1 : 1 })
         .skip(skip)
         .limit(limit)
         .lean(),
@@ -366,20 +390,25 @@ export class OrganizationUserService {
       throw new NotFoundException('Role not found');
     }
 
-    const matchStage: any = {
-      role: role.id,
+    // Build base query
+    const baseQuery = {
+      role: new Types.ObjectId(role.id),
       isActive: true,
     };
 
-    // Add service filter if serviceId is provided
+    // Add service filter if provided
     if (serviceId) {
-      matchStage.service = new Types.ObjectId(serviceId);
+      baseQuery['service'] = {
+        $elemMatch: {
+          $eq: new Types.ObjectId(serviceId),
+        },
+      };
     }
 
     // Aggregate to get users with their current lead counts
     const usersWithLeadCounts = await this.orgUserModel.aggregate([
       {
-        $match: matchStage,
+        $match: baseQuery,
       },
       {
         $lookup: {

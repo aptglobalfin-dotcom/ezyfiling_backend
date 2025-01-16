@@ -17,6 +17,7 @@ export class CreateTicketDto {
   @IsNotEmpty()
   description: string;
 
+  @IsNotEmpty()
   @IsEnum(TicketType)
   type: TicketType;
 

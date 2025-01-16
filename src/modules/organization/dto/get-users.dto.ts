@@ -45,8 +45,17 @@ export class GetOrgUsersQueryDto {
   gradeFilter?: 'gt' | 'lt' | 'eq';
 
   @IsOptional()
-  @IsString()
-  designationId?: string;
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.split(',').map((p) => p.trim());
+    }
+    if (Array.isArray(value)) {
+      return value;
+    }
+    return [];
+  })
+  @IsMongoId({ each: true })
+  designationIds?: string[];
 
   @IsOptional()
   @Transform(({ value }) => {
@@ -63,9 +72,13 @@ export class GetOrgUsersQueryDto {
   permissions?: Permission[];
 
   @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value;
+  })
   @IsBoolean()
-  @Transform(({ value }) => value === 'true')
-  latest?: boolean = false;
+  latest?: boolean;
 
   @IsOptional()
   @IsString()
