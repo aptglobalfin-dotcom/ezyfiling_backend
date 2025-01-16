@@ -167,7 +167,8 @@ export class LeadService {
       throw new NotFoundException('Lead not found');
     }
 
-    const plan = await this.servicePlanService.getPlanById(planId);
+    const plan = (await this.servicePlanService.getPlanById(planId))?.data;
+
     const planType: PlanType = plan.type as PlanType;
 
     const roleToAssign =
@@ -233,19 +234,33 @@ export class LeadService {
           from: 'plans',
           localField: 'plan',
           foreignField: '_id',
+          pipeline: [
+            {
+              $lookup: {
+                from: 'services',
+                localField: 'service',
+                foreignField: '_id',
+                pipeline: [{ $project: { name: 1 } }],
+                as: 'service',
+              },
+            },
+            {
+              $unwind: '$service',
+            },
+            {
+              $project: {
+                _id: 1,
+                name: 1,
+                description: 1,
+                requiredDocuments: 1,
+                service: { _id: '$service._id', name: '$service.name' },
+              },
+            },
+          ],
           as: 'plan',
         },
       },
       { $unwind: '$plan' },
-      {
-        $lookup: {
-          from: 'services',
-          localField: 'plan.service',
-          foreignField: '_id',
-          as: 'plan.service',
-        },
-      },
-      { $unwind: '$plan.service' },
     ];
 
     if (filters.serviceIds?.length) {
@@ -270,6 +285,7 @@ export class LeadService {
               localField: 'assignedTo',
               foreignField: '_id',
               as: 'assignedTo',
+              pipeline: [{ $project: { name: 1, email: 1 } }],
             },
           },
           {
@@ -278,6 +294,17 @@ export class LeadService {
               localField: 'createdBy',
               foreignField: '_id',
               as: 'createdBy',
+              pipeline: [{ $project: { fullName: 1, email: 1 } }],
+            },
+          },
+          {
+            $addFields: {
+              assignedTo: { $arrayElemAt: ['$assignedTo', 0] },
+              createdBy: { $arrayElemAt: ['$createdBy', 0] },
+              'plan.service': {
+                _id: '$plan.service._id',
+                name: '$plan.service.name',
+              },
             },
           },
         ],
