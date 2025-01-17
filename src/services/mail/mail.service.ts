@@ -74,6 +74,36 @@ export class MailService {
     }
   }
 
+
+  async sendForgotPasswordEmail(to: string, name: string, email: string, newPassword: string) {
+    const subject = 'Password Reset Information';
+    const htmlContent = await this.renderTemplate('forgot-password', {
+      name,
+      email,
+      newPassword,
+      date: new Date().toISOString(),
+      supportEmail: 'ezyfilingtechnology@gmail.com',
+      companyName: 'APT Global',
+      websiteUrl: 'https://aptglobal.com'
+    });
+  
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent
+    };
+  
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
+  
+
   async sendUserCredentials(
     to: string,
     name: string,

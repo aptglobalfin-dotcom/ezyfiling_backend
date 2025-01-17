@@ -205,7 +205,11 @@ export class OrganizationUserService {
     if (query.search) {
       filterQuery.name = { $regex: query.search, $options: 'i' };
     }
-
+    if (query.reportingMangerId) {
+      filterQuery.reportingManager = new Types.ObjectId(
+        query.reportingMangerId,
+      );
+    }
     // Handle multiple grades filtering
     // Handle grades filtering with proper aggregation
     if (grades?.length) {

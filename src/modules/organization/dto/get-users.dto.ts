@@ -18,6 +18,11 @@ export class GetOrgUsersQueryDto {
   page: number = 1;
 
   @IsOptional()
+  @IsMongoId()
+  @IsString()
+  reportingMangerId?: string;
+
+  @IsOptional()
   @IsNumber()
   @Type(() => Number)
   limit: number = 10;

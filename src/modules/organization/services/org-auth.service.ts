@@ -178,7 +178,7 @@ export class OrganizationAuthService {
     await user.save();
 
     // Send email with new password
-    await this.mailService.sendUserCredentials(
+    await this.mailService.sendForgotPasswordEmail(
       email,
       user.name,
       email,
@@ -190,4 +190,21 @@ export class OrganizationAuthService {
       HttpResponseMessage.OK,
     );
   }
+
+  async resetPassword(userId: string, hashedPassword: string) {
+    const user = await this.orgUserModel.findById(userId);
+    
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+  
+    user.password = hashedPassword;
+    await user.save();
+  
+    return getSuccessResponse(
+      { message: 'Password updated successfully' },
+      HttpResponseMessage.OK
+    );
+  }
+  
 }
