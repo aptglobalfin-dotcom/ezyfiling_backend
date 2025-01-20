@@ -10,7 +10,7 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-import { LeadStatus, LeadType } from '../enums';
+import { WipLeadStatus, LeadType, NewLeadStatus } from '../enums';
 import { Transform } from 'class-transformer';
 
 export class LeadFilterDto {
@@ -39,8 +39,8 @@ export class LeadFilterDto {
   state?: string;
 
   @IsOptional()
-  @IsEnum(LeadStatus)
-  status?: LeadStatus;
+  @IsEnum([WipLeadStatus, NewLeadStatus])
+  status?: WipLeadStatus | NewLeadStatus;
 
   @IsOptional()
   @IsMongoId()

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   forwardRef,
   Inject,
   Injectable,
@@ -12,7 +13,13 @@ import { LeadChat } from './schemas/lead-chat.schema';
 import { LeadTimeline } from './schemas/lead-timeline.schema';
 // import { OrganizationUser } from '../organization/schemas/organization-user.schema';
 // import { AttachmentService } from '../attachment/attachment.service';
-import { DocumentStatus, LeadStatus, LeadType, UserType } from './enums';
+import {
+  DocumentStatus,
+  WipLeadStatus,
+  LeadType,
+  UserType,
+  NewLeadStatus,
+} from './enums';
 import { LeadTimelineAction } from './enums';
 import { LeadFilterDto } from './dto/lead-filter.dto';
 import { UploadLeadDocsDto } from './dto/upload-lead-docs.dto';
@@ -25,7 +32,12 @@ import { LeadDocument } from './schemas/document.schema';
 import { VerifyDocumentDto } from './dto/verify-document.dto';
 import { RoleName } from '../organization/enums/role-name.enum';
 import { OrganizationUserService } from '../organization/services/org-user.service';
-import { CountryCode, PlanType, ServiceCode } from '../service/enums';
+import {
+  CountryCode,
+  PlanType,
+  PriceType,
+  ServiceCode,
+} from '../service/enums';
 import { ServicePlanService } from '../service/service.service';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
@@ -66,38 +78,9 @@ export class LeadService {
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
     );
-    // console.log('plan :>> ', plan);
-    // {
-    //   success: true,
-    //   message: 'OK',
-    //   data: {
-    //     _id: new ObjectId('677e4b02e8ee3c181e4e5219'),
-    //     name: 'INCOME_ABOVE_50L',
-    //     planGroupId: '677e4b01e8ee3c181e4e520f',
-    //     __v: 0,
-    //     createdAt: 2025-01-08T09:53:06.354Z,
-    //     description: 'Premium ITR Filing',
-    //     features: [ 'Advanced Filing', '24/7 Support', 'Tax Saving Advice' ],
-    //     icon: 'premium-icon.svg',
-    //     logic: 'Q2:YES',
-    //     price: 1999,
-    //     priceType: 'FIXED',
-    //     requiredDocuments: [ 'AADHAAR', 'PAN_CARD', 'FORM_16', 'BANK_STATEMENT' ],
-    //     service: {
-    //       _id: new ObjectId('677e4b01e8ee3c181e4e520d'),
-    //       name: 'ITR_SERVICE',
-    //       __v: 1,
-    //       countries: [Array],
-    //       createdAt: 2025-01-08T09:53:05.850Z,
-    //       description: 'Income Tax Return Filing Services',
-    //       planGroups: [Array],
-    //       plans: [Array],
-    //       updatedAt: 2025-01-09T05:20:27.222Z
-    //     },
-    //     type: 'SIMPLE',
-    //     updatedAt: 2025-01-09T05:20:24.044Z
-    //   }
-    // }
+    // Determine lead type based on plan price type
+    const leadType =
+      plan.data.priceType === PriceType.FIXED ? LeadType.WIP : LeadType.NEW;
 
     const countries = plan?.data?.service?.countries;
     let countryCode = CountryCode.INDIA;
@@ -113,11 +96,14 @@ export class LeadService {
 
     try {
       const lead = new this.leadModel({
-        type: LeadType.WIP,
+        type: leadType,
         plan: new Types.ObjectId(createLeadDto.planId),
         leadNo: leadId,
         createdBy: new Types.ObjectId(userId),
-        status: LeadStatus.FIRST_REVIEW,
+        status:
+          leadType === LeadType.WIP
+            ? WipLeadStatus.FIRST_REVIEW
+            : NewLeadStatus.OPEN,
       });
 
       await lead.save({ session });
@@ -126,7 +112,11 @@ export class LeadService {
       await this.createTimelineEntry(
         {
           lead: lead.id,
-          action: LeadTimelineAction.LEAD_CREATED,
+          leadType: leadType,
+          action:
+            leadType === LeadType.WIP
+              ? LeadTimelineAction.WIP_LEAD_CREATED
+              : LeadTimelineAction.NEW_LEAD_CREATED,
           performedBy: new Types.ObjectId(userId),
           performedByType: UserType.USER,
           metadata: {
@@ -142,15 +132,17 @@ export class LeadService {
       const createdLead = await this.getLeadById(lead.id);
 
       // Run lead assignment in background
-      setImmediate(() => {
-        this.assignLeadBasedOnPlanType(lead.id, createLeadDto.planId).catch(
-          (error) => {
-            this.logger.error(
-              `Failed to assign lead ${lead.id}: ${error.message}`,
-            );
-          },
-        );
-      });
+      if (leadType === LeadType.WIP) {
+        setImmediate(() => {
+          this.assignLeadBasedOnPlanType(lead.id, createLeadDto.planId).catch(
+            (error) => {
+              this.logger.error(
+                `Failed to assign lead ${lead.id}: ${error.message}`,
+              );
+            },
+          );
+        });
+      }
 
       return createdLead;
     } catch (error) {
@@ -196,6 +188,7 @@ export class LeadService {
     // Create timeline entry for assignment
     await this.createTimelineEntry({
       lead: lead.id,
+      leadType: lead.type,
       action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
       performedBy: null,
       performedByType: UserType.SYSTEM,
@@ -418,6 +411,7 @@ export class LeadService {
 
     await this.createTimelineEntry({
       lead: lead.id,
+      leadType: lead.type,
       action: LeadTimelineAction.DOCUMENT_UPLOADED,
       performedBy: lead.createdBy,
       performedByType: UserType.USER,
@@ -458,6 +452,7 @@ export class LeadService {
 
     await this.createTimelineEntry({
       lead: lead.id,
+      leadType: lead.type,
       action: verifyDocumentDto.isVerified
         ? LeadTimelineAction.DOCUMENT_VERIFIED
         : LeadTimelineAction.DOCUMENT_REJECTED,
@@ -479,20 +474,35 @@ export class LeadService {
       throw new NotFoundException('Lead not found');
     }
 
-    // if (lead.status === LeadStatus.CLOSED) {
-    //   throw new BadRequestException('Lead is already closed');
-    // }
+    // Type guard to ensure status matches lead type
+    if (
+      lead.type === LeadType.WIP &&
+      !(updateStatusDto.status in WipLeadStatus)
+    ) {
+      throw new BadRequestException('Invalid status for WIP lead');
+    }
+    if (
+      lead.type === LeadType.NEW &&
+      !(updateStatusDto.status in NewLeadStatus)
+    ) {
+      throw new BadRequestException('Invalid status for NEW lead');
+    }
 
-    if (updateStatusDto.status === LeadStatus.CLOSED) {
+    // Handle WIP lead closure
+    if (
+      lead.type === LeadType.WIP &&
+      updateStatusDto.status === WipLeadStatus.CLOSED
+    ) {
       lead.endDate = new Date().toUTCString();
     }
 
     const previousStatus = lead.status;
-    lead.status = updateStatusDto.status;
+    lead.status = updateStatusDto.status as any; // Type assertion after validation
     await lead.save();
 
     await this.createTimelineEntry({
       lead: lead.id,
+      leadType: lead.type,
       action: LeadTimelineAction.STATUS_UPDATED,
       performedBy: lead.assignedTo,
       performedByType: UserType.ORGANIZATION_USER,
@@ -526,11 +536,18 @@ export class LeadService {
 
     const previousAssignee = lead.assignedTo;
     lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
-    lead.status = LeadStatus.ON_GOING;
+    // Set appropriate status based on lead type
+    if (lead.type === LeadType.WIP) {
+      lead.status = WipLeadStatus.ON_GOING;
+    } else {
+      lead.status = NewLeadStatus.CONNECTED;
+    }
+
     await lead.save();
 
     await this.createTimelineEntry({
       lead: lead.id,
+      leadType: lead.type,
       action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
       performedBy: previousAssignee,
       performedByType: UserType.ORGANIZATION_USER,
@@ -543,6 +560,7 @@ export class LeadService {
 
     return this.getLeadById(leadId);
   }
+
   async addChatMessage(
     leadId: string,
     userId: string,
@@ -555,6 +573,7 @@ export class LeadService {
 
     const chatMessage = new this.leadChatModel({
       leadId: new Types.ObjectId(leadId),
+      leadType: lead.type,
       senderId: new Types.ObjectId(userId),
       senderType: createChatDto.senderType,
       message: createChatDto.message,
@@ -595,6 +614,7 @@ export class LeadService {
   private async createTimelineEntry(
     data: {
       lead: Types.ObjectId;
+      leadType: LeadType;
       action: LeadTimelineAction;
       performedBy: Types.ObjectId;
       performedByType: UserType;
@@ -694,6 +714,7 @@ export class LeadService {
   }
 
   async getLeadAnalytics() {
+    // Aggregate by lead type, then by service and status within each type
     const leadAnalytics = await this.leadModel.aggregate([
       {
         $lookup: {
@@ -703,9 +724,7 @@ export class LeadService {
           as: 'planData',
         },
       },
-      {
-        $unwind: '$planData',
-      },
+      { $unwind: '$planData' },
       {
         $lookup: {
           from: 'services',
@@ -714,12 +733,11 @@ export class LeadService {
           as: 'serviceData',
         },
       },
-      {
-        $unwind: '$serviceData',
-      },
+      { $unwind: '$serviceData' },
       {
         $group: {
           _id: {
+            leadType: '$type',
             serviceId: '$serviceData._id',
             serviceName: '$serviceData.name',
             status: '$status',
@@ -730,16 +748,40 @@ export class LeadService {
       {
         $group: {
           _id: {
-            id: '$_id.serviceId',
-            name: '$_id.serviceName',
+            leadType: '$_id.leadType',
+            serviceId: '$_id.serviceId',
+            serviceName: '$_id.serviceName',
           },
-          statusCounts: {
+          statuses: {
             $push: {
               status: '$_id.status',
               count: '$count',
             },
           },
           totalCount: { $sum: '$count' },
+        },
+      },
+      {
+        $group: {
+          _id: '$_id.leadType',
+          services: {
+            $push: {
+              serviceId: '$_id.serviceId',
+              serviceName: '$_id.serviceName',
+              statuses: '$statuses',
+              totalCount: '$totalCount',
+            },
+          },
+          totalCount: { $sum: '$totalCount' },
+        },
+      },
+    ]);
+
+    const totalStats = await this.leadModel.aggregate([
+      {
+        $group: {
+          _id: '$type',
+          count: { $sum: 1 },
         },
       },
     ]);
@@ -749,7 +791,12 @@ export class LeadService {
         analytics: leadAnalytics,
         summary: {
           totalLeads: await this.leadModel.countDocuments(),
-          serviceWiseBreakdown: leadAnalytics,
+          leadTypeStats: {
+            wipLeads:
+              totalStats.find((stat) => stat._id === LeadType.WIP)?.count || 0,
+            newLeads:
+              totalStats.find((stat) => stat._id === LeadType.NEW)?.count || 0,
+          },
         },
       },
       HttpResponseMessage.OK,

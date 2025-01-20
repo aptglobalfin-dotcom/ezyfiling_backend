@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { LeadStatus, LeadType } from '../enums';
+import { LeadType, NewLeadStatus, WipLeadStatus } from '../enums';
 
 @Schema({ timestamps: true })
 export class Lead extends Document {
@@ -9,7 +9,7 @@ export class Lead extends Document {
     enum: LeadType,
     required: true,
   })
-  type: LeadType;
+  type: LeadType; // WIP_LEAD, NEW_LEAD
 
   @Prop({ required: true, type: Types.ObjectId, ref: 'Plan' })
   plan: Types.ObjectId;
@@ -26,8 +26,12 @@ export class Lead extends Document {
   //   @Prop({ required: true, type: Types.ObjectId, ref: 'Payment' })
   //   paymentId: Types.ObjectId;
 
-  @Prop({ required: true, enum: LeadStatus, default: LeadStatus.NEW })
-  status: LeadStatus;
+  @Prop({
+    required: true,
+    type: String,
+    enum: [...Object.values(NewLeadStatus), ...Object.values(WipLeadStatus)],
+  })
+  status: NewLeadStatus | WipLeadStatus;
 
   @Prop({ type: Types.ObjectId, ref: 'OrganizationUser' })
   assignedTo: Types.ObjectId;
@@ -47,5 +51,4 @@ export class Lead extends Document {
   @Prop({ type: String })
   endDate: string;
 }
-
 export const LeadSchema = SchemaFactory.createForClass(Lead);

@@ -1,9 +1,9 @@
 import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { LeadStatus } from '../enums';
+import { NewLeadStatus, WipLeadStatus } from '../enums';
 
 export class UpdateLeadStatusDto {
-  @IsEnum(LeadStatus)
-  status: LeadStatus;
+  @IsEnum({ ...WipLeadStatus, ...NewLeadStatus })
+  status: WipLeadStatus | NewLeadStatus;
 
   @IsString()
   @IsOptional()

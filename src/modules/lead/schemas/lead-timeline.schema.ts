@@ -1,11 +1,18 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { LeadTimelineAction, UserType } from '../enums';
+import { LeadTimelineAction, LeadType, UserType } from '../enums';
 
 @Schema({ timestamps: true })
 export class LeadTimeline extends Document {
   @Prop({ type: Types.ObjectId, ref: 'Lead', required: true })
   lead: Types.ObjectId;
+
+  @Prop({
+    type: String,
+    enum: LeadType,
+    required: true,
+  })
+  leadType: LeadType;
 
   @Prop({
     type: String,

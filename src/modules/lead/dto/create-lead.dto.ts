@@ -4,8 +4,4 @@ export class CreateLeadDto {
   @IsMongoId()
   @IsNotEmpty()
   planId: string;
-
-  // @IsMongoId()
-  // @IsNotEmpty()
-  // serviceId: string;
 }

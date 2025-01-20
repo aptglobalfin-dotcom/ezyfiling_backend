@@ -1,5 +1,7 @@
 export enum LeadTimelineAction {
   LEAD_CREATED = 'LEAD_CREATED',
+  WIP_LEAD_CREATED = 'WIP_LEAD_CREATED',
+  NEW_LEAD_CREATED = 'NEW_LEAD_CREATED',
   DOCUMENT_UPLOADED = 'DOCUMENT_UPLOADED',
   DOCUMENT_VERIFIED = 'DOCUMENT_VERIFIED',
   DOCUMENT_REJECTED = 'DOCUMENT_REJECTED',
@@ -9,12 +11,32 @@ export enum LeadTimelineAction {
   QUOTE_PROVIDED = 'QUOTE_PROVIDED',
 }
 
-export enum LeadStatus {
-  NEW = 'NEW',
+// export enum LeadStatus {
+//   // wip lead status
+//   FIRST_REVIEW = 'FIRST_REVIEW',
+//   ON_GOING = 'ON_GOING',
+//   IN_REVIEW = 'IN_REVIEW',
+//   CLOSED = 'CLOSED',
+//   // new lead status
+//   OPEN = 'OPEN',
+//   CONNECTED = 'CONNECTED',
+//   CONVERTED = 'CONVERTED',
+//   REJECTED = 'REJECTED',
+//   FUTURE_REFERENCE = 'FUTURE_REFERENCE',
+// }
+
+export enum WipLeadStatus {
   FIRST_REVIEW = 'FIRST_REVIEW',
   ON_GOING = 'ON_GOING',
   IN_REVIEW = 'IN_REVIEW',
   CLOSED = 'CLOSED',
+}
+
+export enum NewLeadStatus {
+  OPEN = 'OPEN',
+  CONNECTED = 'CONNECTED',
+  REJECTED = 'REJECTED',
+  FUTURE_REFERENCE = 'FUTURE_REFERENCE',
 }
 
 export enum UserType {
