@@ -29,6 +29,9 @@ export class TicketLog extends Document {
   @Prop({ type: Object })
   newState: Record<string, any>;
 
+  @Prop({type:String ,default:''})
+  remarks: string;
+
   @Prop({ type: Object })
   metadata: Record<string, any>;
 }

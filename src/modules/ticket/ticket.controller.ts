@@ -13,6 +13,7 @@ import { CreateChatMessageDto } from './dto/create-chat.dto';
 import { ExtractUserId } from '../../common/decorators/extract-userid';
 import { TicketStatus } from '../../common/enums/ticket.enum';
 import { UpdateTicketStatusDto } from './dto/update-ticket-status.dto';
+import { ReassignTicketDto} from './dto/reassign-ticket.dto';
 
 @Controller({
   path: 'tickets',
@@ -80,18 +81,19 @@ export class TicketController {
     return this.ticketService.updateTicketStatus(
       ticketId,
       updateStatusDto.status,
+      updateStatusDto.remarks,
       userId,
     );
   }
 
-  @Patch(':ticketId/assign')
-  async reassignTicket(
-    @Param('ticketId') ticketId: string,
-    @Body('assigneeId') assigneeId: string,
-    @ExtractUserId() userId: string,
-  ) {
-    return this.ticketService.reassignTicket(ticketId, assigneeId, userId);
-  }
+  // @Patch(':ticketId/assign')
+  // async reassignTicket(
+  //   @Param('ticketId') ticketId: string,
+  //   @Body('assigneeId') assigneeId: string,
+  //   @ExtractUserId() userId: string,
+  // ) {
+  //   return this.ticketService.reassignTicket(ticketId, assigneeId, userId);
+  // }
 
   @Get(':ticketId/logs')
   async getTicketLogs(
@@ -106,7 +108,30 @@ export class TicketController {
     @Query('status') status?: TicketStatus,
     @Query('type') type?: string,
     @Query('service') service?: string,
+    @Query('page') page?: number,
+    @Query('limit') limit?: number,
+    @Query('serviceIds') serviceIds?: string[],
+    @Query('ticketId') ticketId?: string,
+    @Query('sortOrder') sortOrder?: 'asc' | 'desc'
+    
   ) {
-    return this.ticketService.getAllTickets({ status, type, service });
+    return this.ticketService.getAllTickets({ status, type, service, page, limit, serviceIds, ticketId, sortOrder });
   }
+
+  @Patch(':ticketId/reassign')
+async reassignTicket(
+  @Param('ticketId') ticketId: string,
+  @Body() reassignDto:  ReassignTicketDto,
+  @ExtractUserId() userId: string
+) {
+  return this.ticketService.reassignTicket(
+    ticketId,
+    reassignDto.newAssigneeId,
+    reassignDto.remarks,
+    userId
+  );
+}
+
+
+
 }

@@ -1,4 +1,4 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory, } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import { TicketStatus, TicketType } from '../../../common/enums/ticket.enum';
 
@@ -12,6 +12,9 @@ export class Ticket extends Document {
 
   @Prop({ required: true })
   description: string;
+
+  @Prop({type:String,default:''})
+  remarks: string;
 
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   createdBy: Types.ObjectId;

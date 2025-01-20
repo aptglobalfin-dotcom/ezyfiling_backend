@@ -8,6 +8,8 @@ import { TicketLog, TicketLogSchema } from './schemas/ticket-log.schema';
 import { User, UserSchema } from '../user/schemas/user.schema';
 import { AttachmentModule } from '../attachment/attachment.module';
 import { OrganizationModule } from '../organization/organization.module';
+import { OrganizationUser, OrganizationUserSchema } from '../organization/schemas/organization-user.schema';
+
 
 @Module({
   imports: [
@@ -16,6 +18,7 @@ import { OrganizationModule } from '../organization/organization.module';
       { name: ChatMessage.name, schema: ChatMessageSchema },
       { name: TicketLog.name, schema: TicketLogSchema },
       { name: User.name, schema: UserSchema },
+      { name: OrganizationUser.name, schema: OrganizationUserSchema }
     ]),
     AttachmentModule,
     OrganizationModule,
