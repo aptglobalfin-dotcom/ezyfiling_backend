@@ -22,10 +22,10 @@ export const organizationSeedData = {
       name: RoleName.EMPLOYEE,
       // permissions: [Permission.CHAT, Permission.FILE, Permission.CALL],
     },
-    {
-      name: RoleName.ANALYTICS,
-      // permissions: [Permission.CHAT, Permission.FILE, Permission.REVIEW],
-    },
+    // {
+    //   name: RoleName.ANALYTICS,
+    //   // permissions: [Permission.CHAT, Permission.FILE, Permission.REVIEW],
+    // },
     {
       name: RoleName.PARTNERS,
       // permissions: [Permission.CHAT, Permission.FILE, Permission.NEW_LEADS],

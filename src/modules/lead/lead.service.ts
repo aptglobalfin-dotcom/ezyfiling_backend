@@ -201,23 +201,160 @@ export class LeadService {
     });
   }
 
+  // async getLeads(filters: LeadFilterDto) {
+  //   const matchStage: any = {
+  //     type: filters.leadType,
+  //   };
+
+  //   if (filters.search) {
+  //     matchStage.leadNo = { $regex: filters.search, $options: 'i' };
+  //   }
+  //   if (filters.status) matchStage.status = filters.status;
+  //   if (filters.assignedTo)
+  //     matchStage.assignedTo = new Types.ObjectId(filters.assignedTo);
+  //   if (filters.startDate || filters.endDate) {
+  //     matchStage.createdAt = {};
+  //     if (filters.startDate)
+  //       matchStage.createdAt.$gte = new Date(filters.startDate);
+  //     if (filters.endDate)
+  //       matchStage.createdAt.$lte = new Date(filters.endDate);
+  //   }
+
+  //   const pipeline = [
+  //     { $match: matchStage },
+  //     {
+  //       $lookup: {
+  //         from: 'plans',
+  //         localField: 'plan',
+  //         foreignField: '_id',
+  //         pipeline: [
+  //           {
+  //             $lookup: {
+  //               from: 'services',
+  //               localField: 'service',
+  //               foreignField: '_id',
+  //               pipeline: [{ $project: { name: 1 } }],
+  //               as: 'service',
+  //             },
+  //           },
+  //           {
+  //             $unwind: '$service',
+  //           },
+  //           {
+  //             $project: {
+  //               _id: 1,
+  //               name: 1,
+  //               description: 1,
+  //               requiredDocuments: 1,
+  //               service: { _id: '$service._id', name: '$service.name' },
+  //             },
+  //           },
+  //         ],
+  //         as: 'plan',
+  //       },
+  //     },
+  //     { $unwind: '$plan' },
+  //   ];
+
+  //   if (filters.serviceIds?.length) {
+  //     pipeline.push({
+  //       $match: {
+  //         'plan.service._id': {
+  //           $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+  //         },
+  //       },
+  //     });
+  //   }
+
+  //   const facetStage: any = {
+  //     $facet: {
+  //       leads: [
+  //         { $sort: filters.latest ? { createdAt: -1 } : { _id: 1 } },
+  //         { $skip: (filters.page - 1) * filters.limit },
+  //         { $limit: filters.limit },
+  //         {
+  //           $lookup: {
+  //             from: 'organizationusers',
+  //             localField: 'assignedTo',
+  //             foreignField: '_id',
+  //             as: 'assignedTo',
+  //             pipeline: [{ $project: { name: 1, email: 1 } }],
+  //           },
+  //         },
+  //         {
+  //           $lookup: {
+  //             from: 'users',
+  //             localField: 'createdBy',
+  //             foreignField: '_id',
+  //             as: 'createdBy',
+  //             pipeline: [{ $project: { fullName: 1, email: 1 } }],
+  //           },
+  //         },
+  //         {
+  //           $addFields: {
+  //             assignedTo: { $arrayElemAt: ['$assignedTo', 0] },
+  //             createdBy: { $arrayElemAt: ['$createdBy', 0] },
+  //             'plan.service': {
+  //               _id: '$plan.service._id',
+  //               name: '$plan.service.name',
+  //             },
+  //           },
+  //         },
+  //       ],
+  //       totalCount: [{ $count: 'count' }],
+  //     },
+  //   };
+
+  //   pipeline.push(facetStage);
+
+  //   const [result] = await this.leadModel.aggregate(pipeline);
+
+  //   return getSuccessResponse(
+  //     {
+  //       leads: result.leads,
+  //       pagination: {
+  //         total: result.totalCount[0]?.count || 0,
+  //         page: filters.page,
+  //         limit: filters.limit,
+  //         pages: Math.ceil((result.totalCount[0]?.count || 0) / filters.limit),
+  //       },
+  //     },
+  //     HttpResponseMessage.OK,
+  //   );
+  // }
+
   async getLeads(filters: LeadFilterDto) {
     const matchStage: any = {
       type: filters.leadType,
     };
 
+    // Enhanced search across multiple fields
     if (filters.search) {
-      matchStage.leadNo = { $regex: filters.search, $options: 'i' };
+      matchStage.$or = [
+        { leadNo: { $regex: filters.search, $options: 'i' } },
+        { 'plan.name': { $regex: filters.search, $options: 'i' } }
+      ];
     }
-    if (filters.status) matchStage.status = filters.status;
-    if (filters.assignedTo)
+
+    // Status filter
+    if (filters.status) {
+      matchStage.status = filters.status;
+    }
+
+    // Assignee filter
+    if (filters.assignedTo) {
       matchStage.assignedTo = new Types.ObjectId(filters.assignedTo);
+    }
+
+    // Date range filter
     if (filters.startDate || filters.endDate) {
       matchStage.createdAt = {};
-      if (filters.startDate)
+      if (filters.startDate) {
         matchStage.createdAt.$gte = new Date(filters.startDate);
-      if (filters.endDate)
+      }
+      if (filters.endDate) {
         matchStage.createdAt.$lte = new Date(filters.endDate);
+      }
     }
 
     const pipeline = [
@@ -256,6 +393,7 @@ export class LeadService {
       { $unwind: '$plan' },
     ];
 
+    // Service filter
     if (filters.serviceIds?.length) {
       pipeline.push({
         $match: {
@@ -269,7 +407,11 @@ export class LeadService {
     const facetStage: any = {
       $facet: {
         leads: [
-          { $sort: filters.latest ? { createdAt: -1 } : { _id: 1 } },
+          {
+            $sort: {
+              createdAt: filters.latest ? -1 : 1  // Explicit sort direction
+            }
+          },
           { $skip: (filters.page - 1) * filters.limit },
           { $limit: filters.limit },
           {
@@ -321,7 +463,8 @@ export class LeadService {
       },
       HttpResponseMessage.OK,
     );
-  }
+}
+
 
   async getLeadById(id: string) {
     const lead = await this.leadModel
@@ -713,93 +856,167 @@ export class LeadService {
     );
   }
 
-  async getLeadAnalytics() {
-    // Aggregate by lead type, then by service and status within each type
+  // async getLeadAnalytics() {
+
+  
+  //   // Aggregate by lead type, then by service and status within each type
+  //   const leadAnalytics = await this.leadModel.aggregate([
+  //     {
+  //       $lookup: {
+  //         from: 'plans',
+  //         localField: 'plan',
+  //         foreignField: '_id',
+  //         as: 'planData',
+  //       },
+  //     },
+  //     { $unwind: '$planData' },
+  //     {
+  //       $lookup: {
+  //         from: 'services',
+  //         localField: 'planData.service',
+  //         foreignField: '_id',
+  //         as: 'serviceData',
+  //       },
+  //     },
+  //     { $unwind: '$serviceData' },
+  //     {
+  //       $group: {
+  //         _id: {
+  //           leadType: '$type',
+  //           serviceId: '$serviceData._id',
+  //           serviceName: '$serviceData.name',
+  //           status: '$status',
+  //         },
+  //         count: { $sum: 1 },
+  //       },
+  //     },
+  //     {
+  //       $group: {
+  //         _id: {
+  //           leadType: '$_id.leadType',
+  //           serviceId: '$_id.serviceId',
+  //           serviceName: '$_id.serviceName',
+  //         },
+  //         statuses: {
+  //           $push: {
+  //             status: '$_id.status',
+  //             count: '$count',
+  //           },
+  //         },
+  //         totalCount: { $sum: '$count' },
+  //       },
+  //     },
+  //     {
+  //       $group: {
+  //         _id: '$_id.leadType',
+  //         services: {
+  //           $push: {
+  //             serviceId: '$_id.serviceId',
+  //             serviceName: '$_id.serviceName',
+  //             statuses: '$statuses',
+  //             totalCount: '$totalCount',
+  //           },
+  //         },
+  //         totalCount: { $sum: '$totalCount' },
+  //       },
+  //     },
+  //   ]);
+
+  //   const totalStats = await this.leadModel.aggregate([
+  //     {
+  //       $group: {
+  //         _id: '$type',
+  //         count: { $sum: 1 },
+  //       },
+  //     },
+  //   ]);
+
+  //   return getSuccessResponse(
+  //     {
+  //       analytics: leadAnalytics,
+  //       summary: {
+  //         totalLeads: await this.leadModel.countDocuments(),
+  //         leadTypeStats: {
+  //           wipLeads:
+  //             totalStats.find((stat) => stat._id === LeadType.WIP)?.count || 0,
+  //           newLeads:
+  //             totalStats.find((stat) => stat._id === LeadType.NEW)?.count || 0,
+  //         },
+  //       },
+  //     },
+  //     HttpResponseMessage.OK,
+  //   );
+  // }
+  async getLeadAnalytics(leadType: LeadType) {
+    const matchStage = leadType ? { type: leadType } : {};
+    
     const leadAnalytics = await this.leadModel.aggregate([
-      {
-        $lookup: {
-          from: 'plans',
-          localField: 'plan',
-          foreignField: '_id',
-          as: 'planData',
-        },
-      },
-      { $unwind: '$planData' },
-      {
-        $lookup: {
-          from: 'services',
-          localField: 'planData.service',
-          foreignField: '_id',
-          as: 'serviceData',
-        },
-      },
-      { $unwind: '$serviceData' },
-      {
-        $group: {
-          _id: {
-            leadType: '$type',
-            serviceId: '$serviceData._id',
-            serviceName: '$serviceData.name',
-            status: '$status',
-          },
-          count: { $sum: 1 },
-        },
-      },
-      {
-        $group: {
-          _id: {
-            leadType: '$_id.leadType',
-            serviceId: '$_id.serviceId',
-            serviceName: '$_id.serviceName',
-          },
-          statuses: {
-            $push: {
-              status: '$_id.status',
-              count: '$count',
+        { $match: matchStage },
+        {
+            $lookup: {
+                from: 'plans',
+                localField: 'plan',
+                foreignField: '_id',
+                as: 'planData',
             },
-          },
-          totalCount: { $sum: '$count' },
         },
-      },
-      {
-        $group: {
-          _id: '$_id.leadType',
-          services: {
-            $push: {
-              serviceId: '$_id.serviceId',
-              serviceName: '$_id.serviceName',
-              statuses: '$statuses',
-              totalCount: '$totalCount',
+        { $unwind: '$planData' },
+        {
+            $lookup: {
+                from: 'services',
+                localField: 'planData.service',
+                foreignField: '_id',
+                as: 'serviceData',
             },
-          },
-          totalCount: { $sum: '$totalCount' },
         },
-      },
+        { $unwind: '$serviceData' },
+        {
+            $group: {
+                _id: {
+                    serviceId: '$serviceData._id',
+                    serviceName: '$serviceData.name',
+                    status: '$status',
+                },
+                count: { $sum: 1 },
+            },
+        },
+        {
+            $group: {
+                _id: {
+                    serviceId: '$_id.serviceId',
+                    serviceName: '$_id.serviceName',
+                },
+                statuses: {
+                    $push: {
+                        status: '$_id.status',
+                        count: '$count',
+                    },
+                },
+                totalCount: { $sum: '$count' },
+            },
+        }
     ]);
 
     const totalStats = await this.leadModel.aggregate([
-      {
-        $group: {
-          _id: '$type',
-          count: { $sum: 1 },
-        },
-      },
+        { $match: matchStage },
+        {
+            $group: {
+                _id: null,
+                count: { $sum: 1 },
+            },
+        }
     ]);
 
     return getSuccessResponse(
-      {
-        analytics: leadAnalytics,
-        summary: {
-          totalLeads: await this.leadModel.countDocuments(),
-          leadTypeStats: {
-            wipLeads:
-              totalStats.find((stat) => stat._id === LeadType.WIP)?.count || 0,
-            newLeads:
-              totalStats.find((stat) => stat._id === LeadType.NEW)?.count || 0,
-          },
+        {
+            analytics: leadAnalytics,
+            summary: {
+                totalLeads: totalStats[0]?.count || 0,
+                leadType: leadType
+            },
         },
-      },
-      HttpResponseMessage.OK,
+        HttpResponseMessage.OK,
     );
-  }
+}
+
 }

@@ -17,6 +17,7 @@ import { ExtractUserId } from 'src/common/decorators/extract-userid';
 import { VerifyDocumentDto } from './dto/verify-document.dto';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
+import {LeadType} from './enums/index';
 
 @Controller({
   version: '1',
@@ -66,8 +67,8 @@ export class LeadController {
   }
 
   @Get('analytics/counts')
-  getLeadAnalytics() {
-    return this.leadService.getLeadAnalytics();
+  getLeadAnalytics(@Query('leadType') leadType :LeadType) {
+    return this.leadService.getLeadAnalytics(leadType);
   }
 
   @Get(':id/chats')

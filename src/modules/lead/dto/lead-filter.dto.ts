@@ -39,7 +39,7 @@ export class LeadFilterDto {
   state?: string;
 
   @IsOptional()
-  @IsEnum([WipLeadStatus, NewLeadStatus])
+  @IsEnum([...Object.values(WipLeadStatus), ...Object.values(NewLeadStatus)])
   status?: WipLeadStatus | NewLeadStatus;
 
   @IsOptional()
@@ -59,9 +59,13 @@ export class LeadFilterDto {
   endDate?: string;
 
   @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    return false;
+  })
   @IsBoolean()
-  @Transform(({ value }) => value === 'true')
   latest?: boolean = false;
+
 
   @IsOptional()
   @Transform(({ value }) => parseInt(value))
