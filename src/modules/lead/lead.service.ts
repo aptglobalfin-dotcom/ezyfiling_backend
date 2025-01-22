@@ -864,6 +864,23 @@ export class LeadService {
         ? Object.values(WipLeadStatus)
         : Object.values(NewLeadStatus);
     
+      // Get overall status counts across all services
+      const overallStatusCounts = await this.leadModel.aggregate([
+        { $match: matchStage },
+        {
+            $group: {
+                _id: '$status',
+                count: { $sum: 1 }
+            }
+        }
+    ]);
+
+    // Map all possible statuses with their counts
+    const totalStatuses = allStatuses.map(status => ({
+        status,
+        count: overallStatusCounts.find(s => s._id === status)?.count || 0
+    }));
+    
     const leadAnalytics = await this.leadModel.aggregate([
         { $match: matchStage },
         {
@@ -962,6 +979,8 @@ export class LeadService {
     return getSuccessResponse(
         {
             analytics: leadAnalytics,
+            total
+            : totalStatuses,
             summary: {
                 totalLeads: totalStats[0]?.count || 0,
                 leadType: leadType
