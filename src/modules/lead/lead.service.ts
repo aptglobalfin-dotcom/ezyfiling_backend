@@ -856,99 +856,13 @@ export class LeadService {
     );
   }
 
-  // async getLeadAnalytics() {
-
-  
-  //   // Aggregate by lead type, then by service and status within each type
-  //   const leadAnalytics = await this.leadModel.aggregate([
-  //     {
-  //       $lookup: {
-  //         from: 'plans',
-  //         localField: 'plan',
-  //         foreignField: '_id',
-  //         as: 'planData',
-  //       },
-  //     },
-  //     { $unwind: '$planData' },
-  //     {
-  //       $lookup: {
-  //         from: 'services',
-  //         localField: 'planData.service',
-  //         foreignField: '_id',
-  //         as: 'serviceData',
-  //       },
-  //     },
-  //     { $unwind: '$serviceData' },
-  //     {
-  //       $group: {
-  //         _id: {
-  //           leadType: '$type',
-  //           serviceId: '$serviceData._id',
-  //           serviceName: '$serviceData.name',
-  //           status: '$status',
-  //         },
-  //         count: { $sum: 1 },
-  //       },
-  //     },
-  //     {
-  //       $group: {
-  //         _id: {
-  //           leadType: '$_id.leadType',
-  //           serviceId: '$_id.serviceId',
-  //           serviceName: '$_id.serviceName',
-  //         },
-  //         statuses: {
-  //           $push: {
-  //             status: '$_id.status',
-  //             count: '$count',
-  //           },
-  //         },
-  //         totalCount: { $sum: '$count' },
-  //       },
-  //     },
-  //     {
-  //       $group: {
-  //         _id: '$_id.leadType',
-  //         services: {
-  //           $push: {
-  //             serviceId: '$_id.serviceId',
-  //             serviceName: '$_id.serviceName',
-  //             statuses: '$statuses',
-  //             totalCount: '$totalCount',
-  //           },
-  //         },
-  //         totalCount: { $sum: '$totalCount' },
-  //       },
-  //     },
-  //   ]);
-
-  //   const totalStats = await this.leadModel.aggregate([
-  //     {
-  //       $group: {
-  //         _id: '$type',
-  //         count: { $sum: 1 },
-  //       },
-  //     },
-  //   ]);
-
-  //   return getSuccessResponse(
-  //     {
-  //       analytics: leadAnalytics,
-  //       summary: {
-  //         totalLeads: await this.leadModel.countDocuments(),
-  //         leadTypeStats: {
-  //           wipLeads:
-  //             totalStats.find((stat) => stat._id === LeadType.WIP)?.count || 0,
-  //           newLeads:
-  //             totalStats.find((stat) => stat._id === LeadType.NEW)?.count || 0,
-  //         },
-  //       },
-  //     },
-  //     HttpResponseMessage.OK,
-  //   );
-  // }
   async getLeadAnalytics(leadType: LeadType) {
     const matchStage = leadType ? { type: leadType } : {};
+    
+    // Define all possible statuses based on lead type
+    const allStatuses = leadType === LeadType.WIP 
+        ? Object.values(WipLeadStatus)
+        : Object.values(NewLeadStatus);
     
     const leadAnalytics = await this.leadModel.aggregate([
         { $match: matchStage },
@@ -994,9 +908,47 @@ export class LeadService {
                 },
                 totalCount: { $sum: '$count' },
             },
-        }
+        },
+        {
+          $project: {
+              _id: 1,
+              serviceName: '$_id.serviceName',
+              totalCount: 1,
+              statuses: {
+                  $map: {
+                      input: allStatuses,
+                      as: 'status',
+                      in: {
+                          status: '$$status',
+                          count: {
+                              $ifNull: [
+                                  {
+                                      $let: {
+                                          vars: {
+                                              matchedStatus: {
+                                                  $first: {
+                                                      $filter: {
+                                                          input: '$statuses',
+                                                          cond: { $eq: ['$$this.status', '$$status'] }
+                                                      }
+                                                  }
+                                              }
+                                          },
+                                          in: '$$matchedStatus.count'
+                                      }
+                                  },
+                                  0
+                              ]
+                          }
+                      }
+                  }
+              }
+          }
+      }
+      
+     
     ]);
-
+  
     const totalStats = await this.leadModel.aggregate([
         { $match: matchStage },
         {
@@ -1006,7 +958,7 @@ export class LeadService {
             },
         }
     ]);
-
+  
     return getSuccessResponse(
         {
             analytics: leadAnalytics,
@@ -1017,6 +969,8 @@ export class LeadService {
         },
         HttpResponseMessage.OK,
     );
-}
+  }
+  
+
 
 }
