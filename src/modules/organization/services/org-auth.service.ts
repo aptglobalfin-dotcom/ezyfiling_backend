@@ -193,18 +193,17 @@ export class OrganizationAuthService {
 
   async resetPassword(userId: string, hashedPassword: string) {
     const user = await this.orgUserModel.findById(userId);
-    
+
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
-  
+
     user.password = hashedPassword;
     await user.save();
-  
+
     return getSuccessResponse(
       { message: 'Password updated successfully' },
-      HttpResponseMessage.OK
+      HttpResponseMessage.OK,
     );
   }
-  
 }

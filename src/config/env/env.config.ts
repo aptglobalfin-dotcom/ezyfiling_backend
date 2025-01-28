@@ -18,4 +18,10 @@ export default () => ({
   gcpProjectId: process.env.GCP_PROJECT_ID,
   gcpKeyFile: process.env.GCP_KEY_FILE,
   gcpBucketName: process.env.GCP_BUCKET_NAME,
+  razorPayKeyId: process.env.RAZORPAY_KEY_ID,
+  razorPayKeySecret: process.env.RAZORPAY_KEY_SECRET,
+  appUrl: process.env.APP_URL,
+  razorPayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
+  redirectUrl: process.env.REDIRECT_URL,
+
 });

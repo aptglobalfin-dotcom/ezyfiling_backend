@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { InjectModel } from '@nestjs/mongoose';
-import mongoose, { Model,Types } from 'mongoose';
+import mongoose, { Model, Types } from 'mongoose';
 import { IPartnerOnboarding } from './interfaces/partner-onboarding.interface';
 import { CreatePartnerDto } from './dto/create-partner.dto';
 import { UpdateStatusDto } from './dto/update-status.dto';
@@ -27,7 +27,7 @@ import { OrganizationUserService } from '../organization/services/org-user.servi
 import { Role } from '../organization/schemas/role.schema';
 import { Designation } from '../organization/schemas/designation.schema';
 import { CreateOrgUserDto } from '../organization/dto/create-org-user.dto';
-import {RoleName} from '../organization/enums/role-name.enum';
+import { RoleName } from '../organization/enums/role-name.enum';
 import { DesignationName } from '../organization/enums/designation.enum';
 
 @Injectable()
@@ -41,8 +41,7 @@ export class PartnerOnboardingService {
     @InjectModel(Role.name)
     private readonly roleModel: Model<Role>,
     @InjectModel(Designation.name)
-    private readonly designationModel: Model<Designation>
-
+    private readonly designationModel: Model<Designation>,
   ) {}
   private readonly serviceRequirements = {
     [`${ServiceType.TAX_FILING} Partners`]: {
@@ -373,37 +372,40 @@ export class PartnerOnboardingService {
       } catch (error) {
         console.log('Failed to send rejection email:', error);
       }
-    }
-    else {
+    } else {
       try {
-        const partnerRole = await this.roleModel.findOne({ name:RoleName.PARTNERS });
-        const partnerDesignation = await this.designationModel.findOne({ name:DesignationName.PARTNERS });
-      
+        const partnerRole = await this.roleModel.findOne({
+          name: RoleName.PARTNERS,
+        });
+        const partnerDesignation = await this.designationModel.findOne({
+          name: DesignationName.PARTNERS,
+        });
+
         if (!partnerRole || !partnerDesignation) {
           throw new Error('Partner role or designation not found');
         }
-    
-        const createOrgUserDto :CreateOrgUserDto= {   
+
+        const createOrgUserDto: CreateOrgUserDto = {
           name: partner.fullName,
           email: partner.email,
           phone: partner.phoneNumber,
           countryIds: partner.countryIds,
           state: partner.state,
           roleId: partnerRole.id,
-          designationId:partnerDesignation.id,
+          designationId: partnerDesignation.id,
           serviceIds: partner.serviceIds,
           hourlyRate: partner.hourlyRate,
           percentageShare: partner.percentageShare,
-          isActive: true
+          isActive: true,
         };
-        
+
         await this.orgUserService.createUser(createOrgUserDto);
-      } catch(error) {
+      } catch (error) {
         console.log('Failed to add organisation user:', error);
       }
     }
-  return getSuccessResponse(partner, HttpResponseMessage.OK);
-}
+    return getSuccessResponse(partner, HttpResponseMessage.OK);
+  }
 
   async create(createPartnerDto: CreatePartnerDto) {
     const allRequirements = this.getRequirements(

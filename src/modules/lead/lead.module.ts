@@ -13,7 +13,7 @@ import { OrganizationModule } from '../organization/organization.module';
 import { LeadDocument, LeadDocumentSchema } from './schemas/document.schema';
 import { ServiceModule } from '../service/service.module';
 import { UserModule } from '../user/user.module';
-
+import { PaymentModule } from '../payment/payment.module';
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -25,6 +25,7 @@ import { UserModule } from '../user/user.module';
     UserModule,
     AttachmentModule,
     OrganizationModule,
+    forwardRef(() => PaymentModule),
     forwardRef(() => ServiceModule),
   ],
   controllers: [LeadController],

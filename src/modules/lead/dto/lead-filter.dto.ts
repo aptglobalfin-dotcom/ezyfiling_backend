@@ -66,7 +66,6 @@ export class LeadFilterDto {
   @IsBoolean()
   latest?: boolean = false;
 
-
   @IsOptional()
   @Transform(({ value }) => parseInt(value))
   @IsNumber()

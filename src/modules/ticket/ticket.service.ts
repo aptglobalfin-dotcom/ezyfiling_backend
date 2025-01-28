@@ -16,10 +16,11 @@ import { AttachmentService } from '../attachment/attachment.service';
 import { OrganizationUserService } from '../organization/services/org-user.service';
 import { RoleName } from '../organization/enums/role-name.enum';
 import { getSuccessResponse } from '../../utils/response/success.response';
-import { HttpResponseMessage } from 'src/common/enums/http-response-message';
+import { HttpResponseMessage } from '../../common/enums/http-response-message';
 import { CountryCode, ServiceCode } from '../service/enums';
 import { UserType } from '../lead/enums';
 import { OrganizationUser } from '../organization/schemas/organization-user.schema';
+import { TicketFilterDto } from './dto/ticket-filter.dto';
 
 @Injectable()
 export class TicketService {
@@ -172,51 +173,33 @@ export class TicketService {
     return await getSuccessResponse(tickets, HttpResponseMessage.OK);
   }
 
-  async getAllTickets({
-    status,
-    type,
-    service,
-    page = 1,
-    limit = 10,
-    serviceIds,
-    ticketId,
-    sortOrder = 'desc'
-  }: {
-    status?: TicketStatus;
-    type?: string;
-    service?: string;
-    page?: number;
-    limit?: number;
-    serviceIds?: string[];
-    ticketId?: string;
-    sortOrder?: 'asc' | 'desc';
-  } = {}) {
-    const skip = (page - 1) * limit;
+  async getAllTickets(filter:TicketFilterDto) {
+    const skip = (filter.page - 1) * filter.limit;
     const query: any = {};
-  
+
     // Add filters to query
-    if (status) {
-      query.status = status;
+    if (filter.status) {
+      query.status = filter.status;
     }
-  
-    if (type) {
-      query.type = type;
+
+    if (filter.type) {
+      query.type = filter.type;
     }
-  
-    if (service) {
-      query.service = new Types.ObjectId(service);
+
+    if (filter.service) {
+      query.service = new Types.ObjectId(filter.service);
     }
-  
-    if (serviceIds?.length) {
-      query.service = { 
-        $in: serviceIds.map(id => new Types.ObjectId(id)) 
+
+    if (filter.serviceIds?.length) {
+      query.service = {
+        $in: filter.serviceIds.map((id) => new Types.ObjectId(id)),
       };
     }
-  
-    if (ticketId) {
-      query._id = new Types.ObjectId(ticketId);
+
+    if (filter.ticketId) {
+      query._id = new Types.ObjectId(filter.ticketId);
     }
-  
+
     const [tickets, total] = await Promise.all([
       this.ticketModel
         .find(query)
@@ -237,24 +220,26 @@ export class TicketService {
             select: 'name',
           },
         ])
-        .sort({ createdAt: sortOrder })
+        .sort({ createdAt: filter.sortOrder })
         .skip(skip)
-        .limit(limit),
-      this.ticketModel.countDocuments(query)
+        .limit(filter.limit),
+      this.ticketModel.countDocuments(query),
     ]);
-  
-    return getSuccessResponse({
-      tickets,
-      pagination: {
-        total,
-        page,
-        limit,
-        pages: Math.ceil(total / limit)
-      }
-    }, HttpResponseMessage.OK);
+
+    return getSuccessResponse(
+      {
+        tickets,
+        pagination: {
+          total,
+          page:filter.page,
+          limit:filter.limit,
+          pages: Math.ceil(total / filter.limit),
+        },
+      },
+      HttpResponseMessage.OK,
+    );
   }
-  
-  
+
   // async getAllTickets(filters: {
   //   status?: TicketStatus;
   //   type?: string;
@@ -354,34 +339,32 @@ export class TicketService {
   // }
 
   async getTicketById(ticketId: string, userId: string) {
-    const ticket = await this.ticketModel
-      .findById(ticketId)
-      .populate([
-        {
-          path: 'assignedTo',
-          model: 'OrganizationUser',
-          select: 'name email',
-        },
-        {
-          path: 'createdBy',
-          model: 'User',
-          select: 'fullName email mobile',
-        },
-        {
-          path: 'service',
-          model: 'Service',
-          select: 'name',
-        },
-      ]);
-  
+    const ticket = await this.ticketModel.findById(ticketId).populate([
+      {
+        path: 'assignedTo',
+        model: 'OrganizationUser',
+        select: 'name email',
+      },
+      {
+        path: 'createdBy',
+        model: 'User',
+        select: 'fullName email mobile',
+      },
+      {
+        path: 'service',
+        model: 'Service',
+        select: 'name',
+      },
+    ]);
+
     if (!ticket) {
       throw new NotFoundException('Ticket not found');
     }
-  
+
     if (!this.hasTicketAccess(ticket, userId)) {
       throw new ForbiddenException('Access denied to this ticket');
     }
-  
+
     return getSuccessResponse(ticket, HttpResponseMessage.OK);
   }
 
@@ -450,58 +433,56 @@ export class TicketService {
     status: TicketStatus,
     remarks: string,
     userId: string,
-) {
-    const ticket = await this.ticketModel
-        .findById(ticketId)
-        .populate([
-            {
-                path: 'assignedTo',
-                model: 'OrganizationUser',
-                select: 'name email',
-            },
-            {
-                path: 'createdBy',
-                model: 'User',
-                select: 'fullName email mobile',
-            },
-            {
-                path: 'service',
-                model: 'Service',
-                select: 'name',
-            },
-        ]);
+  ) {
+    const ticket = await this.ticketModel.findById(ticketId).populate([
+      {
+        path: 'assignedTo',
+        model: 'OrganizationUser',
+        select: 'name email',
+      },
+      {
+        path: 'createdBy',
+        model: 'User',
+        select: 'fullName email mobile',
+      },
+      {
+        path: 'service',
+        model: 'Service',
+        select: 'name',
+      },
+    ]);
 
     if (!ticket) {
-        throw new NotFoundException('Ticket not found');
+      throw new NotFoundException('Ticket not found');
     }
 
     if (!this.hasTicketAccess(ticket, userId)) {
-        throw new ForbiddenException('Access denied to this ticket');
+      throw new ForbiddenException('Access denied to this ticket');
     }
 
-    const previousStatus = { 
-        status: ticket.status,
-        remarks: ticket.remarks
+    const previousStatus = {
+      status: ticket.status,
+      remarks: ticket.remarks,
     };
-    
+
     ticket.status = status;
     ticket.remarks = remarks || '';
     await ticket.save();
 
     await this.createTicketLog({
-        ticketId: ticket.id,
-        performedBy: new Types.ObjectId(userId),
-        action: TicketLogAction.STATUS_UPDATED,
-        previousState: { status: previousStatus },
-        newState: { status: ticket.status, remarks: ticket.remarks },
-        metadata: {
-            updatedAt: new Date(),
-            remarks: remarks || '',
-        },
+      ticketId: ticket.id,
+      performedBy: new Types.ObjectId(userId),
+      action: TicketLogAction.STATUS_UPDATED,
+      previousState: { status: previousStatus },
+      newState: { status: ticket.status, remarks: ticket.remarks },
+      metadata: {
+        updatedAt: new Date(),
+        remarks: remarks || '',
+      },
     });
 
     return this.getTicketById(ticketId, userId);
-}
+  }
 
   async getTicketLogs(ticketId: string, userId: string) {
     await this.getTicketById(ticketId, userId);
@@ -537,60 +518,61 @@ export class TicketService {
     return ticketLog;
   }
 
-
-  private async hasTicketAccess(ticket: Ticket, userId: string): Promise<boolean> {
+  private async hasTicketAccess(
+    ticket: Ticket,
+    userId: string,
+  ): Promise<boolean> {
     const orgUser = await this.orgUserModel
       .findById(userId)
       .populate('role')
       .exec();
-  
+
     // Grant access for admins and users with ticket management permissions
-    if (orgUser?.role && orgUser.role.toString() === RoleName.ADMIN ||
-    orgUser?.role && orgUser.role.toString() === RoleName.SUPER_ADMIN) {
-  return true;
-}
-  
+    if (
+      (orgUser?.role && orgUser.role.toString() === RoleName.ADMIN) ||
+      (orgUser?.role && orgUser.role.toString() === RoleName.SUPER_ADMIN)
+    ) {
+      return true;
+    }
+
     // For regular users, check if they created or are assigned to the ticket
     return (
       ticket.createdBy?._id.toString() === userId ||
       ticket.assignedTo?._id.toString() === userId
     );
   }
-  
 
   async reassignTicket(
     ticketId: string,
     newAssigneeId: string,
     remarks: string,
-    userId: string
-) {
+    userId: string,
+  ) {
     // Get the raw ticket document instead of the success response
-    const ticket = await this.ticketModel
-        .findById(ticketId)
-        .populate([
-            {
-                path: 'assignedTo',
-                model: 'OrganizationUser',
-                select: 'name email',
-            },
-            {
-                path: 'createdBy',
-                model: 'User',
-                select: 'fullName email mobile',
-            },
-            {
-                path: 'service',
-                model: 'Service',
-                select: 'name',
-            },
-        ]);
+    const ticket = await this.ticketModel.findById(ticketId).populate([
+      {
+        path: 'assignedTo',
+        model: 'OrganizationUser',
+        select: 'name email',
+      },
+      {
+        path: 'createdBy',
+        model: 'User',
+        select: 'fullName email mobile',
+      },
+      {
+        path: 'service',
+        model: 'Service',
+        select: 'name',
+      },
+    ]);
 
     if (!ticket) {
-        throw new NotFoundException('Ticket not found');
+      throw new NotFoundException('Ticket not found');
     }
 
     if (!this.hasTicketAccess(ticket, userId)) {
-        throw new ForbiddenException('Access denied to this ticket');
+      throw new ForbiddenException('Access denied to this ticket');
     }
 
     const previousAssignee = ticket.assignedTo;
@@ -598,25 +580,23 @@ export class TicketService {
     await ticket.save();
 
     await this.createTicketLog({
-        ticketId: ticket.id,
-        performedBy: new Types.ObjectId(userId),
-        action: TicketLogAction.ASSIGNEE_CHANGED,
-        previousState: { 
-            assignedTo: previousAssignee,
-            remarks: ticket.remarks
-        },
-        newState: { 
-            assignedTo: new Types.ObjectId(newAssigneeId),
-            remarks
-        },
-        metadata: {
-            updatedAt: new Date(),
-            remarks
-        }
+      ticketId: ticket.id,
+      performedBy: new Types.ObjectId(userId),
+      action: TicketLogAction.ASSIGNEE_CHANGED,
+      previousState: {
+        assignedTo: previousAssignee,
+        remarks: ticket.remarks,
+      },
+      newState: {
+        assignedTo: new Types.ObjectId(newAssigneeId),
+        remarks,
+      },
+      metadata: {
+        updatedAt: new Date(),
+        remarks,
+      },
     });
 
     return this.getTicketById(ticketId, userId);
-}
-
-  
+  }
 }

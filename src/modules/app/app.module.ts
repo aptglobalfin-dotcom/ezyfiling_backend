@@ -24,6 +24,7 @@ import { ServiceModule } from '../service/service.module';
 import { OrganizationModule } from '../organization/organization.module';
 import { LeadModule } from '../lead/lead.module';
 import { PartnerOnboardingModule } from '../partner-onboarding/partner-onboarding.module';
+import { PaymentModule } from '../payment/payment.module';
 
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
@@ -54,6 +55,7 @@ import { PartnerOnboardingModule } from '../partner-onboarding/partner-onboardin
     OrganizationModule,
     LeadModule,
     PartnerOnboardingModule,
+    PaymentModule,
   ],
   controllers: [AppController],
   providers: [

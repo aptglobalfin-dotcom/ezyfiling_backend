@@ -1,4 +1,4 @@
-import { Body, Controller, Post, } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { Public } from '../../../common/decorators/public.decorator';
 import { OrganizationAuthService } from '../services/org-auth.service';
 import { OrgLoginDto } from '../dto/org-login.dto';
@@ -34,15 +34,14 @@ export class OrganizationAuthController {
       newPassword,
       hashedPassword,
     );
-  } 
+  }
 
-@Post('reset-password')
-async resetPassword(
-  @Body('newPassword') newPassword: string,
-  @ExtractUserId() userId: string
-) {
-  const hashedPassword = await hashPassword(newPassword);
-  return this.orgAuthService.resetPassword(userId, hashedPassword);
-}
-
+  @Post('reset-password')
+  async resetPassword(
+    @Body('newPassword') newPassword: string,
+    @ExtractUserId() userId: string,
+  ) {
+    const hashedPassword = await hashPassword(newPassword);
+    return this.orgAuthService.resetPassword(userId, hashedPassword);
+  }
 }

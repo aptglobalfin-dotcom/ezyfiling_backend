@@ -74,8 +74,12 @@ export class MailService {
     }
   }
 
-
-  async sendForgotPasswordEmail(to: string, name: string, email: string, newPassword: string) {
+  async sendForgotPasswordEmail(
+    to: string,
+    name: string,
+    email: string,
+    newPassword: string,
+  ) {
     const subject = 'Password Reset Information';
     const htmlContent = await this.renderTemplate('forgot-password', {
       name,
@@ -84,16 +88,16 @@ export class MailService {
       date: new Date().toISOString(),
       supportEmail: 'ezyfilingtechnology@gmail.com',
       companyName: 'APT Global',
-      websiteUrl: 'https://aptglobal.com'
+      websiteUrl: 'https://aptglobal.com',
     });
-  
+
     const mail = {
       to,
       subject,
       from: this.sendGridFromMail,
-      html: htmlContent
+      html: htmlContent,
     };
-  
+
     try {
       const transport = await SendGrid.send(mail);
       return transport;
@@ -102,7 +106,6 @@ export class MailService {
       throw error;
     }
   }
-  
 
   async sendUserCredentials(
     to: string,
@@ -138,7 +141,7 @@ export class MailService {
     const htmlContent = await this.renderTemplate('partner-rejection', {
       name,
       comments,
-      date:  new Date().toISOString(),
+      date: new Date().toISOString(),
       supportEmail: 'ezyfilingtechnology@gmail.com',
       companyName: 'APT Global',
       websiteUrl: 'https://aptglobal.com',

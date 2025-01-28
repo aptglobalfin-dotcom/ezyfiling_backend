@@ -332,7 +332,7 @@ export class LeadService {
     if (filters.search) {
       matchStage.$or = [
         { leadNo: { $regex: filters.search, $options: 'i' } },
-        { 'plan.name': { $regex: filters.search, $options: 'i' } }
+        { 'plan.name': { $regex: filters.search, $options: 'i' } },
       ];
     }
 
@@ -409,8 +409,8 @@ export class LeadService {
         leads: [
           {
             $sort: {
-              createdAt: filters.latest ? -1 : 1  // Explicit sort direction
-            }
+              createdAt: filters.latest ? -1 : 1, // Explicit sort direction
+            },
           },
           { $skip: (filters.page - 1) * filters.limit },
           { $limit: filters.limit },
@@ -463,8 +463,7 @@ export class LeadService {
       },
       HttpResponseMessage.OK,
     );
-}
-
+  }
 
   async getLeadById(id: string) {
     const lead = await this.leadModel
@@ -858,138 +857,137 @@ export class LeadService {
 
   async getLeadAnalytics(leadType: LeadType) {
     const matchStage = leadType ? { type: leadType } : {};
-    
+
     // Define all possible statuses based on lead type
-    const allStatuses = leadType === LeadType.WIP 
+    const allStatuses =
+      leadType === LeadType.WIP
         ? Object.values(WipLeadStatus)
         : Object.values(NewLeadStatus);
-    
-      // Get overall status counts across all services
-      const overallStatusCounts = await this.leadModel.aggregate([
-        { $match: matchStage },
-        {
-            $group: {
-                _id: '$status',
-                count: { $sum: 1 }
-            }
-        }
+
+    // Get overall status counts across all services
+    const overallStatusCounts = await this.leadModel.aggregate([
+      { $match: matchStage },
+      {
+        $group: {
+          _id: '$status',
+          count: { $sum: 1 },
+        },
+      },
     ]);
 
     // Map all possible statuses with their counts
-    const totalStatuses = allStatuses.map(status => ({
-        status,
-        count: overallStatusCounts.find(s => s._id === status)?.count || 0
+    const totalStatuses = allStatuses.map((status) => ({
+      status,
+      count: overallStatusCounts.find((s) => s._id === status)?.count || 0,
     }));
-    
+
     const leadAnalytics = await this.leadModel.aggregate([
-        { $match: matchStage },
-        {
-            $lookup: {
-                from: 'plans',
-                localField: 'plan',
-                foreignField: '_id',
-                as: 'planData',
-            },
+      { $match: matchStage },
+      {
+        $lookup: {
+          from: 'plans',
+          localField: 'plan',
+          foreignField: '_id',
+          as: 'planData',
         },
-        { $unwind: '$planData' },
-        {
-            $lookup: {
-                from: 'services',
-                localField: 'planData.service',
-                foreignField: '_id',
-                as: 'serviceData',
-            },
+      },
+      { $unwind: '$planData' },
+      {
+        $lookup: {
+          from: 'services',
+          localField: 'planData.service',
+          foreignField: '_id',
+          as: 'serviceData',
         },
-        { $unwind: '$serviceData' },
-        {
-            $group: {
-                _id: {
-                    serviceId: '$serviceData._id',
-                    serviceName: '$serviceData.name',
-                    status: '$status',
-                },
-                count: { $sum: 1 },
-            },
+      },
+      { $unwind: '$serviceData' },
+      {
+        $group: {
+          _id: {
+            serviceId: '$serviceData._id',
+            serviceName: '$serviceData.name',
+            status: '$status',
+          },
+          count: { $sum: 1 },
         },
-        {
-            $group: {
-                _id: {
-                    serviceId: '$_id.serviceId',
-                    serviceName: '$_id.serviceName',
-                },
-                statuses: {
-                    $push: {
-                        status: '$_id.status',
-                        count: '$count',
+      },
+      {
+        $group: {
+          _id: {
+            serviceId: '$_id.serviceId',
+            serviceName: '$_id.serviceName',
+          },
+          statuses: {
+            $push: {
+              status: '$_id.status',
+              count: '$count',
+            },
+          },
+          totalCount: { $sum: '$count' },
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          serviceName: '$_id.serviceName',
+          totalCount: 1,
+          statuses: {
+            $map: {
+              input: allStatuses,
+              as: 'status',
+              in: {
+                status: '$$status',
+                count: {
+                  $ifNull: [
+                    {
+                      $let: {
+                        vars: {
+                          matchedStatus: {
+                            $first: {
+                              $filter: {
+                                input: '$statuses',
+                                cond: { $eq: ['$$this.status', '$$status'] },
+                              },
+                            },
+                          },
+                        },
+                        in: '$$matchedStatus.count',
+                      },
                     },
+                    0,
+                  ],
                 },
-                totalCount: { $sum: '$count' },
+              },
             },
+          },
         },
-        {
-          $project: {
-              _id: 1,
-              serviceName: '$_id.serviceName',
-              totalCount: 1,
-              statuses: {
-                  $map: {
-                      input: allStatuses,
-                      as: 'status',
-                      in: {
-                          status: '$$status',
-                          count: {
-                              $ifNull: [
-                                  {
-                                      $let: {
-                                          vars: {
-                                              matchedStatus: {
-                                                  $first: {
-                                                      $filter: {
-                                                          input: '$statuses',
-                                                          cond: { $eq: ['$$this.status', '$$status'] }
-                                                      }
-                                                  }
-                                              }
-                                          },
-                                          in: '$$matchedStatus.count'
-                                      }
-                                  },
-                                  0
-                              ]
-                          }
-                      }
-                  }
-              }
-          }
-      }
-      
-     
+      },
     ]);
-  
+
     const totalStats = await this.leadModel.aggregate([
-        { $match: matchStage },
-        {
-            $group: {
-                _id: null,
-                count: { $sum: 1 },
-            },
-        }
-    ]);
-  
-    return getSuccessResponse(
-        {
-            analytics: leadAnalytics,
-            total
-            : totalStatuses,
-            summary: {
-                totalLeads: totalStats[0]?.count || 0,
-                leadType: leadType
-            },
+      { $match: matchStage },
+      {
+        $group: {
+          _id: null,
+          count: { $sum: 1 },
         },
-        HttpResponseMessage.OK,
+      },
+    ]);
+
+    return getSuccessResponse(
+      {
+        analytics: leadAnalytics,
+        total: totalStatuses,
+        summary: {
+          totalLeads: totalStats[0]?.count || 0,
+          leadType: leadType,
+        },
+      },
+      HttpResponseMessage.OK,
     );
   }
-  
 
+  // async getDashboardAnalytics(filters:){
 
+  // }
 }

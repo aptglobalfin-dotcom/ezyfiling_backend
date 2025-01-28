@@ -40,6 +40,6 @@ import {
     OrganizationAuthService,
     OrganizationUserService,
   ],
-  exports: [OrganizationUserService,],
+  exports: [OrganizationUserService],
 })
 export class OrganizationModule {}

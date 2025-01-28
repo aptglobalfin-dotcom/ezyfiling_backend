@@ -29,7 +29,7 @@ export class TicketLog extends Document {
   @Prop({ type: Object })
   newState: Record<string, any>;
 
-  @Prop({type:String ,default:''})
+  @Prop({ type: String, default: '' })
   remarks: string;
 
   @Prop({ type: Object })

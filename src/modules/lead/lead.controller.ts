@@ -13,26 +13,51 @@ import { UpdateLeadStatusDto } from './dto/update-lead-status.dto';
 import { ReassignLeadDto } from './dto/reassign-lead.dto';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { LeadFilterDto } from './dto/lead-filter.dto';
-import { ExtractUserId } from 'src/common/decorators/extract-userid';
+import { ExtractUserId } from '../../common/decorators/extract-userid';
 import { VerifyDocumentDto } from './dto/verify-document.dto';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
-import {LeadType} from './enums/index';
+import { LeadType } from './enums/index';
+import { PaymentService } from '../payment/payment.service';
+import { ServicePlanService } from '../service/service.service';
+import { CreatePaymentDto } from '../payment/dto/create-payment.dto';
 
 @Controller({
   version: '1',
   path: 'leads',
 })
 export class LeadController {
-  constructor(private readonly leadService: LeadService) {}
+  constructor(
+    private readonly leadService: LeadService,
+    private readonly servicePlanService: ServicePlanService,
+    private readonly paymentService: PaymentService,
+  ) {}
 
   // Create new lead after plan purchase
   @Post()
-  createLead(
+  async createLead(
     @ExtractUserId() userId: string,
     @Body() createLeadDto: CreateLeadDto,
   ) {
-    return this.leadService.createLead(createLeadDto, userId);
+    // Get plan details including amount
+    const plan = await this.servicePlanService.getPlanById(
+      createLeadDto.planId,
+    );
+
+    // Create payment order with plan amount
+    const createPaymentDto = {
+      amount: plan.data.price,
+      planId: createLeadDto.planId,
+      currency: 'INR',
+    };
+    const paymentOrder = await this.paymentService.createPayment(
+      userId,
+      createPaymentDto,
+    );
+
+    return paymentOrder;
+
+    // return this.leadService.createLead(createLeadDto, userId);
   }
 
   // Upload documents for lead
@@ -67,7 +92,7 @@ export class LeadController {
   }
 
   @Get('analytics/counts')
-  getLeadAnalytics(@Query('leadType') leadType :LeadType) {
+  getLeadAnalytics(@Query('leadType') leadType: LeadType) {
     return this.leadService.getLeadAnalytics(leadType);
   }
 
@@ -116,4 +141,9 @@ export class LeadController {
   getLeads(@Query() filters: LeadFilterDto) {
     return this.leadService.getLeads(filters);
   }
+
+  // @Get('analytics/dashboard')
+  // getDashboardAnalytics(@Query() filters:AnalyticsFilterDto) {
+  //   return  this.leadService.getDashboardAnalytics(filters)
+  // }
 }

@@ -26,4 +26,9 @@ export default () => ({
   GCP_PROJECT_ID: Joi.string().required(),
   GCP_KEY_FILE: Joi.string().required(),
   GCP_BUCKET_NAME: Joi.string().required(),
+  RAZORPAY_KEY_ID: Joi.string().required(),
+  RAZORPAY_KEY_SECRET: Joi.string().required(),
+  APP_URL: Joi.string().required(),
+  RAZORPAY_WEBHOOK_SECRET: Joi.string().required(),
+  REDIRECT_URL: Joi.string().required(),
 });
