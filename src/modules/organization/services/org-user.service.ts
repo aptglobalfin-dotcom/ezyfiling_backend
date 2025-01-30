@@ -281,7 +281,11 @@ export class OrganizationUserService {
           model: 'OrganizationUser',
           select: 'name email',
         })
-        .populate('reportingTeam', 'name email')
+        .populate({
+          path: 'reportingTeam',
+          model: 'OrganizationUser',
+          select: 'name email',
+        })
         .populate({
           path: 'service',
           model: 'Service',

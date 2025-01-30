@@ -22,7 +22,7 @@ import { hashPassword } from '../../utils/password/hash-password';
 import { IVerificationTokenPayload } from './interfaces/verification-token';
 import { LoginLogService } from '../user/services/login-log.service';
 import { CreateLoginLogDto } from './dto/create-login-log.dto';
-// import { generateSixDigitOtp } from 'src/utils/otp/otp';
+import { generateSixDigitOtp } from 'src/utils/otp/otp';
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -142,8 +142,8 @@ export class AuthService {
   }
 
   async sendOtp(sendOtpDto: SendOtpDto) {
-    // const otp = generateSixDigitOtp();
-    const otp = '123456';
+    const otp = generateSixDigitOtp();
+    // const otp = '123456';
     const user = await this.userService.findByEmail(sendOtpDto.email);
     if (user) {
       throw new NotFoundException('Email already exists');
@@ -272,8 +272,8 @@ export class AuthService {
       throw new NotFoundException('User not found');
     }
 
-    // const otp = generateSixDigitOtp();
-    const otp = '123456';
+    const otp = generateSixDigitOtp();
+    // const otp = '123456';
     await this.redisService.setOtp(email, otp);
 
     // Send OTP via email

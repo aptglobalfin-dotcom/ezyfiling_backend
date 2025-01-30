@@ -4,6 +4,7 @@ import { OrganizationService } from '../services/organization.service';
 import { CreateDesignationDto } from '../dto/create-designation.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
 import { Public } from '../../../common/decorators/public.decorator';
+import { ExtractUserId } from '../../../common/decorators/extract-userid';
 
 @Controller({
   path: 'organization',
@@ -18,8 +19,8 @@ export class OrganizationController {
   }
 
   @Get('roles')
-  getRoles() {
-    return this.organizationService.getRoles();
+  getRoles(@ExtractUserId() userId: string) {
+    return this.organizationService.getRoles(userId);
   }
 
   @Get('designations')

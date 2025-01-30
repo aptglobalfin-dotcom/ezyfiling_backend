@@ -6,7 +6,7 @@ import {
 import { OrganizationUser } from '../schemas/organization-user.schema';
 import { Designation } from '../schemas/designation.schema';
 import { Role } from '../schemas/role.schema';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 // import { CreateOrgUserDto } from './dto/create-org-user.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { organizationSeedData } from '../seed/data';
@@ -17,6 +17,7 @@ import { Permission } from '../enums/permissions.enum';
 import { UpdateRoleDto } from '../dto/update-role.dto';
 import { CreateDesignationDto } from '../dto/create-designation.dto';
 import { Country } from '../enums/countries.enums';
+import { RoleName } from '../enums/role-name.enum';
 
 @Injectable()
 export class OrganizationService {
@@ -36,9 +37,30 @@ export class OrganizationService {
     );
   }
 
-  async getRoles() {
+  private async getUserById(userId: Types.ObjectId) {
+    return this.orgUserModel.findById(userId);
+  }
+
+  async getRoleById(roleId: Types.ObjectId) {
+    return await this.roleModel.findById(roleId);
+  }
+
+  async getRoles(userId: string) {
+    const user = await this.getUserById(new Types.ObjectId(userId));
+    const userRole = await this.getRoleById(user.role);
     const roles = await this.roleModel.find().lean();
-    return getSuccessResponse(roles, HttpResponseMessage.OK);
+
+    let filteredRoles = roles;
+
+    if (userRole.name === RoleName.SUPER_ADMIN) {
+      // Super admin sees all roles
+      filteredRoles = roles;
+    } else {
+      // Other users see roles with rank greater than their own
+      filteredRoles = roles.filter((role) => role.rank > userRole.rank);
+    }
+
+    return getSuccessResponse(filteredRoles, HttpResponseMessage.OK);
   }
 
   async getDesignations() {
@@ -75,29 +97,6 @@ export class OrganizationService {
     return getSuccessResponse(role, HttpResponseMessage.OK);
   }
 
-  // async createUser(createOrgUserDto: CreateOrgUserDto) {
-  //   const hashedPassword = await hashPassword(createOrgUserDto.password);
-
-  //   const role = await this.roleModel.findById(createOrgUserDto.roleId);
-  //   if (!role) {
-  //     throw new NotFoundException('Role not found');
-  //   }
-
-  //   const designation = await this.designationModel.findById(
-  //     createOrgUserDto.designationId,
-  //   );
-  //   if (!designation) {
-  //     throw new NotFoundException('Designation not found');
-  //   }
-
-  //   const user = await this.orgUserModel.create({
-  //     ...createOrgUserDto,
-  //     password: hashedPassword,
-  //   });
-
-  //   return getSuccessResponse(user, HttpResponseMessage.CREATED);
-  // }
-
   async seedOrganizationData() {
     const roles = await this.seedRoles();
     const designations = await this.seedDesignations();
@@ -115,7 +114,7 @@ export class OrganizationService {
     const bulkOps = organizationSeedData.roles.map((role) => ({
       updateOne: {
         filter: { name: role.name },
-        update: { $set: { name: role.name } },
+        update: { $set: { name: role.name, rank: role.rank } },
         upsert: true,
       },
     }));

@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException,UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Payment } from './schemas/payment.schema';
@@ -6,7 +11,6 @@ import { CreatePaymentDto } from './dto/create-payment.dto';
 import { RazorpayService } from '../../services/payment/razorpay.service';
 import { v4 as uuidv4 } from 'uuid';
 import * as crypto from 'crypto';
-
 
 import { PaymentStatus } from './enums';
 import { ConfigService } from '@nestjs/config';
@@ -27,7 +31,9 @@ export class PaymentService {
     private readonly leadService: LeadService,
   ) {
     this.appUrl = this.configService.get<string>('appUrl');
-    this.razorPayWebhookSecret=this.configService.get<string>('razorPayWebhookSecret')
+    this.razorPayWebhookSecret = this.configService.get<string>(
+      'razorPayWebhookSecret',
+    );
     this.redirectUrl = this.configService.get<string>('redirectUrl');
   }
 
@@ -80,18 +86,15 @@ export class PaymentService {
   async handlePaymentCallback(query: PaymentCallbackQueryDto) {
     // Verify signature
     const text = `${query.razorpay_payment_link_id}|${query.razorpay_payment_link_reference_id}|${query.razorpay_payment_link_status}|${query.razorpay_payment_id}`;
-    
+
     const generatedSignature = crypto
-        .createHmac('sha256', this.razorPayWebhookSecret)
-        .update(text)
-        .digest('hex');
+      .createHmac('sha256', this.razorPayWebhookSecret)
+      .update(text)
+      .digest('hex');
 
     if (generatedSignature !== query.razorpay_signature) {
-        throw new UnauthorizedException('Invalid payment signature');
+      throw new UnauthorizedException('Invalid payment signature');
     }
-
-
-
 
     const payment = await this.paymentModel.findById(
       query.razorpay_payment_link_reference_id,
@@ -124,12 +127,10 @@ export class PaymentService {
     const redirectUrl = new URL(this.redirectUrl);
     redirectUrl.searchParams.append('status', payment.status);
     redirectUrl.searchParams.append('paymentId', payment._id.toString());
-    
-    return {
-        payment,
-        redirectUrl: redirectUrl.toString()
-    };
-    
 
+    return {
+      payment,
+      redirectUrl: redirectUrl.toString(),
+    };
   }
 }

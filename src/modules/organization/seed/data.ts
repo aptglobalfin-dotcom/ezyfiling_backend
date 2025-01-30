@@ -1,37 +1,27 @@
 import { DesignationName } from '../enums/designation.enum';
-import { Permission } from '../enums/permissions.enum';
 import { RoleName } from '../enums/role-name.enum';
 
 export const organizationSeedData = {
   roles: [
     {
       name: RoleName.SUPER_ADMIN,
-      permissions: Object.values(Permission),
+      rank: 1,
     },
     {
       name: RoleName.ADMIN,
-      // permissions: [
-      //   Permission.CHAT,
-      //   Permission.FILE,
-      //   Permission.CALL,
-      //   Permission.NEW_LEADS,
-      //   Permission.REVIEW,
-      // ],
-    },
-    {
-      name: RoleName.EMPLOYEE,
-      // permissions: [Permission.CHAT, Permission.FILE, Permission.CALL],
-    },
-    // {
-    //   name: RoleName.ANALYTICS,
-    //   // permissions: [Permission.CHAT, Permission.FILE, Permission.REVIEW],
-    // },
-    {
-      name: RoleName.PARTNERS,
-      // permissions: [Permission.CHAT, Permission.FILE, Permission.NEW_LEADS],
+      rank: 2,
     },
     {
       name: RoleName.SENIOR_CONSULTANT,
+      rank: 3,
+    },
+    {
+      name: RoleName.EMPLOYEE,
+      rank: 4,
+    },
+    {
+      name: RoleName.PARTNERS,
+      rank: 5,
     },
   ],
 
