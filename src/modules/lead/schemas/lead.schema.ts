@@ -11,6 +11,10 @@ export class Lead extends Document {
   })
   type: LeadType; // WIP_LEAD, NEW_LEAD
 
+  //payment_id
+  @Prop({ type: Types.ObjectId, ref: 'Payment' })
+  payment?: Types.ObjectId;
+
   @Prop({ required: true, type: Types.ObjectId, ref: 'Plan' })
   plan: Types.ObjectId;
 

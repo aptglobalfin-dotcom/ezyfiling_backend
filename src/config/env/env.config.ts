@@ -23,5 +23,4 @@ export default () => ({
   appUrl: process.env.APP_URL,
   razorPayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
   redirectUrl: process.env.REDIRECT_URL,
-
 });

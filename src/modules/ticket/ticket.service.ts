@@ -173,7 +173,7 @@ export class TicketService {
     return await getSuccessResponse(tickets, HttpResponseMessage.OK);
   }
 
-  async getAllTickets(filter:TicketFilterDto) {
+  async getAllTickets(filter: TicketFilterDto) {
     const skip = (filter.page - 1) * filter.limit;
     const query: any = {};
 
@@ -231,8 +231,8 @@ export class TicketService {
         tickets,
         pagination: {
           total,
-          page:filter.page,
-          limit:filter.limit,
+          page: filter.page,
+          limit: filter.limit,
           pages: Math.ceil(total / filter.limit),
         },
       },

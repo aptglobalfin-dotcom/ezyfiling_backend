@@ -42,6 +42,7 @@ import { ServicePlanService } from '../service/service.service';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
 import { UserService } from '../user/services/user.service';
+import { create } from 'domain';
 
 @Injectable()
 export class LeadService {
@@ -99,6 +100,7 @@ export class LeadService {
         type: leadType,
         plan: new Types.ObjectId(createLeadDto.planId),
         leadNo: leadId,
+        payment: createLeadDto.id ? createLeadDto.id : null,
         createdBy: new Types.ObjectId(userId),
         status:
           leadType === LeadType.WIP

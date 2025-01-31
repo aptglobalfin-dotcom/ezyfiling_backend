@@ -127,7 +127,7 @@ export class TicketController {
   //   });
   // }
   @Get()
-  async getAllTickets(@Query() filterDto:TicketFilterDto){
+  async getAllTickets(@Query() filterDto: TicketFilterDto) {
     return this.ticketService.getAllTickets(filterDto);
   }
 

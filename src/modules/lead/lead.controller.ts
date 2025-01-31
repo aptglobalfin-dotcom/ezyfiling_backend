@@ -20,7 +20,8 @@ import { GetMyLeadDto } from './dto/get-my-lead';
 import { LeadType } from './enums/index';
 import { PaymentService } from '../payment/payment.service';
 import { ServicePlanService } from '../service/service.service';
-import { CreatePaymentDto } from '../payment/dto/create-payment.dto';
+import { CreateOrderDto } from '../payment/dto/create-order.dto';
+import { PriceType } from '../service/enums';
 
 @Controller({
   version: '1',
@@ -44,20 +45,27 @@ export class LeadController {
       createLeadDto.planId,
     );
 
-    // Create payment order with plan amount
-    const createPaymentDto = {
-      amount: plan.data.price,
-      planId: createLeadDto.planId,
-      currency: 'INR',
-    };
-    const paymentOrder = await this.paymentService.createPayment(
-      userId,
-      createPaymentDto,
-    );
+    if (
+      plan.data.type == PriceType.LUMPSUM ||
+      plan.data.type == PriceType.NON_FIXED
+    ) {
+      return this.leadService.createLead(createLeadDto, userId);
+    } else {
+      // Create payment order with plan amount
+      const createOrderDto = {
+        amount: plan.data.price,
+        planId: createLeadDto.planId,
+        userId: userId,
+        currency: 'INR',
+      };
+      const order = await this.paymentService.createOrder(createOrderDto);
 
-    return paymentOrder;
-
-    // return this.leadService.createLead(createLeadDto, userId);
+      return {
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency,
+      };
+    }
   }
 
   // Upload documents for lead

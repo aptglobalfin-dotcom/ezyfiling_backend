@@ -1,136 +1,162 @@
-import {
-  Injectable,
-  Logger,
-  NotFoundException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Payment } from './schemas/payment.schema';
-import { CreatePaymentDto } from './dto/create-payment.dto';
-import { RazorpayService } from '../../services/payment/razorpay.service';
-import { v4 as uuidv4 } from 'uuid';
+const Razorpay = require('razorpay');
 import * as crypto from 'crypto';
-
-import { PaymentStatus } from './enums';
-import { ConfigService } from '@nestjs/config';
-import { PaymentCallbackQueryDto } from './dto/payment-callback.dto';
+import { Payment, PaymentStatus } from './schemas/payment.schema';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { VerifyPaymentDto } from './dto/verify-payment.dto';
 import { LeadService } from '../lead/lead.service';
-
 @Injectable()
 export class PaymentService {
-  private readonly logger = new Logger(PaymentService.name);
-  private readonly appUrl: string;
+  private readonly razorpay: any;
   private readonly razorPayWebhookSecret: string;
-  private readonly redirectUrl: string;
+  private readonly razorPayKeyId: string;
+  private readonly razorPayKeySecret: string;
 
   constructor(
     @InjectModel(Payment.name) private paymentModel: Model<Payment>,
-    private readonly razorpayService: RazorpayService,
-    private readonly configService: ConfigService,
+    private configService: ConfigService,
     private readonly leadService: LeadService,
   ) {
-    this.appUrl = this.configService.get<string>('appUrl');
+    this.razorPayKeyId = this.configService.get<string>('razorPayKeyId');
+    this.razorPayKeySecret =
+      this.configService.get<string>('razorPayKeySecret');
     this.razorPayWebhookSecret = this.configService.get<string>(
       'razorPayWebhookSecret',
     );
-    this.redirectUrl = this.configService.get<string>('redirectUrl');
+
+    this.razorpay = new Razorpay({
+      key_id: this.razorPayKeyId,
+      key_secret: this.razorPayKeySecret,
+    });
   }
 
-  async createPayment(userId: string, createPaymentDto: CreatePaymentDto) {
-    const session = await this.paymentModel.startSession();
-    session.startTransaction();
+  async createOrder(createOrderDto: CreateOrderDto) {
+    const options = {
+      amount: createOrderDto.amount,
+      currency: 'INR',
+      receipt: `receipt_${Date.now()}`,
+    };
 
-    try {
-      // Create payment record first
-      const payment = await this.paymentModel.create({
-        userId: new Types.ObjectId(userId),
-        planId: new Types.ObjectId(createPaymentDto.planId),
-        orderId: uuidv4(),
-        amount: createPaymentDto.amount,
-        currency: createPaymentDto.currency,
-        status: PaymentStatus.PENDING,
-        metadata: createPaymentDto.metadata,
-      });
+    const order = await this.razorpay.orders.create(options);
 
-      // Generate payment link
-      const paymentLink = await this.razorpayService.createPaymentLink({
-        amount: createPaymentDto.amount,
-        currency: createPaymentDto.currency,
-        reference_id: payment._id.toString(),
-        description: `Payment for Plan ${createPaymentDto.planId}`,
-        callback_url: this.appUrl + '/api/v1/payments/callback',
-        callback_method: 'get',
-      });
+    await this.paymentModel.create({
+      orderId: order.id,
+      amount: createOrderDto.amount,
+      userId: createOrderDto.userId,
+      planId: createOrderDto.planId,
+      status: PaymentStatus.PENDING,
+    });
 
-      // Update payment with link details
-      payment.paymentLinkId = paymentLink.id;
-      payment.paymentUrl = paymentLink.short_url;
-      await payment.save();
-
-      await session.commitTransaction();
-
-      return {
-        paymentUrl: paymentLink.short_url,
-        paymentId: payment._id,
-      };
-    } catch (error) {
-      await session.abortTransaction();
-      this.logger.error('Payment creation failed:', error);
-      throw error;
-    } finally {
-      session.endSession();
-    }
+    return order;
   }
 
-  async handlePaymentCallback(query: PaymentCallbackQueryDto) {
-    // Verify signature
-    const text = `${query.razorpay_payment_link_id}|${query.razorpay_payment_link_reference_id}|${query.razorpay_payment_link_status}|${query.razorpay_payment_id}`;
+  async handleWebhook(signature: string, webhookData: any) {
+    this.verifyWebhookSignature(signature, webhookData);
 
-    const generatedSignature = crypto
-      .createHmac('sha256', this.razorPayWebhookSecret)
-      .update(text)
-      .digest('hex');
+    const event = webhookData.event;
+    const payment = webhookData.payload.payment.entity;
 
-    if (generatedSignature !== query.razorpay_signature) {
-      throw new UnauthorizedException('Invalid payment signature');
+    switch (event) {
+      case 'payment.captured':
+        await this.processSuccessfulPayment(payment);
+        break;
+      case 'payment.failed':
+        await this.processFailedPayment(payment);
+        break;
     }
 
-    const payment = await this.paymentModel.findById(
-      query.razorpay_payment_link_reference_id,
-    );
-    if (!payment) {
-      throw new NotFoundException('Payment not found');
-    }
+    return { received: true };
+  }
 
-    // Verify payment status
-    const paymentLink = await this.razorpayService.fetchPaymentLink(
-      payment.paymentLinkId,
+  private async processSuccessfulPayment(paymentData: any) {
+    const payment = await this.paymentModel.findOneAndUpdate(
+      { orderId: paymentData.order_id },
+      {
+        status: PaymentStatus.COMPLETED,
+        paymentId: paymentData.id,
+        metadata: paymentData,
+      },
+      { new: true },
     );
 
-    if (paymentLink.status === 'paid') {
-      payment.status = PaymentStatus.COMPLETED;
-      payment.paymentId = paymentLink.payments[0].payment_id;
-      // Create lead after successful payment
+    if (payment) {
       await this.leadService.createLead(
         {
           planId: payment.planId.toString(),
+          id: payment._id.toString(),
         },
         payment.userId.toString(),
       );
-    } else {
-      payment.status = PaymentStatus.FAILED;
+    }
+  }
+
+  private async processFailedPayment(paymentData: any) {
+    await this.paymentModel.findOneAndUpdate(
+      { orderId: paymentData.order_id },
+      {
+        status: PaymentStatus.FAILED,
+        metadata: paymentData,
+      },
+    );
+  }
+
+  private verifyWebhookSignature(signature: string, data: any) {
+    const webhookSecret = this.configService.get('RAZORPAY_WEBHOOK_SECRET');
+
+    const rawData = JSON.stringify(data);
+
+    const expectedSignature = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(JSON.stringify(rawData))
+      .digest('hex');
+
+    if (signature !== expectedSignature) {
+      throw new UnauthorizedException('Invalid webhook signature');
+    }
+  }
+
+  async getPaymentHistory(userId: string) {
+    return this.paymentModel
+      .find({ userId: new Types.ObjectId(userId) })
+      .populate('planId')
+      .sort({ createdAt: -1 });
+  }
+
+  async verifyPayment(verifyPaymentDto: VerifyPaymentDto) {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      verifyPaymentDto;
+
+    const sign = razorpay_order_id + '|' + razorpay_payment_id;
+    const expectedSign = crypto
+      .createHmac('sha256', this.configService.get('RAZORPAY_KEY_SECRET'))
+      .update(sign.toString())
+      .digest('hex');
+
+    if (expectedSign !== razorpay_signature) {
+      throw new UnauthorizedException('Invalid payment signature');
     }
 
-    await payment.save();
-    // Redirect to dashboard with status
-    const redirectUrl = new URL(this.redirectUrl);
-    redirectUrl.searchParams.append('status', payment.status);
-    redirectUrl.searchParams.append('paymentId', payment._id.toString());
+    // Update payment status after verification
+    const payment = await this.paymentModel.findOneAndUpdate(
+      { orderId: razorpay_order_id },
+      {
+        status: PaymentStatus.COMPLETED,
+        paymentId: razorpay_payment_id,
+        metadata: verifyPaymentDto,
+      },
+      { new: true },
+    );
 
-    return {
-      payment,
-      redirectUrl: redirectUrl.toString(),
-    };
+    if (payment) {
+      await this.leadService.createLead(
+        { planId: payment.planId.toString(), id: payment._id.toString() },
+        payment.userId.toString(),
+      );
+    }
+
+    return { verified: true };
   }
 }

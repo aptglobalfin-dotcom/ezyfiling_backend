@@ -1,35 +1,37 @@
-import { Body, Controller, Post, Req, Get, Query,Res } from '@nestjs/common';
+import { Controller, Post, Get, Body, Headers } from '@nestjs/common';
 import { PaymentService } from './payment.service';
-import { Response } from 'express';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { VerifyPaymentDto } from './dto/verify-payment.dto';
+import { ExtractUserId } from '../../common/decorators/extract-userid';
 import { Public } from '../../common/decorators/public.decorator';
-
-import { HttpResponseMessage } from '../../common/enums/http-response-message';
-import { getSuccessResponse } from '../../utils/response/success.response';
-import { CreatePaymentDto } from './dto/create-payment.dto';
-import { Payment } from './schemas/payment.schema';
-import { PaymentCallbackQueryDto } from './dto/payment-callback.dto';
-
 @Controller({
-  version: '1',
   path: 'payments',
+  version: '1',
 })
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
-
-  @Post('create')
-  async createPayment(@Body() createPaymentDto: CreatePaymentDto, @Req() req) {
-    const result = await this.paymentService.createPayment(
-      req.user.id,
-      createPaymentDto,
-    );
-    return getSuccessResponse(result, HttpResponseMessage.CREATED);
+  @Public()
+  @Post('create-order')
+  createOrder(@Body() createOrderDto: CreateOrderDto) {
+    return this.paymentService.createOrder(createOrderDto);
   }
 
+  @Post('webhook')
   @Public()
-  @Get('callback')
-  async handleCallback(@Query() query: PaymentCallbackQueryDto,
-  @Res() res:Response) {
-    const result = await this.paymentService.handlePaymentCallback(query);
-    return res.redirect(result.redirectUrl);
+  handleWebhook(
+    @Headers('x-razorpay-signature') signature: string,
+    @Body() webhookData: any,
+  ) {
+    return this.paymentService.handleWebhook(signature, webhookData);
+  }
+
+  @Get('history')
+  getPaymentHistory(@ExtractUserId() userId: string) {
+    return this.paymentService.getPaymentHistory(userId);
+  }
+  @Public()
+  @Post('verify')
+  verifyPayment(@Body() verifyPaymentDto: VerifyPaymentDto) {
+    return this.paymentService.verifyPayment(verifyPaymentDto);
   }
 }
