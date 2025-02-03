@@ -22,6 +22,8 @@ import { PaymentService } from '../payment/payment.service';
 import { ServicePlanService } from '../service/service.service';
 import { CreateOrderDto } from '../payment/dto/create-order.dto';
 import { PriceType } from '../service/enums';
+import { getSuccessResponse } from 'src/utils/response/success.response';
+import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 
 @Controller({
   version: '1',
@@ -40,6 +42,8 @@ export class LeadController {
     @ExtractUserId() userId: string,
     @Body() createLeadDto: CreateLeadDto,
   ) {
+
+  
     // Get plan details including amount
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
@@ -60,11 +64,11 @@ export class LeadController {
       };
       const order = await this.paymentService.createOrder(createOrderDto);
 
-      return {
+      return getSuccessResponse({
         orderId: order.id,
         amount: order.amount,
         currency: order.currency,
-      };
+      },HttpResponseMessage.CREATED)
     }
   }
 

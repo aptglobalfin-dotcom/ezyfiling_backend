@@ -10,14 +10,12 @@ import { Public } from '../../common/decorators/public.decorator';
 })
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
-  @Public()
   @Post('create-order')
   createOrder(@Body() createOrderDto: CreateOrderDto) {
     return this.paymentService.createOrder(createOrderDto);
   }
 
   @Post('webhook')
-  @Public()
   handleWebhook(
     @Headers('x-razorpay-signature') signature: string,
     @Body() webhookData: any,
@@ -29,9 +27,9 @@ export class PaymentController {
   getPaymentHistory(@ExtractUserId() userId: string) {
     return this.paymentService.getPaymentHistory(userId);
   }
-  @Public()
+
   @Post('verify')
-  verifyPayment(@Body() verifyPaymentDto: VerifyPaymentDto) {
-    return this.paymentService.verifyPayment(verifyPaymentDto);
+  verifyPayment(@ExtractUserId() userId: string,@Body() verifyPaymentDto: VerifyPaymentDto) {
+    return this.paymentService.verifyPayment(userId,verifyPaymentDto);
   }
 }

@@ -44,6 +44,7 @@ import { GetMyLeadDto } from './dto/get-my-lead';
 import { UserService } from '../user/services/user.service';
 import { create } from 'domain';
 
+
 @Injectable()
 export class LeadService {
   private readonly logger: Logger = new Logger(LeadService.name);
@@ -100,7 +101,7 @@ export class LeadService {
         type: leadType,
         plan: new Types.ObjectId(createLeadDto.planId),
         leadNo: leadId,
-        payment: createLeadDto.id ? createLeadDto.id : null,
+        payment: createLeadDto.payment_id? new Types.ObjectId(createLeadDto.payment_id): null,
         createdBy: new Types.ObjectId(userId),
         status:
           leadType === LeadType.WIP
@@ -203,131 +204,13 @@ export class LeadService {
     });
   }
 
-  // async getLeads(filters: LeadFilterDto) {
-  //   const matchStage: any = {
-  //     type: filters.leadType,
-  //   };
-
-  //   if (filters.search) {
-  //     matchStage.leadNo = { $regex: filters.search, $options: 'i' };
-  //   }
-  //   if (filters.status) matchStage.status = filters.status;
-  //   if (filters.assignedTo)
-  //     matchStage.assignedTo = new Types.ObjectId(filters.assignedTo);
-  //   if (filters.startDate || filters.endDate) {
-  //     matchStage.createdAt = {};
-  //     if (filters.startDate)
-  //       matchStage.createdAt.$gte = new Date(filters.startDate);
-  //     if (filters.endDate)
-  //       matchStage.createdAt.$lte = new Date(filters.endDate);
-  //   }
-
-  //   const pipeline = [
-  //     { $match: matchStage },
-  //     {
-  //       $lookup: {
-  //         from: 'plans',
-  //         localField: 'plan',
-  //         foreignField: '_id',
-  //         pipeline: [
-  //           {
-  //             $lookup: {
-  //               from: 'services',
-  //               localField: 'service',
-  //               foreignField: '_id',
-  //               pipeline: [{ $project: { name: 1 } }],
-  //               as: 'service',
-  //             },
-  //           },
-  //           {
-  //             $unwind: '$service',
-  //           },
-  //           {
-  //             $project: {
-  //               _id: 1,
-  //               name: 1,
-  //               description: 1,
-  //               requiredDocuments: 1,
-  //               service: { _id: '$service._id', name: '$service.name' },
-  //             },
-  //           },
-  //         ],
-  //         as: 'plan',
-  //       },
-  //     },
-  //     { $unwind: '$plan' },
-  //   ];
-
-  //   if (filters.serviceIds?.length) {
-  //     pipeline.push({
-  //       $match: {
-  //         'plan.service._id': {
-  //           $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
-  //         },
-  //       },
-  //     });
-  //   }
-
-  //   const facetStage: any = {
-  //     $facet: {
-  //       leads: [
-  //         { $sort: filters.latest ? { createdAt: -1 } : { _id: 1 } },
-  //         { $skip: (filters.page - 1) * filters.limit },
-  //         { $limit: filters.limit },
-  //         {
-  //           $lookup: {
-  //             from: 'organizationusers',
-  //             localField: 'assignedTo',
-  //             foreignField: '_id',
-  //             as: 'assignedTo',
-  //             pipeline: [{ $project: { name: 1, email: 1 } }],
-  //           },
-  //         },
-  //         {
-  //           $lookup: {
-  //             from: 'users',
-  //             localField: 'createdBy',
-  //             foreignField: '_id',
-  //             as: 'createdBy',
-  //             pipeline: [{ $project: { fullName: 1, email: 1 } }],
-  //           },
-  //         },
-  //         {
-  //           $addFields: {
-  //             assignedTo: { $arrayElemAt: ['$assignedTo', 0] },
-  //             createdBy: { $arrayElemAt: ['$createdBy', 0] },
-  //             'plan.service': {
-  //               _id: '$plan.service._id',
-  //               name: '$plan.service.name',
-  //             },
-  //           },
-  //         },
-  //       ],
-  //       totalCount: [{ $count: 'count' }],
-  //     },
-  //   };
-
-  //   pipeline.push(facetStage);
-
-  //   const [result] = await this.leadModel.aggregate(pipeline);
-
-  //   return getSuccessResponse(
-  //     {
-  //       leads: result.leads,
-  //       pagination: {
-  //         total: result.totalCount[0]?.count || 0,
-  //         page: filters.page,
-  //         limit: filters.limit,
-  //         pages: Math.ceil((result.totalCount[0]?.count || 0) / filters.limit),
-  //       },
-  //     },
-  //     HttpResponseMessage.OK,
-  //   );
-  // }
+ 
 
   async getLeads(filters: LeadFilterDto) {
-    const matchStage: any = {
-      type: filters.leadType,
+    const matchStage: any = {};
+
+    if (filters.leadType) {
+      matchStage.type= filters.leadType
     };
 
     // Enhanced search across multiple fields

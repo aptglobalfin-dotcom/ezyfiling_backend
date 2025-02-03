@@ -35,7 +35,7 @@ export class PaymentService {
 
   async createOrder(createOrderDto: CreateOrderDto) {
     const options = {
-      amount: createOrderDto.amount,
+      amount: createOrderDto.amount*100,
       currency: 'INR',
       receipt: `receipt_${Date.now()}`,
     };
@@ -82,15 +82,8 @@ export class PaymentService {
       { new: true },
     );
 
-    if (payment) {
-      await this.leadService.createLead(
-        {
-          planId: payment.planId.toString(),
-          id: payment._id.toString(),
-        },
-        payment.userId.toString(),
-      );
-    }
+    
+    
   }
 
   private async processFailedPayment(paymentData: any) {
@@ -125,7 +118,7 @@ export class PaymentService {
       .sort({ createdAt: -1 });
   }
 
-  async verifyPayment(verifyPaymentDto: VerifyPaymentDto) {
+  async verifyPayment(userId:string,verifyPaymentDto: VerifyPaymentDto) {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
       verifyPaymentDto;
 
@@ -149,11 +142,11 @@ export class PaymentService {
       },
       { new: true },
     );
-
+  
     if (payment) {
       await this.leadService.createLead(
-        { planId: payment.planId.toString(), id: payment._id.toString() },
-        payment.userId.toString(),
+        { planId: payment.planId.toString(), payment_id: payment._id.toString() },
+        userId.toString(),
       );
     }
 

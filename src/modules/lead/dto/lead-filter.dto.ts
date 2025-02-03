@@ -46,7 +46,7 @@ export class LeadFilterDto {
   @IsMongoId()
   assignedTo?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsEnum(LeadType)
   leadType: LeadType;
 

@@ -7,5 +7,5 @@ export class CreateLeadDto {
 
   @IsOptional()
   @IsString()
-  id?: string;
+  payment_id?: string;
 }
