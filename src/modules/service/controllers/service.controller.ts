@@ -1,11 +1,11 @@
 import { Controller, Get, Post, Param, Body, Query } from '@nestjs/common';
-import { ServicePlanService } from './service.service';
-import { ServiceType, QuestionId } from './enums';
-import { Public } from '../../common/decorators/public.decorator';
-import { GetServicesByCountryDto } from './dto/get-services-by-countries.dto';
-import { GetPlanDto } from './dto/get-plan.dto';
-import { ExtractUserId } from '../../common/decorators/extract-userid';
-import { GetServicesDto } from './dto/get-my-services.dto';
+import { ServicePlanService } from '../services/service.service';
+import { ServiceType, QuestionId } from '../enums';
+import { Public } from '../../../common/decorators/public.decorator';
+import { GetServicesByCountryDto } from '../dto/get-services-by-countries.dto';
+import { GetPlanDto } from '../dto/get-plan.dto';
+import { ExtractUserId } from '../../../common/decorators/extract-userid';
+import { GetServicesDto } from '../dto/get-my-services.dto';
 
 @Controller({
   version: '1',

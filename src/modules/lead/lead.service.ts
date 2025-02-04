@@ -38,7 +38,7 @@ import {
   PriceType,
   ServiceCode,
 } from '../service/enums';
-import { ServicePlanService } from '../service/service.service';
+import { ServicePlanService } from '../service/services/service.service';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
 import { UserService } from '../user/services/user.service';

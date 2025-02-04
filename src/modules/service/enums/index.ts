@@ -198,3 +198,8 @@ export enum DocumentType {
   PROPERTY_PAPERS = 'PROPERTY_PAPERS',
   BUSINESS_REGISTRATION = 'BUSINESS_REGISTRATION',
 }
+
+export enum CouponType {
+  FLAT = 'FLAT',
+  PERCENTAGE = 'PERCENTAGE',
+}

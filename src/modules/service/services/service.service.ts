@@ -7,9 +7,9 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { Service } from './schemas/service.schema';
-import { PlanGroup } from './schemas/plan-group.schema';
-import { Plan } from './schemas/plan.schema';
+import { Service } from '../schemas/service.schema';
+import { PlanGroup } from '../schemas/plan-group.schema';
+import { Plan } from '../schemas/plan.schema';
 import {
   ServiceType,
   QuestionId,
@@ -18,18 +18,18 @@ import {
   CountryCode,
   CountryIdentifier,
   AnswerOption,
-} from './enums';
-import { seedData } from './seed/data';
-import { Question } from './schemas/question.schema';
+} from '../enums';
+import { seedData } from '../seed/data';
+import { Question } from '../schemas/question.schema';
 // import { IPlanGroupResponse } from './interfaces/service.interface';
-import { IServiceResponse } from './interfaces/service.interface';
-import { getSuccessResponse } from '../../utils/response/success.response';
-import { HttpResponseMessage } from '../../common/enums/http-response-message';
-import { IPlanGroupData } from './interfaces/plan-group.interface';
-import { Country } from './schemas/country.schema';
-import { OrganizationUserService } from '../organization/services/org-user.service';
-import { UserType } from '../lead/enums';
-import { LeadService } from '../lead/lead.service';
+import { IServiceResponse } from '../interfaces/service.interface';
+import { getSuccessResponse } from '../../../utils/response/success.response';
+import { HttpResponseMessage } from '../../../common/enums/http-response-message';
+import { IPlanGroupData } from '../interfaces/plan-group.interface';
+import { Country } from '../schemas/country.schema';
+import { OrganizationUserService } from '../../organization/services/org-user.service';
+import { UserType } from '../../lead/enums';
+import { LeadService } from '../../lead/lead.service';
 import { Types } from 'mongoose';
 
 @Injectable()
