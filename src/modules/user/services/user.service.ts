@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -104,4 +105,19 @@ export class UserService {
     const users = await this.userModel.find(query).select('_id');
     return users.map((user) => user._id);
   }
+  async resetPassword(userId: string, hashedPassword: string) {
+      const user = await this.userModel.findById(userId);
+  
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+  
+      user.password = hashedPassword;
+      await user.save();
+  
+      return getSuccessResponse(
+        { message: 'Password updated successfully' },
+        HttpResponseMessage.OK,
+      );
+    }
 }

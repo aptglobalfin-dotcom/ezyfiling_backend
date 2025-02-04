@@ -352,7 +352,7 @@ export class LeadService {
   }
 
   async getLeadById(id: string) {
-    const lead = await this.leadModel
+    const lead: any = await this.leadModel
       .findById(id)
       .populate('assignedTo', 'name email phone hourlyRate percentageShare')
       .populate('createdBy', 'fullName email phone')
@@ -377,18 +377,35 @@ export class LeadService {
         select: 'name description requiredDocuments',
         populate: {
           path: 'service',
-          select: 'name description',
+          select: 'name description countries',
+          populate:{
+            path: 'countries',
+            model: 'Country',
+            select: 'name'
+          }
         },
-      });
+      }).lean();
 
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
+  
 
-    return getSuccessResponse(lead, HttpResponseMessage.OK);
-  }
-
-  async uploadDocuments(leadId: string, uploadDocsDto: UploadLeadDocsDto) {
+    const leadWithDocumentCounts = {
+      ...lead, 
+      documentProgress: {
+        required: lead.plan?.requiredDocuments?.length || 0,
+        uploaded: lead.documents?.length || 0,
+        percentage: lead.plan?.requiredDocuments?.length
+          ? Math.round(
+              ((lead.documents?.length || 0) * 100) /
+                lead.plan.requiredDocuments.length,
+            )
+          : 0,
+      },
+    };    
+    return getSuccessResponse(leadWithDocumentCounts, HttpResponseMessage.OK);
+  }  async uploadDocuments(leadId: string, uploadDocsDto: UploadLeadDocsDto) {
     const lead = await this.leadModel.findById(leadId);
     if (!lead) {
       throw new NotFoundException('Lead not found');
@@ -671,7 +688,12 @@ export class LeadService {
           select: 'name description requiredDocuments',
           populate: {
             path: 'service',
-            select: 'name description',
+            select: 'name description countries',
+            populate:{
+              path: 'countries',
+              model: 'Country',
+              select: 'name'
+            }
           },
         })
         .populate('createdBy', 'fullName email')
