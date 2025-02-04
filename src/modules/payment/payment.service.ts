@@ -35,7 +35,7 @@ export class PaymentService {
 
   async createOrder(createOrderDto: CreateOrderDto) {
     const options = {
-      amount: createOrderDto.amount*100,
+      amount: createOrderDto.amount * 100,
       currency: 'INR',
       receipt: `receipt_${Date.now()}`,
     };
@@ -54,10 +54,12 @@ export class PaymentService {
   }
 
   async handleWebhook(signature: string, webhookData: any) {
+    
     this.verifyWebhookSignature(signature, webhookData);
 
     const event = webhookData.event;
     const payment = webhookData.payload.payment.entity;
+   
 
     switch (event) {
       case 'payment.captured':
@@ -81,9 +83,6 @@ export class PaymentService {
       },
       { new: true },
     );
-
-    
-    
   }
 
   private async processFailedPayment(paymentData: any) {
@@ -100,25 +99,38 @@ export class PaymentService {
     const webhookSecret = this.configService.get('RAZORPAY_WEBHOOK_SECRET');
 
     const rawData = JSON.stringify(data);
-
-    const expectedSignature = crypto
-      .createHmac('sha256', webhookSecret)
-      .update(JSON.stringify(rawData))
-      .digest('hex');
-
-    if (signature !== expectedSignature) {
+    const isVerified = Razorpay.validateWebhookSignature(
+      rawData,
+      signature,
+      webhookSecret,
+    );
+    if(!isVerified){
       throw new UnauthorizedException('Invalid webhook signature');
     }
+
   }
 
-  async getPaymentHistory(userId: string) {
-    return this.paymentModel
-      .find({ userId: new Types.ObjectId(userId) })
-      .populate('planId')
+  async getPaymentHistory(userId: string, status?: string) {
+    const query: any = { userId };
+    if (status) {
+      query.status = status;
+    }
+
+    const result = this.paymentModel
+      .find(query)
+      .populate({
+        path: 'planId',
+        model: 'Plan',
+        populate: {
+          path: 'service',
+          model: 'Service',
+        },
+      })
       .sort({ createdAt: -1 });
+    return result;
   }
 
-  async verifyPayment(userId:string,verifyPaymentDto: VerifyPaymentDto) {
+  async verifyPayment(userId: string, verifyPaymentDto: VerifyPaymentDto) {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
       verifyPaymentDto;
 
@@ -132,24 +144,34 @@ export class PaymentService {
       throw new UnauthorizedException('Invalid payment signature');
     }
 
+    // Fetch payment details from Razorpay
+    const paymentDetails =
+      await this.razorpay.payments.fetch(razorpay_payment_id);
+
     // Update payment status after verification
     const payment = await this.paymentModel.findOneAndUpdate(
       { orderId: razorpay_order_id },
       {
         status: PaymentStatus.COMPLETED,
         paymentId: razorpay_payment_id,
+        paymentMethod: paymentDetails.method,
         metadata: verifyPaymentDto,
       },
       { new: true },
     );
-  
+
     if (payment) {
       await this.leadService.createLead(
-        { planId: payment.planId.toString(), payment_id: payment._id.toString() },
+        {
+          planId: payment.planId.toString(),
+          payment_id: payment._id.toString(),
+        },
         userId.toString(),
       );
     }
 
     return { verified: true };
   }
+
+  
 }

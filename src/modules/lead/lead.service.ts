@@ -80,6 +80,7 @@ export class LeadService {
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
     );
+   
     // Determine lead type based on plan price type
     const leadType =
       plan.data.priceType === PriceType.FIXED ? LeadType.WIP : LeadType.NEW;
