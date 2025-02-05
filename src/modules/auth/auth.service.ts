@@ -277,7 +277,7 @@ export class AuthService {
     await this.redisService.setOtp(email, otp);
 
     // Send OTP via email
-    // await this.mailService.sendPasswordResetEmail(email, otp);
+    await this.mailService.sendPasswordResetEmail(email, otp);
 
     return getSuccessResponse(
       { message: 'OTP sent successfully' },

@@ -538,7 +538,7 @@ export class LeadService {
       lead.type === LeadType.WIP &&
       updateStatusDto.status === WipLeadStatus.CLOSED
     ) {
-      lead.endDate = new Date().toUTCString();
+      lead.endDate = new Date().toISOString();
     }
 
     const previousStatus = lead.status;

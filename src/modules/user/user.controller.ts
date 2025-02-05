@@ -25,7 +25,11 @@ export class UserController {
   }
 
   @Patch('update-dob')
-  async updateDob(@ExtractUserId() userId: string, @Body('dob') dob: Date) {
-    return this.userService.updateDob(userId, dob);
+  async updateDob(
+    @ExtractUserId() userId: string,
+    @Body('dob') dob: Date,
+    @Body('anniversary') anniversary?: Date,
+  ) {
+    return this.userService.updateDob(userId, dob, anniversary);
   }
 }

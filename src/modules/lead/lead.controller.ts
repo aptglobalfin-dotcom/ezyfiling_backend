@@ -40,17 +40,14 @@ export class LeadController {
   async createLead(
     @ExtractUserId() userId: string,
     @Body() createLeadDto: CreateLeadDto,
-  ) {
-
-  
+  ) {;
     // Get plan details including amount
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
     );
-
     if (
-      plan.data.type == PriceType.LUMPSUM ||
-      plan.data.type == PriceType.NON_FIXED
+      plan.data.priceType == PriceType.LUMPSUM ||
+      plan.data.priceType == PriceType.NON_FIXED
     ) {
       return this.leadService.createLead(createLeadDto, userId);
     } else {
@@ -63,11 +60,14 @@ export class LeadController {
       };
       const order = await this.paymentService.createOrder(createOrderDto);
 
-      return getSuccessResponse({
-        orderId: order.id,
-        amount: order.amount,
-        currency: order.currency,
-      },HttpResponseMessage.CREATED)
+      return getSuccessResponse(
+        {
+          orderId: order.id,
+          amount: order.amount,
+          currency: order.currency,
+        },
+        HttpResponseMessage.CREATED,
+      );
     }
   }
 

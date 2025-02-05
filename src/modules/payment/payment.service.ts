@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -22,7 +26,7 @@ export class PaymentService {
     private configService: ConfigService,
     private readonly leadService: LeadService,
     private readonly invoiceGenerator: InvoiceGeneratorService,
-    private readonly attachmentService: AttachmentService
+    private readonly attachmentService: AttachmentService,
   ) {
     this.razorPayKeyId = this.configService.get<string>('razorPayKeyId');
     this.razorPayKeySecret =
@@ -45,7 +49,6 @@ export class PaymentService {
     };
 
     const order = await this.razorpay.orders.create(options);
-   
 
     await this.paymentModel.create({
       orderId: order.id,
@@ -59,12 +62,10 @@ export class PaymentService {
   }
 
   async handleWebhook(signature: string, webhookData: any) {
-    
     this.verifyWebhookSignature(signature, webhookData);
 
     const event = webhookData.event;
     const payment = webhookData.payload.payment.entity;
-   
 
     switch (event) {
       case 'payment.captured':
@@ -109,118 +110,127 @@ export class PaymentService {
       signature,
       webhookSecret,
     );
-    if(!isVerified){
+    if (!isVerified) {
       throw new UnauthorizedException('Invalid webhook signature');
     }
-
   }
 
-  async getPaymentHistory(userId: string, filters: {
-    status?: string,
-    sort?: 'latest' | 'oldest',
-    serviceId?: string
-  }) {
+  async getPaymentHistory(
+    userId: string,
+    filters: {
+      status?: string;
+      sort?: 'latest' | 'oldest';
+      serviceId?: string;
+    },
+  ) {
     const query: any = { userId };
-    
+
     if (filters.status) {
       query.status = filters.status;
     }
-  
+
     // Validate serviceId if provided
     if (filters.serviceId && !Types.ObjectId.isValid(filters.serviceId)) {
       throw new BadRequestException('Invalid service ID format');
     }
-  
-    let paymentQuery = this.paymentModel
-      .find(query)
-      .populate({
-        path: 'planId',
-        model: 'Plan',
-        populate: {
-          path: 'service',
-          model: 'Service'
-        }
-      });
-  
+
+    let paymentQuery = this.paymentModel.find(query).populate({
+      path: 'planId',
+      model: 'Plan',
+      populate: {
+        path: 'service',
+        model: 'Service',
+      },
+    });
+
     if (filters.serviceId) {
       paymentQuery = paymentQuery.populate({
         path: 'planId',
-        match: { 'service': new Types.ObjectId(filters.serviceId) }
+        match: { service: new Types.ObjectId(filters.serviceId) },
       });
     }
-  
+
     if (filters.sort) {
       const sortOrder = filters.sort === 'latest' ? -1 : 1;
       paymentQuery = paymentQuery.sort({ createdAt: sortOrder });
     }
-  
+
     const payments = await paymentQuery.exec();
-    return filters.serviceId ? payments.filter(payment => payment.planId) : payments;
+    return filters.serviceId
+      ? payments.filter((payment) => payment.planId)
+      : payments;
   }
-  
-  
+
   async verifyPayment(userId: string, verifyPaymentDto: VerifyPaymentDto) {
-   
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = verifyPaymentDto;
-  
-    const sign = razorpay_order_id + '|' + razorpay_payment_id;
-    const expectedSign = crypto
-      .createHmac('sha256', this.configService.get('RAZORPAY_KEY_SECRET'))
-      .update(sign.toString())
-      .digest('hex');
-  
-    if (expectedSign !== razorpay_signature) {
-      throw new UnauthorizedException('Invalid payment signature');
+    try {
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+        verifyPaymentDto;
+
+      const sign = razorpay_order_id + '|' + razorpay_payment_id;
+      const expectedSign = crypto
+        .createHmac('sha256', this.configService.get('RAZORPAY_KEY_SECRET'))
+        .update(sign.toString())
+        .digest('hex');
+
+      if (expectedSign !== razorpay_signature) {
+        throw new UnauthorizedException('Invalid payment signature');
+      }
+
+      const paymentDetails =
+        await this.razorpay.payments.fetch(razorpay_payment_id);
+
+      const payment = await this.paymentModel
+        .findOne({ orderId: razorpay_order_id })
+        .populate({
+          path: 'planId',
+          populate: {
+            path: 'service',
+          },
+        });
+
+      const invoicePdf = await this.invoiceGenerator.generateInvoice(payment);
+
+      const invoiceFile = {
+        buffer: invoicePdf,
+        originalname: `APT_Global_Invoice_${payment._id}.pdf`,
+        mimetype: 'application/pdf',
+        size: invoicePdf.length,
+      } as Express.Multer.File;
+
+      const uploadedInvoice = await this.attachmentService.uploadFiles(
+        [invoiceFile],
+        'invoice',
+        payment._id.toString(),
+      );
+
+      const updatedPayment = await this.paymentModel
+        .findByIdAndUpdate(
+          payment._id,
+          {
+            status: PaymentStatus.COMPLETED,
+            paymentId: razorpay_payment_id,
+            paymentMethod: paymentDetails.method,
+            metadata: verifyPaymentDto,
+            invoiceUrl: uploadedInvoice[0].fileUrl,
+          },
+          { new: true },
+        )
+        .populate('planId');
+
+      if (updatedPayment) {
+        await this.leadService.createLead(
+          {
+            planId: updatedPayment.planId._id.toString(),
+            payment_id: updatedPayment._id.toString(),
+          },
+          userId,
+        );
+      }
+
+      return { verified: true, payment: updatedPayment };
+    } catch (error) {
+      console.log('error :>> ', error);
+      throw new BadRequestException(error.message);
     }
-  
-    const paymentDetails = await this.razorpay.payments.fetch(razorpay_payment_id);
-  
-    const payment = await this.paymentModel.findOne({ orderId: razorpay_order_id })
-      .populate({
-        path: 'planId',
-        populate: {
-          path: 'service'
-        }
-      });
-  
-    const invoicePdf = await this.invoiceGenerator.generateInvoice(payment);
-    
-    const invoiceFile = {
-      buffer: invoicePdf,
-      originalname: `APT_Global_Invoice_${payment._id}.pdf`,
-      mimetype: 'application/pdf',
-      size: invoicePdf.length
-    } as Express.Multer.File;
-  
-    const uploadedInvoice = await this.attachmentService.uploadFiles(
-      [invoiceFile],
-      'invoice',
-      payment._id.toString()
-    );
-  
-    const updatedPayment = await this.paymentModel.findByIdAndUpdate(
-      payment._id,
-      {
-        status: PaymentStatus.COMPLETED,
-        paymentId: razorpay_payment_id,
-        paymentMethod: paymentDetails.method,
-        metadata: verifyPaymentDto,
-        invoiceUrl: uploadedInvoice[0].fileUrl
-      },
-      { new: true }
-    ).populate('planId');
-  
-    if (updatedPayment) {
-      await this.leadService.createLead({
-        planId: updatedPayment.planId._id.toString(),
-        payment_id: updatedPayment._id.toString()
-      }, userId);
-    }
-    
-  
-    return { verified: true, payment: updatedPayment };
-  } 
-
-
-
+  }
 }

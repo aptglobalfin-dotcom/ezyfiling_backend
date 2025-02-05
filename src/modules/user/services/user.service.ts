@@ -106,22 +106,26 @@ export class UserService {
     return users.map((user) => user._id);
   }
   async resetPassword(userId: string, hashedPassword: string) {
-      const user = await this.userModel.findById(userId);
-  
-      if (!user) {
-        throw new UnauthorizedException('User not found');
-      }
-  
-      user.password = hashedPassword;
-      await user.save();
-  
-      return getSuccessResponse(
-        { message: 'Password updated successfully' },
-        HttpResponseMessage.OK,
-      );
+    const user = await this.userModel.findById(userId);
+
+    if (!user) {
+      throw new UnauthorizedException('User not found');
     }
 
-  async updateDob(userId: string, dob: Date): Promise<any> {
+    user.password = hashedPassword;
+    await user.save();
+
+    return getSuccessResponse(
+      { message: 'Password updated successfully' },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  async updateDob(
+    userId: string,
+    dob?: Date,
+    anniversary?: Date,
+  ): Promise<any> {
     const user = await this.userModel.findById(userId);
 
     if (!user) {
@@ -129,11 +133,9 @@ export class UserService {
     }
 
     user.dob = dob;
+    user.anniversary = anniversary;
     await user.save();
 
-    return getSuccessResponse(
-      user,
-      HttpResponseMessage.OK
-    );  
-        }
+    return getSuccessResponse(user, HttpResponseMessage.OK);
+  }
 }
