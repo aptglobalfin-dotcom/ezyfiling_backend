@@ -569,7 +569,7 @@ export class LeadService {
     const timeline = await this.timelineModel
       .find({ lead: leadId })
       // .populate('performedBy', 'name email')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: 1 });
     return getSuccessResponse(timeline, HttpResponseMessage.OK);
   }
 

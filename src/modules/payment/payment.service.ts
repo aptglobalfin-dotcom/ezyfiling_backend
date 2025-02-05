@@ -187,6 +187,9 @@ export class PaymentService {
             path: 'service',
           },
         });
+      // console.log('payment :>> ', JSON.stringify(payment, null, 2));
+      payment.paymentId = razorpay_payment_id;
+      payment.paymentMethod = paymentDetails.method;
 
       const invoicePdf = await this.invoiceGenerator.generateInvoice(payment);
 
