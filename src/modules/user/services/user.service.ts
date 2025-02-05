@@ -132,8 +132,14 @@ export class UserService {
       throw new NotFoundException('User not found');
     }
 
-    user.dob = dob;
-    user.anniversary = anniversary;
+    if (dob) {
+      user.dob = dob;
+    }
+
+    if (anniversary) {
+      user.anniversary = anniversary;
+    }
+
     await user.save();
 
     return getSuccessResponse(user, HttpResponseMessage.OK);
