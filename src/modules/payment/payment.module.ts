@@ -6,15 +6,18 @@ import { PaymentService } from './payment.service';
 import { Payment, PaymentSchema } from './schemas/payment.schema';
 import { LeadModule } from '../lead/lead.module';
 import { ServiceModule } from '../service/service.module';
+import { InvoiceGeneratorService } from './services/invoice-generator.service';
+import { AttachmentModule } from '../attachment/attachment.module';
 @Module({
   imports: [
     ConfigModule,
     MongooseModule.forFeature([{ name: Payment.name, schema: PaymentSchema }]),
     forwardRef(() => LeadModule),
     forwardRef(() => ServiceModule),
+    AttachmentModule
   ],
   controllers: [PaymentController],
-  providers: [PaymentService],
+  providers: [PaymentService,InvoiceGeneratorService],
   exports: [PaymentService],
 })
 export class PaymentModule {}

@@ -1,4 +1,4 @@
-import { Controller, Get ,Post,Body } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch } from '@nestjs/common';
 import { UserService } from './services/user.service';
 import { ExtractUserId } from '../../common/decorators/extract-userid';
 import { hashPassword } from '../../utils/password/hash-password';
@@ -17,11 +17,15 @@ export class UserController {
 
   @Post('reset-password')
   async resetPassword(
-      @Body('newPassword') newPassword: string,
-      @ExtractUserId() userId: string,
-    ) {
-      const hashedPassword = await hashPassword(newPassword);
-      return this.userService.resetPassword(userId, hashedPassword);
-    }
- 
+    @Body('newPassword') newPassword: string,
+    @ExtractUserId() userId: string,
+  ) {
+    const hashedPassword = await hashPassword(newPassword);
+    return this.userService.resetPassword(userId, hashedPassword);
+  }
+
+  @Patch('update-dob')
+  async updateDob(@ExtractUserId() userId: string, @Body('dob') dob: Date) {
+    return this.userService.updateDob(userId, dob);
+  }
 }

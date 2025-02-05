@@ -120,4 +120,20 @@ export class UserService {
         HttpResponseMessage.OK,
       );
     }
+
+  async updateDob(userId: string, dob: Date): Promise<any> {
+    const user = await this.userModel.findById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    user.dob = dob;
+    await user.save();
+
+    return getSuccessResponse(
+      user,
+      HttpResponseMessage.OK
+    );  
+        }
 }

@@ -9,6 +9,11 @@ export class User extends Document {
   @Prop()
   fullName?: string;
 
+  @Prop({ default: null })
+  dob?: Date;
+
+
+
   // @Prop()
   // firstName?: string;
 

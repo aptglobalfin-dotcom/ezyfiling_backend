@@ -28,8 +28,13 @@ export class PaymentController {
   }
 
   @Get('history')
-  getPaymentHistory(@ExtractUserId() userId: string,@Query("status") status?:string) {
-    return this.paymentService.getPaymentHistory(userId,status);
+  getPaymentHistory(
+  @ExtractUserId() userId: string,
+  @Query("status") status?:string,
+  @Query("sort") sort?:'latest'|'oldest',
+  @Query('serviceId') serviceId?:string,
+) {
+    return this.paymentService.getPaymentHistory(userId,{status,sort,serviceId});
   }
   
   @Post('verify')

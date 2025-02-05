@@ -15,6 +15,9 @@ export class Payment {
   paymentId: string;
 
   @Prop()
+  invoiceUrl: string;
+
+  @Prop()
   paymentMethod: string;
 
   @Prop({ required: true })
