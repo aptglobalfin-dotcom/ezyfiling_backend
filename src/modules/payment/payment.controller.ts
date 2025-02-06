@@ -23,23 +23,28 @@ export class PaymentController {
     @Headers('x-razorpay-signature') signature: string,
     @Body() webhookData: any,
   ) {
-  
     return this.paymentService.handleWebhook(signature, webhookData);
   }
 
   @Get('history')
   getPaymentHistory(
-  @ExtractUserId() userId: string,
-  @Query("status") status?:string,
-  @Query("sort") sort?:'latest'|'oldest',
-  @Query('serviceId') serviceId?:string,
-) {
-    return this.paymentService.getPaymentHistory(userId,{status,sort,serviceId});
+    @ExtractUserId() userId: string,
+    @Query('status') status?: string,
+    @Query('sort') sort?: 'latest' | 'oldest',
+    @Query('serviceId') serviceId?: string,
+  ) {
+    return this.paymentService.getPaymentHistory(userId, {
+      status,
+      sort,
+      serviceId,
+    });
   }
-  
+
   @Post('verify')
-  verifyPayment(@ExtractUserId() userId: string,@Body() verifyPaymentDto: VerifyPaymentDto) {
-    return this.paymentService.verifyPayment(userId,verifyPaymentDto);
+  verifyPayment(
+    @ExtractUserId() userId: string,
+    @Body() verifyPaymentDto: VerifyPaymentDto,
+  ) {
+    return this.paymentService.verifyPayment(userId, verifyPaymentDto);
   }
- 
 }

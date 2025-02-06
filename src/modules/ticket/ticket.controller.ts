@@ -104,28 +104,6 @@ export class TicketController {
     return this.ticketService.getTicketLogs(ticketId, userId);
   }
 
-  // @Get()
-  // async getAllTickets(
-  //   @Query('status') status?: TicketStatus,
-  //   @Query('type') type?: string,
-  //   @Query('service') service?: string,
-  //   @Query('page') page?: number,
-  //   @Query('limit') limit?: number,
-  //   @Query('serviceIds') serviceIds?: string[],
-  //   @Query('ticketId') ticketId?: string,
-  //   @Query('sortOrder') sortOrder?: 'asc' | 'desc',
-  // ) {
-  //   return this.ticketService.getAllTickets({
-  //     status,
-  //     type,
-  //     service,
-  //     page,
-  //     limit,
-  //     serviceIds,
-  //     ticketId,
-  //     sortOrder,
-  //   });
-  // }
   @Get()
   async getAllTickets(@Query() filterDto: TicketFilterDto) {
     return this.ticketService.getAllTickets(filterDto);

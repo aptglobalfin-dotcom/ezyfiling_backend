@@ -40,11 +40,26 @@ export class LeadController {
   async createLead(
     @ExtractUserId() userId: string,
     @Body() createLeadDto: CreateLeadDto,
-  ) {;
+  ) {
     // Get plan details including amount
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
     );
+
+    let discountAmount = 0;
+    let finalAmount = plan.data.price;
+    let couponId = null;
+
+    if (createLeadDto.couponCode) {
+      const discount = await this.servicePlanService.getDiscountedPlanPrice(
+        createLeadDto.planId,
+        createLeadDto.couponCode,
+      );
+      discountAmount = discount.discountAmount;
+      finalAmount = discount.finalPrice;
+      couponId = discount.coupon._id;
+    }
+
     if (
       plan.data.priceType == PriceType.LUMPSUM ||
       plan.data.priceType == PriceType.NON_FIXED
@@ -53,10 +68,12 @@ export class LeadController {
     } else {
       // Create payment order with plan amount
       const createOrderDto = {
-        amount: plan.data.price,
+        amount: finalAmount,
         planId: createLeadDto.planId,
         userId: userId,
         currency: 'INR',
+        couponId: couponId,
+        discountAmount,
       };
       const order = await this.paymentService.createOrder(createOrderDto);
 
@@ -65,6 +82,7 @@ export class LeadController {
           orderId: order.id,
           amount: order.amount,
           currency: order.currency,
+          discountAmount: order.discountAmount,
         },
         HttpResponseMessage.CREATED,
       );

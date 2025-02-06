@@ -19,6 +19,9 @@ export class Coupon extends Document {
 
   @Prop({ type: Types.ObjectId, ref: Service.name, required: true })
   service: Types.ObjectId;
+
+  @Prop({ default: false })
+  used: boolean;
 }
 
 export const CouponSchema = SchemaFactory.createForClass(Coupon);

@@ -42,8 +42,6 @@ import { ServicePlanService } from '../service/services/service.service';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
 import { UserService } from '../user/services/user.service';
-import { create } from 'domain';
-
 
 @Injectable()
 export class LeadService {
@@ -80,7 +78,7 @@ export class LeadService {
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
     );
-   
+
     // Determine lead type based on plan price type
     const leadType =
       plan.data.priceType === PriceType.FIXED ? LeadType.WIP : LeadType.NEW;
@@ -102,7 +100,9 @@ export class LeadService {
         type: leadType,
         plan: new Types.ObjectId(createLeadDto.planId),
         leadNo: leadId,
-        payment: createLeadDto.payment_id? new Types.ObjectId(createLeadDto.payment_id): null,
+        payment: createLeadDto.payment_id
+          ? new Types.ObjectId(createLeadDto.payment_id)
+          : null,
         createdBy: new Types.ObjectId(userId),
         status:
           leadType === LeadType.WIP
@@ -205,14 +205,12 @@ export class LeadService {
     });
   }
 
- 
-
   async getLeads(filters: LeadFilterDto) {
     const matchStage: any = {};
 
     if (filters.leadType) {
-      matchStage.type= filters.leadType
-    };
+      matchStage.type = filters.leadType;
+    }
 
     // Enhanced search across multiple fields
     if (filters.search) {
@@ -378,21 +376,21 @@ export class LeadService {
         populate: {
           path: 'service',
           select: 'name description countries',
-          populate:{
+          populate: {
             path: 'countries',
             model: 'Country',
-            select: 'name'
-          }
+            select: 'name',
+          },
         },
-      }).lean();
+      })
+      .lean();
 
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
-  
 
     const leadWithDocumentCounts = {
-      ...lead, 
+      ...lead,
       documentProgress: {
         required: lead.plan?.requiredDocuments?.length || 0,
         uploaded: lead.documents?.length || 0,
@@ -403,9 +401,10 @@ export class LeadService {
             )
           : 0,
       },
-    };    
+    };
     return getSuccessResponse(leadWithDocumentCounts, HttpResponseMessage.OK);
-  }  async uploadDocuments(leadId: string, uploadDocsDto: UploadLeadDocsDto) {
+  }
+  async uploadDocuments(leadId: string, uploadDocsDto: UploadLeadDocsDto) {
     const lead = await this.leadModel.findById(leadId);
     if (!lead) {
       throw new NotFoundException('Lead not found');
@@ -689,11 +688,11 @@ export class LeadService {
           populate: {
             path: 'service',
             select: 'name description countries',
-            populate:{
+            populate: {
               path: 'countries',
               model: 'Country',
-              select: 'name'
-            }
+              select: 'name',
+            },
           },
         })
         .populate('createdBy', 'fullName email')

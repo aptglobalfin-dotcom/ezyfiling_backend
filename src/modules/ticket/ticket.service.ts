@@ -200,6 +200,15 @@ export class TicketService {
       query._id = new Types.ObjectId(filter.ticketId);
     }
 
+    // Add search query
+    if (filter.search) {
+      query.$or = [
+        { ticketNo: { $regex: filter.search, $options: 'i' } },
+        { 'createdBy.fullName': { $regex: filter.search, $options: 'i' } },
+        { 'assignedTo.name': { $regex: filter.search, $options: 'i' } },
+      ];
+    }
+
     const [tickets, total] = await Promise.all([
       this.ticketModel
         .find(query)

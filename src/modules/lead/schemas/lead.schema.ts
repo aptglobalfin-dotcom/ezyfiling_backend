@@ -18,17 +18,11 @@ export class Lead extends Document {
   @Prop({ required: true, type: Types.ObjectId, ref: 'Plan' })
   plan: Types.ObjectId;
 
-  // @Prop({ required: true, type: Types.ObjectId, ref: 'Service' })
-  // serviceId: Types.ObjectId;
-
   @Prop({ required: true, unique: true })
   leadNo: string;
 
   @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
   createdBy: Types.ObjectId;
-
-  //   @Prop({ required: true, type: Types.ObjectId, ref: 'Payment' })
-  //   paymentId: Types.ObjectId;
 
   @Prop({
     required: true,
@@ -54,5 +48,8 @@ export class Lead extends Document {
 
   @Prop({ type: String })
   endDate: string;
+
+  @Prop({ type: Types.ObjectId, ref: 'Coupon' })
+  coupon?: Types.ObjectId;
 }
 export const LeadSchema = SchemaFactory.createForClass(Lead);

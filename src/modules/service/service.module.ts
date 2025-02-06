@@ -28,6 +28,6 @@ import { CouponService } from './services/coupon.service';
   ],
   controllers: [ServiceController, CouponController],
   providers: [ServicePlanService, CouponService],
-  exports: [ServicePlanService],
+  exports: [ServicePlanService, CouponService],
 })
 export class ServiceModule {}

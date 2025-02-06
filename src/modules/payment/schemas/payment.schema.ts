@@ -7,7 +7,7 @@ export enum PaymentStatus {
 }
 
 @Schema({ timestamps: true })
-export class Payment {
+export class Payment extends Document {
   @Prop({ required: true })
   orderId: string;
 
@@ -37,5 +37,11 @@ export class Payment {
 
   @Prop({ type: Object })
   metadata: Record<string, any>;
+
+  @Prop({ type: Types.ObjectId, ref: 'Coupon' })
+  coupon?: Types.ObjectId;
+
+  @Prop()
+  discountAmount?: number;
 }
 export const PaymentSchema = SchemaFactory.createForClass(Payment);

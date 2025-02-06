@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const Razorpay = require('razorpay');
 import * as crypto from 'crypto';
 import { Payment, PaymentStatus } from './schemas/payment.schema';
@@ -14,6 +15,7 @@ import { VerifyPaymentDto } from './dto/verify-payment.dto';
 import { LeadService } from '../lead/lead.service';
 import { InvoiceGeneratorService } from './services/invoice-generator.service';
 import { AttachmentService } from '../attachment/attachment.service';
+import { CouponService } from '../service/services/coupon.service';
 @Injectable()
 export class PaymentService {
   private readonly razorpay: any;
@@ -27,6 +29,7 @@ export class PaymentService {
     private readonly leadService: LeadService,
     private readonly invoiceGenerator: InvoiceGeneratorService,
     private readonly attachmentService: AttachmentService,
+    private readonly couponService: CouponService,
   ) {
     this.razorPayKeyId = this.configService.get<string>('razorPayKeyId');
     this.razorPayKeySecret =
@@ -56,6 +59,10 @@ export class PaymentService {
       userId: createOrderDto.userId,
       planId: createOrderDto.planId,
       status: PaymentStatus.PENDING,
+      discountAmount: createOrderDto.discountAmount,
+      coupon: createOrderDto.couponId
+        ? new Types.ObjectId(createOrderDto.couponId)
+        : null,
     });
 
     return order;
@@ -80,7 +87,7 @@ export class PaymentService {
   }
 
   private async processSuccessfulPayment(paymentData: any) {
-    const payment = await this.paymentModel.findOneAndUpdate(
+    await this.paymentModel.findOneAndUpdate(
       { orderId: paymentData.order_id },
       {
         status: PaymentStatus.COMPLETED,
@@ -153,6 +160,8 @@ export class PaymentService {
     if (filters.sort) {
       const sortOrder = filters.sort === 'latest' ? -1 : 1;
       paymentQuery = paymentQuery.sort({ createdAt: sortOrder });
+    } else {
+      paymentQuery.sort({ createdAt: -1 });
     }
 
     const payments = await paymentQuery.exec();
@@ -187,25 +196,9 @@ export class PaymentService {
             path: 'service',
           },
         });
-      // console.log('payment :>> ', JSON.stringify(payment, null, 2));
-      payment.paymentId = razorpay_payment_id;
-      payment.paymentMethod = paymentDetails.method;
+      const couponId = payment.coupon;
 
-      const invoicePdf = await this.invoiceGenerator.generateInvoice(payment);
-
-      const invoiceFile = {
-        buffer: invoicePdf,
-        originalname: `APT_Global_Invoice_${payment._id}.pdf`,
-        mimetype: 'application/pdf',
-        size: invoicePdf.length,
-      } as Express.Multer.File;
-
-      const uploadedInvoice = await this.attachmentService.uploadFiles(
-        [invoiceFile],
-        'invoice',
-        payment._id.toString(),
-      );
-
+      // Update payment status immediately
       const updatedPayment = await this.paymentModel
         .findByIdAndUpdate(
           payment._id,
@@ -214,20 +207,68 @@ export class PaymentService {
             paymentId: razorpay_payment_id,
             paymentMethod: paymentDetails.method,
             metadata: verifyPaymentDto,
-            invoiceUrl: uploadedInvoice[0].fileUrl,
+            coupon: couponId,
           },
           { new: true },
         )
         .populate('planId');
 
       if (updatedPayment) {
+        // Create lead immediately
         await this.leadService.createLead(
           {
             planId: updatedPayment.planId._id.toString(),
             payment_id: updatedPayment._id.toString(),
+            couponId: couponId,
           },
           userId,
         );
+
+        // Mark the coupon as used
+        if (couponId) {
+          await this.couponService.markCouponAsUsed(couponId);
+        }
+
+        // Handle invoice generation in background with retry logic
+        const maxRetries = 3;
+        let attempt = 0;
+
+        const generateInvoice = async () => {
+          try {
+            const invoicePdf =
+              await this.invoiceGenerator.generateInvoice(updatedPayment);
+            const invoiceFile = {
+              buffer: invoicePdf,
+              originalname: `APT_Global_Invoice_${updatedPayment._id}.pdf`,
+              mimetype: 'application/pdf',
+              size: invoicePdf.length,
+            } as Express.Multer.File;
+
+            const uploadedInvoice = await this.attachmentService.uploadFiles(
+              [invoiceFile],
+              'invoice',
+              updatedPayment._id.toString(),
+            );
+
+            await this.paymentModel.findByIdAndUpdate(updatedPayment._id, {
+              invoiceUrl: uploadedInvoice[0].fileUrl,
+            });
+          } catch (error) {
+            console.error(
+              `Error generating invoice (attempt ${attempt + 1}):`,
+              error,
+            );
+            if (attempt < maxRetries) {
+              attempt++;
+              setTimeout(generateInvoice, 5 * 60 * 1000); // Retry after 5 minutes
+            } else {
+              console.error('Max retries reached for invoice generation.');
+              // Optionally, log this error to a monitoring service
+            }
+          }
+        };
+
+        setImmediate(generateInvoice);
       }
 
       return { verified: true, payment: updatedPayment };

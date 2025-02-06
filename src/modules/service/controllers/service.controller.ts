@@ -68,6 +68,14 @@ export class ServiceController {
     return this.servicePlanService.getPlanById(getPlanDto.planId);
   }
 
+  @Get('discounted-price')
+  async getDiscountedPlanPrice(
+    @Query('planId') planId: string,
+    @Query('couponCode') couponCode: string,
+  ) {
+    return this.servicePlanService.getDiscountedPlanPrice(planId, couponCode);
+  }
+
   @Public()
   @Get(':serviceType')
   async getServiceDetails(@Param('serviceType') serviceType: ServiceType) {

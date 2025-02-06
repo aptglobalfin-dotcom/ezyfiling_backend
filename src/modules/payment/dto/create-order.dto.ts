@@ -23,6 +23,14 @@ export class CreateOrderDto {
   @IsOptional()
   currency: string = 'INR';
 
+  @IsString()
+  @IsOptional()
+  couponId: string;
+
+  @IsNumber()
+  @IsOptional()
+  discountAmount: number;
+
   @IsOptional()
   @IsObject()
   metadata?: Record<string, any>;

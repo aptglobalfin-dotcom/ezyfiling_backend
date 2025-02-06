@@ -31,6 +31,7 @@ import { OrganizationUserService } from '../../organization/services/org-user.se
 import { UserType } from '../../lead/enums';
 import { LeadService } from '../../lead/lead.service';
 import { Types } from 'mongoose';
+import { CouponService } from './coupon.service';
 
 @Injectable()
 export class ServicePlanService {
@@ -43,6 +44,7 @@ export class ServicePlanService {
     private readonly orgUserService: OrganizationUserService,
     @Inject(forwardRef(() => LeadService))
     private readonly leadService: LeadService,
+    private readonly couponService: CouponService,
   ) {}
 
   async getServiceDetails(serviceType: ServiceType): Promise<IServiceResponse> {
@@ -675,5 +677,9 @@ export class ServicePlanService {
       .exec();
 
     return getSuccessResponse(services, HttpResponseMessage.OK);
+  }
+
+  async getDiscountedPlanPrice(planId: string, couponCode: string) {
+    return this.couponService.validateAndCalculateDiscount(planId, couponCode);
   }
 }
