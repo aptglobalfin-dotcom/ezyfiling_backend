@@ -4,7 +4,6 @@ import {
   IsDateString,
   IsEnum,
   IsMongoId,
-  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -77,4 +76,12 @@ export class LeadFilterDto {
   @IsNumber()
   @Min(1)
   limit?: number = 10;
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    return false;
+  })
+  @IsBoolean()
+  priority?: boolean = false;
 }

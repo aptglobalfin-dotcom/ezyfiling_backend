@@ -1,4 +1,9 @@
-import { PlanGroupType } from '../enums';
+import {
+  DocumentInputType,
+  PlanGroupType,
+  PlanType,
+  PriceType,
+} from '../enums';
 
 export interface IPlanGroupData {
   type: PlanGroupType;
@@ -9,4 +14,21 @@ export interface IPlanGroupData {
   subGroups?: IPlanGroupData[];
   questions?: any[]; // You can make this more specific based on your question type
   plans?: any[]; // You can make this more specific based on your plan type
+}
+
+export interface IPlanData {
+  name: string;
+  type: PlanType;
+  description: string;
+  price: number;
+  priceType: PriceType;
+  features: string[];
+  icon: string;
+  logic: string;
+  requiredDocuments: {
+    name: string;
+    inputType: DocumentInputType;
+    description?: string;
+    docLink?: string;
+  }[];
 }

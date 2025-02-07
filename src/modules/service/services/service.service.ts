@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { Service } from '../schemas/service.schema';
 import { PlanGroup } from '../schemas/plan-group.schema';
@@ -25,12 +25,11 @@ import { Question } from '../schemas/question.schema';
 import { IServiceResponse } from '../interfaces/service.interface';
 import { getSuccessResponse } from '../../../utils/response/success.response';
 import { HttpResponseMessage } from '../../../common/enums/http-response-message';
-import { IPlanGroupData } from '../interfaces/plan-group.interface';
+import { IPlanData, IPlanGroupData } from '../interfaces/plan-group.interface';
 import { Country } from '../schemas/country.schema';
 import { OrganizationUserService } from '../../organization/services/org-user.service';
 import { UserType } from '../../lead/enums';
 import { LeadService } from '../../lead/lead.service';
-import { Types } from 'mongoose';
 import { CouponService } from './coupon.service';
 
 @Injectable()
@@ -197,7 +196,7 @@ export class ServicePlanService {
             planGroup.id,
             service.id,
           );
-          planGroup.plans = planIds;
+          planGroup.plans = planIds as Types.ObjectId[];
 
           // // Add plans to service
           // console.log('planIds :>> ', planIds);
@@ -274,30 +273,6 @@ export class ServicePlanService {
     return questionIds;
   }
 
-  private async processPlans(
-    plans: any[],
-    planGroupId: string,
-    serviceId: string,
-  ) {
-    const planIds = await Promise.all(
-      plans.map((planData) =>
-        this.planModel.findOneAndUpdate(
-          {
-            name: planData.name,
-            planGroupId: planGroupId,
-          },
-          {
-            ...planData,
-            planGroupId: planGroupId,
-            service: new Types.ObjectId(serviceId),
-          },
-          { upsert: true, new: true },
-        ),
-      ),
-    );
-    return planIds.map((p) => p.id);
-  }
-
   private async processSubGroups(
     subGroups: any[],
     serviceId: string,
@@ -338,9 +313,9 @@ export class ServicePlanService {
         const planIds = await this.processPlans(
           subGroupData.plans,
           subGroup.id,
-          serviceId,
+          new Types.ObjectId(serviceId),
         );
-        subGroup.plans = planIds;
+        subGroup.plans = planIds as Types.ObjectId[];
         // Find and update the service to add these plans
         await this.serviceModel.findByIdAndUpdate(serviceId, {
           $addToSet: { plans: { $each: planIds } },
@@ -681,5 +656,40 @@ export class ServicePlanService {
 
   async getDiscountedPlanPrice(planId: string, couponCode: string) {
     return this.couponService.validateAndCalculateDiscount(planId, couponCode);
+  }
+
+  async processPlans(
+    plans: IPlanData[],
+    planGroupId: Types.ObjectId,
+    serviceId: Types.ObjectId,
+  ) {
+    const planIds = await Promise.all(
+      plans.map(async (planData) => {
+        const plan = await this.planModel.findOneAndUpdate(
+          { name: planData.name, planGroupId },
+          {
+            name: planData.name,
+            type: planData.type,
+            description: planData.description,
+            price: planData.price,
+            priceType: planData.priceType,
+            features: planData.features,
+            icon: planData.icon,
+            logic: planData.logic,
+            requiredDocuments: planData.requiredDocuments.map((doc) => ({
+              inputType: doc.inputType,
+              name: doc.name,
+              description: doc.description,
+              docLink: doc.docLink,
+            })),
+            service: serviceId,
+            planGroupId,
+          },
+          { upsert: true, new: true },
+        );
+        return plan._id;
+      }),
+    );
+    return planIds;
   }
 }

@@ -37,11 +37,13 @@ import {
   PlanType,
   PriceType,
   ServiceCode,
+  DocumentInputType,
 } from '../service/enums';
 import { ServicePlanService } from '../service/services/service.service';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
 import { UserService } from '../user/services/user.service';
+import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
 
 @Injectable()
 export class LeadService {
@@ -212,6 +214,10 @@ export class LeadService {
       matchStage.type = filters.leadType;
     }
 
+    if (filters.priority) {
+      matchStage.priority = filters.priority;
+    }
+
     // Enhanced search across multiple fields
     if (filters.search) {
       matchStage.$or = [
@@ -359,7 +365,7 @@ export class LeadService {
         model: 'LeadDocument',
         populate: [
           {
-            path: 'attachmentId',
+            path: 'attachments',
             model: 'Attachment',
             select: 'fileName fileUrl mimeType size',
           },
@@ -416,25 +422,37 @@ export class LeadService {
         this.leadDocumentModel.findOneAndUpdate(
           {
             leadId: leadId,
-            documentType: doc.documentType,
+            name: doc.name,
           },
           {
             $set: {
+              name: doc.name,
               status: DocumentStatus.PENDING,
-              attachmentId: new Types.ObjectId(doc.attachmentId),
+              inputType: doc.inputType,
+              ...(doc.inputType === DocumentInputType.FILE && {
+                attachments: doc.attachmentIds?.map(
+                  (id) => new Types.ObjectId(id),
+                ),
+              }),
+              ...(doc.inputType === DocumentInputType.TEXT && {
+                textValue: doc.textValue,
+              }),
+              ...(doc.inputType === DocumentInputType.RELEVANT && {
+                downloaded: doc.downloaded,
+              }),
               isVerified: false,
             },
           },
-          { upsert: true, new: true },
+          { upsert: true, new: true, setDefaultsOnInsert: true },
         ),
       ),
     );
 
-    // Get existing documents that don't match the uploaded docTypes
+    // Get existing documents that don't match the uploaded document names
     const existingDocs = await this.leadDocumentModel.find({
       leadId: leadId,
-      documentType: {
-        $nin: uploadDocsDto.documents.map((d) => d.documentType),
+      name: {
+        $nin: uploadDocsDto.documents.map((d) => d.name),
       },
     });
 
@@ -461,7 +479,7 @@ export class LeadService {
       performedByType: UserType.USER,
       metadata: {
         documentCount: newDocuments.length,
-        documentTypes: uploadDocsDto.documents.map((d) => d.documentType),
+        names: uploadDocsDto.documents.map((d) => d.name),
       },
     });
 
@@ -503,8 +521,7 @@ export class LeadService {
       performedBy: new Types.ObjectId(userId),
       performedByType: UserType.USER,
       metadata: {
-        documentType: document.documentType,
-        documentName: document.documentName,
+        name: document.name,
         remarks: verifyDocumentDto.remarks,
       },
     });
@@ -556,6 +573,21 @@ export class LeadService {
         comment: updateStatusDto.comment,
       },
     });
+
+    return this.getLeadById(leadId);
+  }
+
+  async updateLeadPriority(
+    leadId: string,
+    updatePriorityDto: UpdateLeadPriorityDto,
+  ) {
+    const lead = await this.leadModel.findById(leadId);
+    if (!lead) {
+      throw new NotFoundException('Lead not found');
+    }
+
+    lead.priority = updatePriorityDto.priority;
+    await lead.save();
 
     return this.getLeadById(leadId);
   }

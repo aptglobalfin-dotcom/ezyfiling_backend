@@ -51,5 +51,8 @@ export class Lead extends Document {
 
   @Prop({ type: Types.ObjectId, ref: 'Coupon' })
   coupon?: Types.ObjectId;
+
+  @Prop({ type: Boolean, default: false })
+  priority: boolean;
 }
 export const LeadSchema = SchemaFactory.createForClass(Lead);

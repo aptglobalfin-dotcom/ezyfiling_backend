@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import { PlanType, PlanName, PriceType } from '../enums';
-import { DocumentType } from '../enums';
+import { DocumentInputType } from '../enums';
 
 @Schema({ timestamps: true })
 export class Plan extends Document {
@@ -29,8 +29,26 @@ export class Plan extends Document {
   @Prop({ required: true })
   logic: string;
 
-  @Prop({ type: [{ type: String, enum: DocumentType }], required: true })
-  requiredDocuments: DocumentType[];
+  @Prop({
+    type: [
+      {
+        type: {
+          inputType: { type: String, enum: DocumentInputType, required: true },
+          name: { type: String, required: true },
+          description: { type: String, required: false },
+          docLink: { type: String, required: false }, // Only for RELEVANT type
+        },
+        required: true,
+      },
+    ],
+    required: true,
+  })
+  requiredDocuments: {
+    inputType: DocumentInputType;
+    name: { type: string; required: true; unique: true };
+    description?: string;
+    docLink?: string;
+  }[];
 
   @Prop({ type: Types.ObjectId, ref: 'Service', required: true })
   service: Types.ObjectId;

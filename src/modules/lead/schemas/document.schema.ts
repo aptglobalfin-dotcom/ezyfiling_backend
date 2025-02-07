@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import { DocumentStatus, LeadType } from '../enums';
-
+import { DocumentInputType } from '../../service/enums';
 @Schema({ timestamps: true })
 export class LeadDocument extends Document {
   @Prop({ required: true, type: Types.ObjectId, ref: 'Lead' })
@@ -15,10 +15,7 @@ export class LeadDocument extends Document {
   tag: LeadType;
 
   @Prop()
-  documentType: string;
-
-  @Prop()
-  documentName: string;
+  name: string;
 
   @Prop({ type: Types.ObjectId, ref: 'Attachment' })
   attachmentId: Types.ObjectId;
@@ -34,6 +31,22 @@ export class LeadDocument extends Document {
 
   @Prop()
   remarks: string;
+
+  @Prop({
+    type: String,
+    enum: DocumentInputType,
+    required: true,
+  })
+  inputType: DocumentInputType;
+
+  @Prop() // For TEXT type
+  textValue?: string;
+
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Attachment' }] }) // For FILE type
+  attachments?: Types.ObjectId[];
+
+  @Prop() // For RELEVANT type
+  downloaded?: boolean;
 }
 
 export const LeadDocumentSchema = SchemaFactory.createForClass(LeadDocument);

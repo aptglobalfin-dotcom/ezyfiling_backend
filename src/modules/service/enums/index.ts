@@ -203,3 +203,9 @@ export enum CouponType {
   FLAT = 'FLAT',
   PERCENTAGE = 'PERCENTAGE',
 }
+
+export enum DocumentInputType {
+  FILE = 'FILE',
+  TEXT = 'TEXT',
+  RELEVANT = 'RELEVANT',
+}

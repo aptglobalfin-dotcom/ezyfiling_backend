@@ -13,6 +13,7 @@ import {
 } from '../enums';
 
 import { DocumentType } from '../enums';
+import { PLAN_DOCUMENTS } from './plan-documents';
 
 export const seedData = {
   services: [
@@ -110,7 +111,6 @@ export const seedData = {
                   ],
                 },
               ],
-
               plans: [
                 {
                   name: PlanName.BUSINESS_REGULAR,
@@ -160,12 +160,7 @@ export const seedData = {
                   ],
                   icon: 'complex-icon.svg',
                   logic: `${QuestionId.INCOME_FOREIGN}:${AnswerOption.YES}`,
-                  requiredDocuments: [
-                    DocumentType.PASSPORT,
-                    DocumentType.PAN_CARD,
-                    DocumentType.BANK_STATEMENT,
-                    DocumentType.FORM_16,
-                  ],
+                  requiredDocuments: PLAN_DOCUMENTS.FOREIGN_INCOME_AND_ASSETS,
                 },
                 {
                   name: PlanName.CAPITAL_GAINS,
@@ -188,7 +183,6 @@ export const seedData = {
                     DocumentType.BANK_STATEMENT,
                   ],
                 },
-
                 {
                   name: PlanName.INCOME_BELOW_50L,
                   type: PlanType.SIMPLE,
@@ -198,11 +192,7 @@ export const seedData = {
                   features: ['Basic Filing', 'Email Support'],
                   icon: 'basic-icon.svg',
                   logic: `${QuestionId.INCOME_ABOVE_50L}:${AnswerOption.NO},${QuestionId.INCOME_SALARY}:${AnswerOption.YES}|${QuestionId.INCOME_RENTAL}:${AnswerOption.YES}|${QuestionId.INCOME_OTHER}:${AnswerOption.YES}`,
-                  requiredDocuments: [
-                    DocumentType.AADHAAR,
-                    DocumentType.PAN_CARD,
-                    DocumentType.FORM_16,
-                  ],
+                  requiredDocuments: PLAN_DOCUMENTS.INCOME_BELOW_50L,
                 },
                 {
                   name: PlanName.INCOME_ABOVE_50L,
@@ -217,12 +207,7 @@ export const seedData = {
                   ],
                   icon: 'premium-icon.svg',
                   logic: `${QuestionId.INCOME_ABOVE_50L}:${AnswerOption.YES},${QuestionId.INCOME_SALARY}:${AnswerOption.YES}|${QuestionId.INCOME_RENTAL}:${AnswerOption.YES}|${QuestionId.INCOME_OTHER}:${AnswerOption.YES}`,
-                  requiredDocuments: [
-                    DocumentType.AADHAAR,
-                    DocumentType.PAN_CARD,
-                    DocumentType.FORM_16,
-                    DocumentType.BANK_STATEMENT,
-                  ],
+                  requiredDocuments: PLAN_DOCUMENTS.INCOME_ABOVE_50L,
                 },
               ],
             },
@@ -360,10 +345,7 @@ export const seedData = {
                   features: ['Simple Tax Calculation', 'Email Support'],
                   icon: 'advance-tax-basic-icon.svg',
                   logic: '',
-                  requiredDocuments: [
-                    DocumentType.PAN_CARD,
-                    DocumentType.FORM_16,
-                  ],
+                  requiredDocuments: PLAN_DOCUMENTS.ADVANCE_TAX_BASIC,
                 },
               ],
             },
@@ -383,11 +365,7 @@ export const seedData = {
                   features: ['Advanced Tax Calculation', 'Expert Support'],
                   icon: 'advance-tax-advanced-icon.svg',
                   logic: '',
-                  requiredDocuments: [
-                    DocumentType.PAN_CARD,
-                    DocumentType.FORM_16,
-                    DocumentType.BANK_STATEMENT,
-                  ],
+                  requiredDocuments: PLAN_DOCUMENTS.ADVANCE_TAX_ADVANCED,
                 },
               ],
             },

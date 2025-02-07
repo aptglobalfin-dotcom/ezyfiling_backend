@@ -5,8 +5,11 @@ import {
   IsString,
   IsMongoId,
   IsEnum,
+  IsOptional,
+  IsBoolean,
+  IsNotEmpty,
 } from 'class-validator';
-import { DocumentType } from '../../../modules/service/enums';
+import { DocumentInputType } from '../../../modules/service/enums';
 
 export class UploadLeadDocsDto {
   @IsArray()
@@ -17,9 +20,23 @@ export class UploadLeadDocsDto {
 
 export class LeadDocumentDto {
   @IsString()
-  @IsEnum(DocumentType)
-  documentType: DocumentType;
+  @IsNotEmpty()
+  name: string;
 
-  @IsMongoId()
-  attachmentId: string;
+  @IsString()
+  @IsNotEmpty()
+  @IsEnum(DocumentInputType)
+  inputType: DocumentInputType;
+
+  @IsMongoId({ each: true })
+  @IsOptional()
+  attachmentIds?: string[]; // For FILE type
+
+  @IsString()
+  @IsOptional()
+  textValue?: string; // For TEXT type
+
+  @IsBoolean()
+  @IsOptional()
+  downloaded?: boolean; // For RELEVANT type
 }

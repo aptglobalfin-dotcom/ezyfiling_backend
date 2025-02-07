@@ -23,6 +23,7 @@ import { ServicePlanService } from '../service/services/service.service';
 import { PriceType } from '../service/enums';
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
+import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
 
 @Controller({
   version: '1',
@@ -143,6 +144,15 @@ export class LeadController {
     @Body() updateStatusDto: UpdateLeadStatusDto,
   ) {
     return this.leadService.updateLeadStatus(leadId, updateStatusDto);
+  }
+
+  // Update lead status
+  @Patch(':id/priority')
+  updateLeadPriority(
+    @Param('id') leadId: string,
+    @Body() updateStatusDto: UpdateLeadPriorityDto,
+  ) {
+    return this.leadService.updateLeadPriority(leadId, updateStatusDto);
   }
 
   // Reassign lead
