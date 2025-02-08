@@ -425,6 +425,11 @@ export class ServicePlanService {
         select: 'name code identifier',
       })
       .populate({
+        path: 'plans',
+        model: 'Plan',
+        select: 'name description price features icon logic type notes',
+      })
+      .populate({
         path: 'planGroups',
         model: 'PlanGroup',
         match: { parentGroup: { $exists: false } }, // Get only top-level groups
