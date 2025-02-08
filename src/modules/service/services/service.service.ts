@@ -55,20 +55,32 @@ export class ServicePlanService {
         select: 'name code identifier',
       })
       .populate({
+        path: 'plans',
+        model: 'Plan',
+        select: 'name description price features icon logic type notes',
+      })
+      .populate({
         path: 'planGroups',
         model: 'PlanGroup',
         match: { parentGroup: { $exists: false } }, // Get only top-level groups
-        populate: {
-          path: 'subGroups',
-          model: 'PlanGroup',
-          populate: [
-            {
-              path: 'subGroups', // Nested subgroups if needed
-              model: 'PlanGroup',
-              select: 'name description price type',
-            },
-          ],
-        },
+        populate: [
+          {
+            path: 'subGroups',
+            model: 'PlanGroup',
+            populate: [
+              {
+                path: 'subGroups', // Nested subgroups if needed
+                model: 'PlanGroup',
+                select: 'name description price type',
+              },
+              {
+                path: 'plans',
+                model: 'Plan',
+                select: 'name description price features icon logic type notes',
+              },
+            ],
+          },
+        ],
       })
       .exec();
 
@@ -108,31 +120,48 @@ export class ServicePlanService {
       name: service.name,
       description: service.description,
       countries: service.countries,
-      planGroups: service.planGroups.map((group) => ({
-        id: group._id,
-        name: group.name,
-        description: group.description,
-        price: group.price,
-        questions: group.questions,
-        plans: group.plans,
-        subGroups: group.subGroups?.map((subGroup) => ({
-          id: subGroup._id,
-          name: subGroup.name,
-          description: subGroup.description,
-          price: subGroup.price,
-          features: subGroup.features,
-          questions: subGroup.questions,
-          plans: subGroup.plans,
-        })),
-      })),
+      plans:
+        service?.directPlan === true
+          ? service.plans?.map((plan) => ({
+              id: plan._id,
+              name: plan.name,
+              description: plan.description,
+              price: plan.price,
+              features: plan.features,
+              notes: plan.notes,
+              priceType: plan.priceType,
+              type: plan.type,
+              icon: plan.icon,
+              logic: plan.logic,
+              requiredDocuments: plan.requiredDocuments,
+            })) || []
+          : [],
+      planGroups:
+        service.planGroups?.map((group) => ({
+          id: group._id,
+          name: group.name,
+          description: group.description,
+          price: group.price,
+          questions: group.questions,
+          plans: group.plans,
+          subGroups: group.subGroups?.map((subGroup) => ({
+            id: subGroup._id,
+            name: subGroup.name,
+            description: subGroup.description,
+            price: subGroup.price,
+            features: subGroup.features,
+            questions: subGroup.questions,
+            plans: subGroup.plans,
+          })),
+        })) || [],
     };
   }
 
   async seedData() {
-    for (const serviceData of seedData.services) {
+    for (const serviceData of seedData?.services || []) {
       // Find or create countries first
       const countryIds = await Promise.all(
-        serviceData.countries.map(async (countryId) => {
+        (serviceData.countries || []).map(async (countryId) => {
           const country = await this.countryModel.findOneAndUpdate(
             { identifier: countryId },
             {
@@ -146,32 +175,51 @@ export class ServicePlanService {
           return country._id;
         }),
       );
+
       const service = await this.serviceModel.findOneAndUpdate(
         { name: serviceData.name },
         {
           name: serviceData.name,
           description: serviceData.description,
-          countries: countryIds, // Link countries to service
+          countries: countryIds,
+          plans: [], // Initialize plans array
+          planGroups: [], // Initialize planGroups array
         },
         { upsert: true, new: true },
       );
 
-      for (const groupData of serviceData.planGroups as IPlanGroupData[]) {
+      // Process direct plans if they exist
+      if (serviceData.plans && serviceData.plans.length > 0) {
+        const planIds = await this.processPlans(
+          serviceData.plans as IPlanData[],
+          null, // No plan group for direct plans
+          service.id,
+        );
+        service.directPlan = true;
+        service.plans = planIds as Types.ObjectId[];
+      }
+
+      // Process plan groups
+      for (const groupData of (serviceData?.planGroups ||
+        []) as IPlanGroupData[]) {
         const planGroup = await this.planGroupModel.findOneAndUpdate(
           { type: groupData.type, serviceId: service._id },
           {
             name: groupData.name,
             description: groupData.description,
-            features: groupData.features,
+            features: groupData.features || [],
             price: groupData.price,
             type: groupData.type,
             serviceId: service._id,
+            subGroups: [],
+            questions: [],
+            plans: [],
           },
           { upsert: true, new: true },
         );
 
-        // Handle subGroups if they exist
-        if (groupData.subGroups && groupData.subGroups.length > 0) {
+        // Process subgroups
+        if (groupData?.subGroups && groupData.subGroups.length > 0) {
           const subGroupIds = await this.processSubGroups(
             groupData.subGroups,
             service.id,
@@ -180,37 +228,35 @@ export class ServicePlanService {
           planGroup.subGroups = subGroupIds;
         }
 
-        // Handle direct questions if they exist
-        if (groupData.questions && groupData.questions.length > 0) {
+        // Process questions
+        if (groupData?.questions && groupData.questions.length > 0) {
           const questionIds = await this.processQuestions(
             groupData.questions,
-            planGroup.id,
+            planGroup._id.toString(),
           );
           planGroup.questions = questionIds;
         }
 
-        // Handle direct plans if they exist
-        if (groupData.plans && groupData.plans.length > 0) {
+        // Process plans
+        if (groupData?.plans && groupData.plans.length > 0) {
           const planIds = await this.processPlans(
             groupData.plans,
-            planGroup.id,
-            service.id,
+            planGroup._id as Types.ObjectId,
+            service._id as Types.ObjectId,
           );
           planGroup.plans = planIds as Types.ObjectId[];
-
-          // // Add plans to service
-          // console.log('planIds :>> ', planIds);
-          // service.planIds.push(...planIds);
         }
 
         await planGroup.save();
 
-        if (!service.planGroups.includes(planGroup.id)) {
-          service.planGroups.push(planGroup.id);
+        if (!service.planGroups.includes(planGroup._id as Types.ObjectId)) {
+          service.planGroups.push(planGroup._id as Types.ObjectId);
         }
       }
+
       await service.save();
     }
+
     return {
       message: 'Data seeded successfully',
       stats: {
@@ -674,9 +720,10 @@ export class ServicePlanService {
             price: planData.price,
             priceType: planData.priceType,
             features: planData.features,
+            notes: planData.notes,
             icon: planData.icon,
             logic: planData.logic,
-            requiredDocuments: planData.requiredDocuments.map((doc) => ({
+            requiredDocuments: planData?.requiredDocuments?.map((doc) => ({
               inputType: doc.inputType,
               name: doc.name,
               description: doc.description,
@@ -687,6 +734,12 @@ export class ServicePlanService {
           },
           { upsert: true, new: true },
         );
+
+        // Update the service to include this plan
+        // await this.serviceModel.findByIdAndUpdate(serviceId, {
+        //   $addToSet: { plans: plan._id },
+        // });
+
         return plan._id;
       }),
     );

@@ -294,5 +294,101 @@ export const PLAN_DOCUMENTS = {
       description: 'Upload all TDS certificates received',
     },
   ],
+  [PlanName.COMPANY_FORMATION]: [
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Aadhar Card',
+      description: 'Aadhar card of all directors',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'PAN Card',
+      description: 'PAN card of all directors',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Identity Proof',
+      description: 'Identity proof of each director',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Registered Office Address',
+      description: 'Proof of registered office address',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Address Proof',
+      description: 'Address proof of all directors',
+    },
+    {
+      inputType: DocumentInputType.TEXT,
+      name: 'Business of the Company',
+      description: 'Nature of business activities',
+    },
+    {
+      inputType: DocumentInputType.TEXT,
+      name: "Director's Occupation",
+      description: 'Occupation of all directors',
+    },
+    {
+      inputType: DocumentInputType.TEXT,
+      name: 'Place of Birth',
+      description: 'Place of birth of all directors',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Digital Signature Certificate',
+      description: 'DSC of all directors',
+    },
+    {
+      inputType: DocumentInputType.TEXT,
+      name: 'Email ID',
+      description: 'Email ID of all directors',
+    },
+    {
+      inputType: DocumentInputType.TEXT,
+      name: 'Phone Number',
+      description: 'Phone number of all directors',
+    },
+    {
+      inputType: DocumentInputType.TEXT,
+      name: 'Educational Qualifications',
+      description: 'Educational qualifications of all directors',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Passport Size Photos',
+      description: 'Recent passport size photos of all directors',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Authorized Signatory Details',
+      description: 'Details of authorized signatory',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Bank Name',
+      description: 'Bank name for account opening',
+    },
+    {
+      inputType: DocumentInputType.FILE,
+      name: 'Specimen Signature Card',
+      description: 'Specimen signature card',
+    },
+    {
+      inputType: DocumentInputType.RELEVANT,
+      name: 'Capital Structure',
+      description: 'Capital structure and shareholding details',
+      docLink:
+        'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511630-List_of_Directors.xlsx',
+    },
+    {
+      inputType: DocumentInputType.RELEVANT,
+      name: 'List of Directors',
+      docLink:
+        'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511632-Capital_Structure_and_Shareholding.xlsx',
+      description: 'Complete list of directors',
+    },
+  ],
   // Add more plans as needed
 };

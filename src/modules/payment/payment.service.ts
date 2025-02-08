@@ -154,6 +154,10 @@ export class PaymentService {
       paymentQuery = paymentQuery.populate({
         path: 'planId',
         match: { service: new Types.ObjectId(filters.serviceId) },
+        populate: {
+          path: 'service',
+          model: 'Service',
+        },
       });
     }
 

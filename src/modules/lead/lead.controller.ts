@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -110,6 +111,11 @@ export class LeadController {
       verifyDocumentDto,
       userId,
     );
+  }
+
+  @Delete('documents/:documentId')
+  deleteDocument(@Param('documentId') documentId: string) {
+    return this.leadService.deleteDocument(documentId);
   }
 
   @Post(':id/chat')

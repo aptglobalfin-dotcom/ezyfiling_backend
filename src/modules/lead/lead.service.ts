@@ -415,11 +415,22 @@ export class LeadService {
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
+    for (const doc of uploadDocsDto.documents) {
+      if (
+        doc.inputType === DocumentInputType.TEXT &&
+        doc.attachmentIds?.length
+      ) {
+        throw new BadRequestException('Text documents cannot have attachments');
+      }
+      if (doc.inputType === DocumentInputType.FILE && doc.textValue) {
+        throw new BadRequestException('File documents cannot have text values');
+      }
+    }
 
     // Create or update lead documents in a single batch
     const newDocuments = await Promise.all(
-      uploadDocsDto.documents.map((doc) =>
-        this.leadDocumentModel.findOneAndUpdate(
+      uploadDocsDto.documents.map((doc) => {
+        return this.leadDocumentModel.findOneAndUpdate(
           {
             leadId: leadId,
             name: doc.name,
@@ -438,14 +449,16 @@ export class LeadService {
                 textValue: doc.textValue,
               }),
               ...(doc.inputType === DocumentInputType.RELEVANT && {
-                downloaded: doc.downloaded,
+                attachments: doc.attachmentIds?.map(
+                  (id) => new Types.ObjectId(id),
+                ),
               }),
               isVerified: false,
             },
           },
           { upsert: true, new: true, setDefaultsOnInsert: true },
-        ),
-      ),
+        );
+      }),
     );
 
     // Get existing documents that don't match the uploaded document names
@@ -484,6 +497,27 @@ export class LeadService {
     });
 
     return getSuccessResponse(savedLead, HttpResponseMessage.OK);
+  }
+
+  async deleteDocument(documentId: string) {
+    const document = await this.leadDocumentModel.findById(documentId);
+    if (!document) {
+      throw new NotFoundException('Document not found');
+    }
+
+    await this.leadDocumentModel.findByIdAndDelete({
+      _id: documentId,
+    });
+
+    // Remove the deleted document ID from the lead's documents array
+    await this.leadModel.findByIdAndUpdate(document.leadId, {
+      $pull: { documents: new Types.ObjectId(documentId) },
+    });
+
+    return getSuccessResponse(
+      { message: 'Document deleted successfully' },
+      HttpResponseMessage.OK,
+    );
   }
 
   async verifyDocument(

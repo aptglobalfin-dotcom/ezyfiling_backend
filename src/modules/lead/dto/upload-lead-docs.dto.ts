@@ -6,7 +6,6 @@ import {
   IsMongoId,
   IsEnum,
   IsOptional,
-  IsBoolean,
   IsNotEmpty,
 } from 'class-validator';
 import { DocumentInputType } from '../../../modules/service/enums';
@@ -35,8 +34,4 @@ export class LeadDocumentDto {
   @IsString()
   @IsOptional()
   textValue?: string; // For TEXT type
-
-  @IsBoolean()
-  @IsOptional()
-  downloaded?: boolean; // For RELEVANT type
 }

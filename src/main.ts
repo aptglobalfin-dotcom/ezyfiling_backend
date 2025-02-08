@@ -14,7 +14,7 @@ async function bootstrap() {
   app.use(helmet());
 
   // Enable ValidationPipe globally for request validation
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
 
   // Set a global prefix for all routes, excluding the root and health check routes
   // Set global prefix for all routes

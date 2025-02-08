@@ -23,6 +23,7 @@ export interface IPlanData {
   price: number;
   priceType: PriceType;
   features: string[];
+  notes: string[];
   icon: string;
   logic: string;
   requiredDocuments: {

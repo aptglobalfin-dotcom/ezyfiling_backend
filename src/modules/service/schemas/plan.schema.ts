@@ -55,6 +55,9 @@ export class Plan extends Document {
 
   @Prop({ type: Types.ObjectId, ref: 'PlanGroup', required: true })
   planGroupId: Types.ObjectId;
+
+  @Prop({ type: [String], required: false })
+  notes: string[];
 }
 
 export const PlanSchema = SchemaFactory.createForClass(Plan);

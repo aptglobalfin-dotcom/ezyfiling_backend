@@ -4,6 +4,7 @@ export interface IServiceResponse {
   description: string;
   countries: any[];
   planGroups: IPlanGroupResponse[];
+  plans: IPlanResponse[];
 }
 
 export interface IPlanGroupResponse {
@@ -31,4 +32,5 @@ export interface IPlanResponse {
   price: number;
   features: string[];
   icon: string;
+  notes: string[];
 }
