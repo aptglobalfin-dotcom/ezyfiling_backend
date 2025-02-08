@@ -193,7 +193,7 @@ export class ServicePlanService {
         const planIds = await this.processPlans(
           serviceData.plans as IPlanData[],
           null, // No plan group for direct plans
-          service.id,
+          new Types.ObjectId(service.id),
         );
         service.directPlan = true;
         service.plans = planIds as Types.ObjectId[];
@@ -734,7 +734,7 @@ export class ServicePlanService {
               description: doc.description,
               docLink: doc.docLink,
             })),
-            service: serviceId,
+            service: new Types.ObjectId(serviceId),
             planGroupId,
           },
           { upsert: true, new: true },

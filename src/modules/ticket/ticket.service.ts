@@ -498,7 +498,7 @@ export class TicketService {
 
     const ticketLogs = await this.ticketLogModel
       .find({ ticketId: new Types.ObjectId(ticketId) })
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: 1 })
       .populate('performedBy', 'fullName email')
       .populate({
         path: 'newState.assignedTo',

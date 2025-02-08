@@ -280,7 +280,7 @@ export class LeadService {
           as: 'plan',
         },
       },
-      { $unwind: '$plan' },
+      { $unwind: { path: '$plan', preserveNullAndEmptyArrays: true } },
     ];
 
     // Service filter
@@ -711,7 +711,7 @@ export class LeadService {
     const chats = await this.leadChatModel
       .find({ leadId: new Types.ObjectId(leadId) })
       .sort({ createdAt: 1 })
-      .populate('senderId', 'name email')
+      .populate('senderId', 'name email fullName')
       .populate({
         path: 'attachments',
         model: 'Attachment',
