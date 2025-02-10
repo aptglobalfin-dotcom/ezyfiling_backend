@@ -723,6 +723,7 @@ export class ServicePlanService {
             type: planData.type,
             description: planData.description,
             price: planData.price,
+            per_hour: planData.per_hour || false,
             priceType: planData.priceType,
             features: planData.features,
             notes: planData.notes,

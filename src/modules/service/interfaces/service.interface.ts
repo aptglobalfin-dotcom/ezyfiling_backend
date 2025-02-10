@@ -30,6 +30,7 @@ export interface IPlanResponse {
   name: string;
   description: string;
   price: number;
+  per_hour?: boolean;
   features: string[];
   icon: string;
   notes: string[];

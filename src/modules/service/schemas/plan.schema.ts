@@ -11,6 +11,9 @@ export class Plan extends Document {
   @Prop({ type: String, enum: PlanType, required: true })
   type: PlanType;
 
+  @Prop({ default: false })
+  per_hour: boolean;
+
   @Prop({ required: true })
   description: string;
 

@@ -14,10 +14,10 @@ import { AttachmentModule } from '../attachment/attachment.module';
     MongooseModule.forFeature([{ name: Payment.name, schema: PaymentSchema }]),
     forwardRef(() => LeadModule),
     forwardRef(() => ServiceModule),
-    AttachmentModule
+    AttachmentModule,
   ],
   controllers: [PaymentController],
-  providers: [PaymentService,InvoiceGeneratorService],
+  providers: [PaymentService, InvoiceGeneratorService],
   exports: [PaymentService],
 })
 export class PaymentModule {}

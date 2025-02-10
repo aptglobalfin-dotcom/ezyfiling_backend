@@ -409,7 +409,7 @@ export class TicketService {
     const chat = await this.chatModel
       .find({ ticketId: new Types.ObjectId(ticketId) })
       .sort({ createdAt: 1 })
-      .populate('senderId', 'fullName email')
+      .populate('senderId', 'fullName email name')
       .populate({
         path: 'attachments',
         model: 'Attachment',

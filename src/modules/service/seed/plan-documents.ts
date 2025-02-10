@@ -390,5 +390,1113 @@ export const PLAN_DOCUMENTS = {
       description: 'Complete list of directors',
     },
   ],
+  [PlanName.ODI_ANNUAL_FILLING]: [
+    {
+      name: 'Latest Audited Financial Statement of Holding Co. and Joint Venture',
+      inputType: DocumentInputType.FILE,
+      description:
+        'The latest audited financial statement for the holding company and its joint venture entities.',
+    },
+    {
+      name: 'Share Certificates',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificates representing the shares held by the entity or its shareholders.',
+    },
+    {
+      name: 'Letter for Annual Performance Report',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official letter providing the annual performance report of the company.',
+    },
+    {
+      name: 'Foreign Inward Remittance Certificates',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificates confirming foreign inward remittances received by the company.',
+    },
+    {
+      name: 'CA Certificate for Export Revenue Realized',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate from a Chartered Accountant confirming the realization of export revenue.',
+    },
+    {
+      name: 'Summary of JV/WOS operations in recent years',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Summary of the operations of the Joint Venture (JV) or Wholly Owned Subsidiary (WOS) in recent years.',
+    },
+  ],
+  [PlanName.FDI_ANNUAL_FILLING]: [
+    {
+      name: "Remitter's KYC Report",
+      inputType: DocumentInputType.FILE,
+      description:
+        'Know Your Customer (KYC) report of the remitter confirming their identity and financial status.',
+    },
+    {
+      name: 'Valuation Report from a CA',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Valuation report from a Chartered Accountant assessing the value of assets or shares.',
+    },
+    {
+      name: 'Certification from Practicing CS',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certification from a Practicing Company Secretary confirming compliance with regulations.',
+    },
+    {
+      name: 'Foreign Investment Promotion Board Approval',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Approval from the Foreign Investment Promotion Board (FIPB) for foreign investment in the company.',
+    },
+    {
+      name: 'Debit Authorization Letter',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Letter authorizing the debit of funds from the account for the specified transaction.',
+    },
+    {
+      name: 'Declaration - Conversion of CCPS',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Declaration regarding the conversion of Compulsorily Convertible Preference Shares (CCPS) to equity.',
+    },
+    {
+      name: 'Declaration - Pricing Guidelines',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Declaration outlining the pricing guidelines for the issuance of securities.',
+    },
+    {
+      name: 'Board Resolution for Allotment of Securities alongwith Allottees',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Board resolution authorizing the allotment of securities and specifying the allottees.',
+    },
+    {
+      name: 'Reason for Delay if any',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Explanation for any delay in the submission or completion of required processes or documentation.',
+    },
+  ],
+  [PlanName.ODI_FDI_REMITTANCE_FILLING]: [
+    {
+      name: 'Board Resolution Passed Certified Copy',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certified copy of the board resolution passed by the company.',
+    },
+    {
+      name: "Statutory Auditor's Certificate for Net Worth of Indian Entity",
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate issued by the statutory auditor confirming the net worth of the Indian entity.',
+    },
+    {
+      name: 'Valuation Report from a CA if Acquiring Existing Company',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Valuation report prepared by a Chartered Accountant for the acquisition of an existing company.',
+    },
+    {
+      name: 'Incorporation Certificate of Overseas Company',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official certificate of incorporation of the overseas company involved in the transaction.',
+    },
+    {
+      name: 'Memorandum between Indian and Overseas Entity',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Memorandum outlining the agreement between the Indian entity and the overseas company.',
+    },
+    {
+      name: 'PAN Card of Indian Entity',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card of the Indian entity for tax purposes.',
+    },
+    {
+      name: 'FEMA Declaration',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Declaration as per the Foreign Exchange Management Act (FEMA) requirements related to the transaction.',
+    },
+  ],
+  [PlanName.FEMA_CONSULTING]: [],
+  [PlanName.ANNUAL_FILING_COMPANY]: [
+    {
+      name: 'Copy of Audited Financial Statement',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Copy of the company’s latest audited financial statement including balance sheet, profit and loss account, and notes to accounts.',
+    },
+    {
+      name: 'Auditors Report',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official report from the company’s auditors detailing their opinion on the financial statements.',
+    },
+    {
+      name: 'Directors Report',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Report from the company’s board of directors outlining the company’s performance, future outlook, and key developments.',
+    },
+    {
+      name: 'CSR Report (if any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Corporate Social Responsibility (CSR) report, if applicable, detailing the company’s CSR initiatives and compliance.',
+    },
+    {
+      name: 'Statement of Subsidiaries in Form AOC-1 (If any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Statement containing the details of subsidiaries as per Form AOC-1, as per regulatory requirements (if applicable).',
+    },
+  ],
+  [PlanName.ANNUAL_FILING_11_LLP]: [
+    {
+      name: 'Business Classification',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Classification of the business activity the company is engaged in as per industry standards.',
+    },
+    {
+      name: 'Principal Business Activity',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The primary business activity that the company is engaged in, as per its objectives and operations.',
+    },
+    {
+      name: 'Name of Designated Partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Names of the designated partners in the company, responsible for the management and decision-making.',
+    },
+    {
+      name: 'DIN of Designated Partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Director Identification Number (DIN) of the designated partners, as assigned by the regulatory authorities.',
+    },
+    {
+      name: 'Total Obligations of Partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Total financial obligations or liabilities of the partners in the business as per the partnership agreement.',
+    },
+    {
+      name: 'Total Contribution of Partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The total capital contribution made by the partners to the company or partnership.',
+    },
+    {
+      name: 'Residential Status of Partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Residential status of the partners, indicating whether they are residents or non-residents for taxation purposes.',
+    },
+  ],
+  [PlanName.ANNUAL_FILING_8_LLP]: [
+    {
+      name: 'Statement of Asset and Liabilities',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document detailing the company’s assets and liabilities as of a specific date.',
+    },
+    {
+      name: 'Statement of Income and Expenditure',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Statement showing the company’s income and expenditure over a certain period.',
+    },
+    {
+      name: 'Any Charge Created / Modified / Ceased',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Details of any charge created, modified, or ceased on the company’s assets as per legal requirements.',
+    },
+    {
+      name: 'Contingent Liabilities (if any)',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Details of any contingent liabilities the company may be subject to in the future.',
+    },
+  ],
+  [PlanName.OTHERS_FORMS_FILING_REGULAR]: [
+    {
+      name: 'Director KYC (DIR-3)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document related to the Know Your Customer (KYC) filing for directors, as per DIR-3 requirements.',
+    },
+    {
+      name: 'Return of Deposits (DPT-3)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Filing related to the return of deposits, as per the DPT-3 form required under the Companies Act.',
+    },
+    {
+      name: 'Change in Name of the Company (INC-24)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document related to the change of the company name, filed under INC-24 as per regulatory requirements.',
+    },
+    {
+      name: 'Change in Registered Office Address of the Company (INC-22)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Filing related to the change in the registered office address of the company, as per INC-22.',
+    },
+    {
+      name: 'Appointment / Resignation of Directors (DIR-12)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document related to the appointment or resignation of directors, filed under DIR-12 form.',
+    },
+    {
+      name: 'Auditor Appointment (ADT-1)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Filing related to the appointment of auditors for the company, as per ADT-1 requirements.',
+    },
+    {
+      name: 'Auditor Resignation (ADT-3)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document related to the resignation of auditors from the company, filed under ADT-3.',
+    },
+  ],
+  [PlanName.WINDING_UP]: [
+    {
+      name: 'Incorporation Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official certificate of incorporation issued by the relevant authority, confirming the company’s legal existence.',
+    },
+    {
+      name: 'MOA (If any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Memorandum of Association (MOA) of the company, if available, outlining the company’s objectives and scope of activities.',
+    },
+    {
+      name: 'AOA (If any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Articles of Association (AOA) of the company, if available, detailing the rules governing the company’s internal management.',
+    },
+    {
+      name: 'Bank Account Closure Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate issued by the bank confirming the closure of the company’s bank account.',
+    },
+    {
+      name: 'Board Resolution for Winding Up',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Board resolution authorizing the winding-up process of the company, outlining the reasons and steps for closure.',
+    },
+    {
+      name: 'Statement of Accounts certified by CA',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certified statement of accounts prepared by a Chartered Accountant, detailing the company’s financial status.',
+    },
+    {
+      name: 'LLP Agreement (If any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Limited Liability Partnership (LLP) agreement, if applicable, outlining the roles and responsibilities of the partners in the LLP.',
+    },
+    {
+      name: 'PAN Card of All Partners (If any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card of all partners, if applicable, for identification and taxation purposes.',
+    },
+    {
+      name: 'Aadhar Card of All Partners (If any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Aadhar card of all partners, if available, for verification and identification purposes.',
+    },
+    {
+      name: 'Acknowledgement of Latest ITR Filed (If any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Acknowledgement receipt for the latest Income Tax Return (ITR) filed by the company or its partners.',
+    },
+  ],
+  [PlanName.ANY_LEGAL_CONSULTING_FOR_ROC]: [],
+  [PlanName.LLP_FORMATION]: [
+    {
+      name: '2 Names for the proposed LLP',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Two proposed names for the Limited Liability Partnership (LLP), for approval as per legal requirements.',
+    },
+    {
+      name: 'Main Business',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The primary business activity of the proposed LLP, describing the main area of operations.',
+    },
+    {
+      name: 'Name of Designated Partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The names of the designated partners who will be responsible for the management and decision-making of the LLP.',
+    },
+    {
+      name: 'DIN of each partner',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Director Identification Number (DIN) of each partner, required for legal identification under LLP rules.',
+    },
+    {
+      name: 'DSC of each partner',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Digital Signature Certificate (DSC) of each partner, required for the electronic filing of documents.',
+    },
+    {
+      name: 'Amount of Contribution of all partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The total amount of capital contribution made by all the partners in the LLP.',
+    },
+    {
+      name: 'Profit sharing ratio',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The ratio in which profits and losses will be shared among the partners in the LLP.',
+    },
+    {
+      name: 'Proof of office address',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official document verifying the office address of the LLP, such as a utility bill or lease agreement.',
+    },
+    {
+      name: 'Passport Size Photographs',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Recent passport size photographs of all partners for identification purposes.',
+    },
+    {
+      name: 'PAN Card of All Partner',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card of each partner for tax identification.',
+    },
+    {
+      name: 'Aadhar Card of All Partner',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Aadhar card of all partners for identity verification and address proof.',
+    },
+    {
+      name: 'Identity Proof of all partners',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official identity proof (such as passport, voter ID, etc.) of all partners.',
+    },
+    {
+      name: 'Address Proof of all partner',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official address proof (such as utility bills, bank statements, etc.) of all partners.',
+    },
+    {
+      name: 'Educational Qualifications of All Partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Details of the educational qualifications of all partners in the LLP.',
+    },
+    {
+      name: 'Partners Occupation',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Occupation details of all the partners involved in the LLP.',
+    },
+    {
+      name: 'Email ID of All Partner',
+      inputType: DocumentInputType.TEXT,
+      description: 'The email IDs of all partners for communication purposes.',
+    },
+    {
+      name: 'Mobile No. of All Partner',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The mobile phone numbers of all partners for contact and communication.',
+    },
+    {
+      name: 'Place of Birth of All Partners',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Place of birth of all partners for identity and demographic verification.',
+    },
+  ],
+  [PlanName.STARTUP_INDIA]: [
+    {
+      name: 'Incorporation Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official certificate confirming the incorporation of the company, issued by the relevant authorities.',
+    },
+    {
+      name: 'Business Address Proof',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Proof of the business address, such as a utility bill, lease agreement, or property tax receipt.',
+    },
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card for tax identification purposes of the company or its directors/partners.',
+    },
+    {
+      name: 'KYC Details of Directors / Partners',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Know Your Customer (KYC) documents of the company’s directors or partners, verifying their identity and address.',
+    },
+    {
+      name: 'Bank Account details of the Company',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document or statement providing the company’s bank account details for verification purposes.',
+    },
+    {
+      name: 'MOA of the Company',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Memorandum of Association (MOA) of the company outlining its objectives, powers, and the scope of operations.',
+    },
+    {
+      name: 'Resolution for Startup Company Registration',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Board resolution authorizing the registration of the company as a startup under the relevant government schemes.',
+    },
+    {
+      name: 'Product Information',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Detailed description or documentation regarding the company’s product offerings and their features.',
+    },
+    {
+      name: 'Revenue Model Information',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document explaining the revenue model of the company, including pricing strategies, sources of income, and business strategy.',
+    },
+    {
+      name: 'Website or Pitch Deck',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Link to the company’s website or a pitch deck presenting the company’s business plan and future prospects.',
+    },
+    {
+      name: 'Details of Patents / Trademarks',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Documents providing information on any patents, trademarks, or intellectual property owned by the company.',
+    },
+    {
+      name: 'Lists of Awards / Certificates',
+      inputType: DocumentInputType.FILE,
+      description:
+        'List or documentation of any awards, certifications, or recognitions the company or its products have received.',
+    },
+    {
+      name: 'Funding Proof (if any)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Proof of funding or investments raised by the company, including venture capital, loans, or other sources of capital.',
+    },
+  ],
+  [PlanName.PTRC_PTEC_REGISTRATION]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card for identity and tax purposes.',
+    },
+    {
+      name: 'Aadhar Card',
+      inputType: DocumentInputType.FILE,
+      description: 'Aadhar card for identity and address verification.',
+    },
+    {
+      name: 'If Firms - KYC of Partners',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Know Your Customer (KYC) documents of the partners in the firm for identity verification.',
+    },
+    {
+      name: 'If Company - KYC of Directors',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Know Your Customer (KYC) documents of the directors in the company for identity verification.',
+    },
+    {
+      name: 'If Firms - Partnership Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Partnership Deed document outlining the agreement between partners in a firm.',
+    },
+    {
+      name: 'If LLP - LLP Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Limited Liability Partnership (LLP) Deed outlining the partnership agreement among LLP partners.',
+    },
+    {
+      name: 'If Company / LLP - Incorporation Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate of incorporation for the company or LLP, confirming its legal existence.',
+    },
+    {
+      name: 'Latest Electricity Bill',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Latest electricity bill as proof of the business or office address.',
+    },
+    {
+      name: 'Photograph of all Partners',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Passport-sized photographs of all the partners for identification purposes.',
+    },
+    {
+      name: 'Signature of all Partners',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Signed documents or signatures of all partners for verification.',
+    },
+    {
+      name: 'Cancelled Cheque',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Cancelled cheque to verify the business bank account details.',
+    },
+  ],
+  [PlanName.PARTNERSHIP_FIRM_REGISTRATION]: [
+    {
+      name: 'Partnership Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official document outlining the partnership agreement between partners in the firm.',
+    },
+    {
+      name: 'Vernacular Translation of Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Official translation of the partnership deed into the local vernacular language for legal or official use.',
+    },
+    {
+      name: 'Authority letter',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Letter granting authority to a person to act on behalf of the partners or company for specific legal or business actions.',
+    },
+  ],
+  [PlanName.MSME_UDYAM_REGISTRATION]: [
+    {
+      name: 'Aadhar Card of Owner / Authorized Signatory',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Aadhar card of the owner or authorized signatory for identity and address verification.',
+    },
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card for identity and tax purposes.',
+    },
+    {
+      name: 'GST Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Goods and Services Tax (GST) certificate for tax registration and compliance.',
+    },
+    {
+      name: 'Business Address Proof',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Proof of the business address, such as a utility bill, lease agreement, or property tax receipt.',
+    },
+    {
+      name: 'Bank Account of Business',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document or statement providing the business bank account details for verification purposes.',
+    },
+    {
+      name: 'Partnership Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Partnership deed outlining the terms and conditions of the partnership agreement.',
+    },
+    {
+      name: 'MOA',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Memorandum of Association (MOA) detailing the company’s objectives and scope of operations.',
+    },
+    {
+      name: 'AOA',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Articles of Association (AOA) outlining the rules and regulations for the company’s management and governance.',
+    },
+    {
+      name: 'Latest ITR',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Latest Income Tax Return (ITR) filing for the company or LLP, showing the tax records.',
+    },
+    {
+      name: 'Latest Financials',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Latest financial statements of the business, including profit and loss, balance sheet, and cash flow statement.',
+    },
+    {
+      name: 'Incorporation Certificate of Company / LLP',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate of incorporation for the company or LLP confirming its legal existence.',
+    },
+  ],
+  [PlanName.IMPORT_EXPORT_CODE]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card for identity and tax purposes.',
+    },
+    {
+      name: 'Address Proof',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Proof of address, such as a utility bill, lease agreement, or property tax receipt.',
+    },
+    {
+      name: 'Cancelled Cheque',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Cancelled cheque to verify the business or personal bank account details.',
+    },
+    {
+      name: 'Passport Size Photograph',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Passport-sized photograph of the applicant or authorized signatory for identification.',
+    },
+    {
+      name: 'If Firm - Partnership Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Partnership deed outlining the terms and conditions of the partnership agreement, if it is a firm.',
+    },
+    {
+      name: 'If LLP - Incorporation Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate of incorporation for an LLP confirming its legal existence.',
+    },
+  ],
+  [PlanName.OFFICE_SETUP]: [],
+  [PlanName.GIFT_CITY_STRUCTURING]: [],
+  [PlanName.BUSINESS_REGULAR]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card for identity and tax purposes.',
+    },
+    {
+      name: 'Aadhar Card',
+      inputType: DocumentInputType.FILE,
+      description: 'Aadhar card for identity and address verification.',
+    },
+    {
+      name: 'Passport',
+      inputType: DocumentInputType.FILE,
+      description: 'Passport for identification and travel purposes.',
+    },
+    {
+      name: 'Mobile',
+      inputType: DocumentInputType.TEXT,
+      description: 'Mobile number for contact purposes.',
+    },
+    {
+      name: 'Email',
+      inputType: DocumentInputType.TEXT,
+      description: 'Email address for communication and contact.',
+    },
+    {
+      name: 'All Bank Account Statement',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Bank account statements for the required period to verify financial activity.',
+    },
+    {
+      name: 'Form 16',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Form 16 issued by the employer for income tax verification.',
+    },
+    {
+      name: 'Rent Agreement',
+      inputType: DocumentInputType.FILE,
+      description: 'Rent agreement for verification of residence address.',
+    },
+    {
+      name: 'FD Interest Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Fixed Deposit interest certificate for income verification.',
+    },
+    {
+      name: "Child's Income Specify",
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Income details of the child (if applicable) for income tax or financial purposes.',
+    },
+    {
+      name: 'Dividend Receipts',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Receipts for dividends received from investments for income verification.',
+    },
+    {
+      name: 'LIC Receipts',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Life Insurance Corporation (LIC) receipts for premium payments or policy-related transactions.',
+    },
+    {
+      name: 'Mediclaim Receipts',
+      inputType: DocumentInputType.FILE,
+      description: 'Receipts for medical insurance (Mediclaim) premiums paid.',
+    },
+    {
+      name: 'School Receipts',
+      inputType: DocumentInputType.FILE,
+      description: 'Receipts for school fees or educational expenses.',
+    },
+    {
+      name: 'Donation Receipts',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Receipts for donations made to charitable organizations for tax purposes.',
+    },
+    {
+      name: 'Form 10BE',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Form 10BE for claiming benefits under section 80G of the Income Tax Act.',
+    },
+    {
+      name: 'PPF Account Statement',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Public Provident Fund (PPF) account statement for financial and tax verification.',
+    },
+    {
+      name: 'Housing Loan Repayment Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate for housing loan repayment for tax and financial purposes.',
+    },
+    {
+      name: 'Balance Sheet',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Balance sheet detailing the financial position of the individual or entity.',
+    },
+    {
+      name: 'Profit and Loss Account',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Profit and Loss (P&L) account for verifying the income and expenses.',
+    },
+    {
+      name: 'Final Trial Balance',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Final trial balance showing the balances of all ledger accounts.',
+    },
+    {
+      name: 'F & O Trading Report',
+      inputType: DocumentInputType.FILE,
+      description: 'Report on Futures and Options (F&O) trading activities.',
+    },
+    {
+      name: 'Intraday Trading Report',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Report on intraday stock trading activities for tax or financial verification.',
+    },
+    {
+      name: 'Crypto Trading Report',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Report on cryptocurrency trading activities for income and tax verification.',
+    },
+  ],
+  [PlanName.BUSINESS_BASIC]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card for identity and tax purposes.',
+    },
+    {
+      name: 'Aadhar Card',
+      inputType: DocumentInputType.FILE,
+      description: 'Aadhar card for identity and address verification.',
+    },
+    {
+      name: 'Passport',
+      inputType: DocumentInputType.FILE,
+      description: 'Passport for identification and travel purposes.',
+    },
+    {
+      name: 'Mobile',
+      inputType: DocumentInputType.TEXT,
+      description: 'Mobile number for contact purposes.',
+    },
+    {
+      name: 'Email',
+      inputType: DocumentInputType.TEXT,
+      description: 'Email address for communication and contact.',
+    },
+    {
+      name: 'All Bank Account Statement',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Bank account statements for the required period to verify financial activity.',
+    },
+    {
+      name: 'Form 16',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Form 16 issued by the employer for income tax verification.',
+    },
+    {
+      name: 'Rent Agreement',
+      inputType: DocumentInputType.FILE,
+      description: 'Rent agreement for verification of residence address.',
+    },
+    {
+      name: 'FD Interest Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Fixed Deposit interest certificate for income verification.',
+    },
+    {
+      name: "Child's Income Specify",
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Income details of the child (if applicable) for income tax or financial purposes.',
+    },
+    {
+      name: 'Gross Cash Receipts',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Details of all gross cash receipts for financial and tax verification.',
+    },
+  ],
+  [PlanName.CAPITAL_GAINS]: [
+    ...ITR_FILING_COMMON_DOCUMENTS,
+    {
+      name: 'Capital Gain Reports',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Reports detailing capital gains for tax purposes, including sales of investments, property, etc.',
+    },
+    {
+      name: 'Mutual Fund P&L Reports',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Profit and Loss reports for mutual fund investments, detailing returns and gains.',
+    },
+    {
+      name: 'Property Sale Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Deed for the sale of property, proving the transfer of ownership of real estate.',
+    },
+    {
+      name: 'Original Purchase Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Original document showing the purchase of property, used to establish ownership and valuation.',
+    },
+    {
+      name: 'Other Assets Sold Details (Eg. Jewellery, Paintings)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Details of any other assets sold, such as jewelry, artwork, or antiques, for tax and financial record-keeping.',
+    },
+  ],
+  [PlanName.NRI_PREMIUM]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Permanent Account Number (PAN) card for identity and tax purposes.',
+    },
+    {
+      name: 'Aadhar Card',
+      inputType: DocumentInputType.FILE,
+      description: 'Aadhar card for identity and address verification.',
+    },
+    {
+      name: 'Passport',
+      inputType: DocumentInputType.FILE,
+      description: 'Passport for identification and travel purposes.',
+    },
+    {
+      name: 'Mobile Number',
+      inputType: DocumentInputType.TEXT,
+      description: 'Mobile number for contact and verification purposes.',
+    },
+    {
+      name: 'Email ID',
+      inputType: DocumentInputType.TEXT,
+      description: 'Email address for communication and correspondence.',
+    },
+    {
+      name: 'NRO Bank Statements',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Bank statements for Non-Resident Ordinary (NRO) accounts, showing financial transactions.',
+    },
+    {
+      name: 'NRE Bank Statements',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Bank statements for Non-Resident External (NRE) accounts, showing financial transactions.',
+    },
+    {
+      name: 'Form 16',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Form 16 issued by the employer for income tax verification, detailing salary and tax deductions.',
+    },
+    {
+      name: 'Rent Agreement',
+      inputType: DocumentInputType.FILE,
+      description: 'Rent agreement for verification of residence address.',
+    },
+    {
+      name: 'FD Interest Certificates',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Fixed Deposit interest certificates for income verification.',
+    },
+    {
+      name: 'Dividend Receipts',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Receipts for dividends received from investments for income verification.',
+    },
+    {
+      name: 'LIC Receipts',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Life Insurance Corporation (LIC) receipts for premium payments or policy-related transactions.',
+    },
+    {
+      name: 'Mediclaim Receipts',
+      inputType: DocumentInputType.FILE,
+      description: 'Receipts for medical insurance (Mediclaim) premiums paid.',
+    },
+    {
+      name: 'School Fees Receipts',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Receipts for school fees or educational expenses for verification purposes.',
+    },
+    {
+      name: 'Donation Receipts',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Receipts for donations made to charitable organizations, used for tax deduction purposes.',
+    },
+    {
+      name: 'Form 10BE',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Form 10BE for claiming benefits under section 80G of the Income Tax Act, used for charitable donations.',
+    },
+    {
+      name: 'Housing Loan Repayment Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate for housing loan repayment for tax and financial purposes.',
+    },
+  ],
+  [PlanName.TDS_BASIC]: [
+    {
+      name: 'TAN Card of Deductor',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Tax Deduction and Collection Account Number (TAN) card for deductor verification.',
+    },
+    {
+      name: "Authorised Person's PAN Card",
+      inputType: DocumentInputType.FILE,
+      description:
+        'PAN card of the authorized person for identification and verification.',
+    },
+    {
+      name: 'Mobile No.',
+      inputType: DocumentInputType.TEXT,
+      description: 'Mobile number for contact purposes.',
+    },
+    {
+      name: 'Email ID',
+      inputType: DocumentInputType.TEXT,
+      description: 'Email address for communication purposes.',
+    },
+    {
+      name: 'TDS Challans',
+      inputType: DocumentInputType.FILE,
+      description:
+        'TDS (Tax Deducted at Source) challans for proof of tax payment.',
+    },
+    {
+      name: 'TDS- Salary Return Draft File',
+      inputType: DocumentInputType.RELEVANT,
+      description: 'Draft file for TDS return related to salary payments.',
+      docLink: '',
+    },
+    {
+      name: 'TDS- Other than Salary Return Draft File',
+      inputType: DocumentInputType.RELEVANT,
+      description:
+        'Draft file for TDS return related to other than salary payments.',
+      docLink: '',
+    },
+  ],
+
   // Add more plans as needed
 };
