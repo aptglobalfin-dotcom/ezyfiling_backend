@@ -4,7 +4,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model, Types, PipelineStage } from 'mongoose';
 import { User } from '../user/schemas/user.schema';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { CreateChatMessageDto } from './dto/create-chat.dto';
@@ -174,113 +174,132 @@ export class TicketService {
   }
 
   async getAllTickets(filter: TicketFilterDto) {
-    const skip = (filter.page - 1) * filter.limit;
-    const query: any = {};
-
-    // Add filters to query
-    if (filter.status) {
-      query.status = filter.status;
-    }
-
-    if (filter.type) {
-      query.type = filter.type;
-    }
-
-    if (filter.service) {
-      query.service = new Types.ObjectId(filter.service);
-    }
-
-    if (filter.serviceIds?.length) {
-      query.service = {
-        $in: filter.serviceIds.map((id) => new Types.ObjectId(id)),
-      };
-    }
-
-    if (filter.ticketId) {
-      query._id = new Types.ObjectId(filter.ticketId);
-    }
-
-    // Add search query
-    if (filter.search) {
-      query.$or = [
-        { ticketNo: { $regex: filter.search, $options: 'i' } },
-        { 'createdBy.fullName': { $regex: filter.search, $options: 'i' } },
-        { 'assignedTo.name': { $regex: filter.search, $options: 'i' } },
-      ];
-    }
-
-    const [tickets, total] = await Promise.all([
-      this.ticketModel
-        .find(query)
-        .populate([
-          {
-            path: 'assignedTo',
-            model: 'OrganizationUser',
-            select: 'name email',
+    const pipeline: PipelineStage[] = [
+      // First do the lookups
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'createdBy',
+          foreignField: '_id',
+          pipeline: [{ $project: { fullName: 1, email: 1 } }],
+          as: 'createdByUser',
+        },
+      },
+      {
+        $lookup: {
+          from: 'organizationusers',
+          localField: 'assignedTo',
+          foreignField: '_id',
+          pipeline: [{ $project: { name: 1, email: 1 } }],
+          as: 'assignedToUser',
+        },
+      },
+      {
+        $lookup: {
+          from: 'services',
+          localField: 'service',
+          foreignField: '_id',
+          pipeline: [{ $project: { name: 1 } }],
+          as: 'serviceData',
+        },
+      },
+      // Then unwind the arrays to make them searchable
+      {
+        $addFields: {
+          createdBy: { $arrayElemAt: ['$createdByUser', 0] },
+          assignedTo: { $arrayElemAt: ['$assignedToUser', 0] },
+          service: { $arrayElemAt: ['$serviceData', 0] },
+        },
+      },
+      // Now apply all filters including search
+      {
+        $match: {
+          ...(filter.status && { status: filter.status }),
+          // ...(filter.type && { type: filter.type }),
+          // ...(filter.service && {
+          //   'service._id': new Types.ObjectId(filter.service),
+          // }),
+          ...(filter.serviceIds?.length && {
+            'service._id': {
+              $in: filter.serviceIds.map((id) => new Types.ObjectId(id)),
+            },
+          }),
+          // ...(filter.ticketId && { _id: new Types.ObjectId(filter.ticketId) }),
+          ...(filter.search && {
+            $or: [
+              { ticketNo: { $regex: filter.search, $options: 'i' } },
+              {
+                'createdBy.fullName': { $regex: filter.search, $options: 'i' },
+              },
+              { 'assignedTo.name': { $regex: filter.search, $options: 'i' } },
+            ],
+          }),
+        },
+      },
+      // Project the final structure
+      {
+        $project: {
+          _id: 1,
+          ticketNo: 1,
+          title: 1,
+          description: 1,
+          remarks: 1,
+          status: 1,
+          type: 1,
+          attachments: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          __v: 1,
+          createdBy: {
+            _id: '$createdBy._id',
+            email: '$createdBy.email',
+            fullName: '$createdBy.fullName',
           },
-          {
-            path: 'createdBy',
-            model: 'User',
-            select: 'fullName email',
+          assignedTo: {
+            $cond: {
+              if: { $eq: ['$assignedTo', null] },
+              then: null,
+              else: {
+                _id: '$assignedTo._id',
+                name: '$assignedTo.name',
+                email: '$assignedTo.email',
+              },
+            },
           },
-          {
-            path: 'service',
-            model: 'Service',
-            select: 'name',
+          service: {
+            _id: '$service._id',
+            name: '$service.name',
           },
-        ])
-        .sort({ createdAt: filter.sortOrder })
-        .skip(skip)
-        .limit(filter.limit),
-      this.ticketModel.countDocuments(query),
-    ]);
+        },
+      },
+      // Finally do the pagination
+      {
+        $facet: {
+          tickets: [
+            { $sort: { createdAt: filter.sortOrder === 'asc' ? 1 : -1 } },
+            { $skip: (filter.page - 1) * filter.limit },
+            { $limit: filter.limit },
+          ],
+          totalCount: [{ $count: 'count' }],
+        },
+      },
+    ];
+
+    const [result] = await this.ticketModel.aggregate(pipeline);
 
     return getSuccessResponse(
       {
-        tickets,
+        tickets: result.tickets || [],
         pagination: {
-          total,
+          total: result.totalCount[0]?.count || 0,
           page: filter.page,
           limit: filter.limit,
-          pages: Math.ceil(total / filter.limit),
+          pages: Math.ceil((result.totalCount[0]?.count || 0) / filter.limit),
         },
       },
       HttpResponseMessage.OK,
     );
   }
-
-  // async getAllTickets(filters: {
-  //   status?: TicketStatus;
-  //   type?: string;
-  //   service?: string;
-  // }) {
-  //   const query: any = {};
-
-  //   if (filters.status) query.status = filters.status;
-  //   if (filters.type) query.type = filters.type;
-  //   if (filters.service) query.service = filters.service;
-  //   const tickets = await this.ticketModel
-  //     .find(query)
-  //     .populate([
-  //       {
-  //         path: 'assignedTo',
-  //         model: 'OrganizationUser',
-  //         select: 'name email',
-  //       },
-  //       {
-  //         path: 'createdBy',
-  //         model: 'User',
-  //         select: 'fullName email',
-  //       },
-  //       {
-  //         path: 'service',
-  //         model: 'Service',
-  //         select: 'name',
-  //       },
-  //     ])
-  //     .sort({ createdAt: -1 });
-  //   return await getSuccessResponse(tickets, HttpResponseMessage.OK);
-  // }
 
   async getAssignedTickets(userId: string, status?: TicketStatus) {
     const query: any = { assignedTo: new Types.ObjectId(userId) };
@@ -309,43 +328,6 @@ export class TicketService {
 
     return getSuccessResponse(tickets, HttpResponseMessage.OK);
   }
-
-  // async getTicketById(ticketId: string, userId: string) {
-  //   const ticket = await this.ticketModel
-  //     .findById(ticketId)
-  //     .populate([
-  //       {
-  //         path: 'assignedTo',
-  //         model: 'OrganizationUser',
-  //         select: 'name email',
-  //       },
-  //       {
-  //         path: 'createdBy',
-  //         model: 'User',
-  //         select: 'fullName email mobile',
-  //       },
-  //       {
-  //         path: 'service',
-  //         model: 'Service',
-  //         select: 'name',
-  //       },
-  //     ])
-  //     .populate({
-  //       path: 'attachments',
-  //       model: 'Attachment',
-  //       select: 'fileName fileUrl mimeType size',
-  //     });
-
-  //   if (!ticket) {
-  //     throw new NotFoundException('Ticket not found');
-  //   }
-
-  //   if (!this.hasTicketAccess(ticket, userId)) {
-  //     throw new ForbiddenException('Access denied to this ticket');
-  //   }
-
-  //   return getSuccessResponse(ticket, HttpResponseMessage.OK);
-  // }
 
   async getTicketById(ticketId: string, userId: string) {
     const ticket = await this.ticketModel.findById(ticketId).populate([
@@ -522,6 +504,7 @@ export class TicketService {
     newState?: Record<string, any>;
     metadata?: Record<string, any>;
   }) {
+    logData.ticketId = new Types.ObjectId(logData.ticketId);
     const ticketLog = new this.ticketLogModel(logData);
     await ticketLog.save();
     return ticketLog;
