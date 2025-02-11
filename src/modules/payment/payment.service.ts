@@ -16,6 +16,9 @@ import { LeadService } from '../lead/lead.service';
 import { InvoiceGeneratorService } from './services/invoice-generator.service';
 import { AttachmentService } from '../attachment/attachment.service';
 import { CouponService } from '../service/services/coupon.service';
+import { PlanName } from '../service/enums';
+import { QuestionAnswerDto } from '../lead/dto/create-lead.dto';
+
 @Injectable()
 export class PaymentService {
   private readonly razorpay: any;
@@ -63,6 +66,7 @@ export class PaymentService {
       coupon: createOrderDto.couponId
         ? new Types.ObjectId(createOrderDto.couponId)
         : null,
+      planMetadata: createOrderDto?.planMetadata || {},
     });
 
     return order;
@@ -112,7 +116,7 @@ export class PaymentService {
     const webhookSecret = this.configService.get('RAZORPAY_WEBHOOK_SECRET');
 
     const rawData = JSON.stringify(data);
-    const isVerified = Razorpay.validateWebhookSignature(
+    const isVerified = Razorpay.validateWebahookSignature(
       rawData,
       signature,
       webhookSecret,
@@ -200,33 +204,82 @@ export class PaymentService {
             path: 'service',
           },
         });
-      const couponId = payment.coupon;
+      const couponId = payment?.coupon;
+      const planMetadata: QuestionAnswerDto[] =
+        payment?.planMetadata as QuestionAnswerDto[];
+
+      // console.log('planMetadata :>> ', planMetadata);
 
       // Update payment status immediately
-      const updatedPayment = await this.paymentModel
+      const updatedPayment: any = await this.paymentModel
         .findByIdAndUpdate(
           payment._id,
           {
             status: PaymentStatus.COMPLETED,
             paymentId: razorpay_payment_id,
-            paymentMethod: paymentDetails.method,
+            paymentMethod: paymentDetails.method || 'razorpay',
             metadata: verifyPaymentDto,
             coupon: couponId,
           },
           { new: true },
         )
-        .populate('planId');
+        .populate({
+          path: 'planId',
+          model: 'Plan',
+        });
 
       if (updatedPayment) {
-        // Create lead immediately
-        await this.leadService.createLead(
-          {
-            planId: updatedPayment.planId._id.toString(),
-            payment_id: updatedPayment._id.toString(),
-            couponId: couponId,
-          },
-          userId,
-        );
+        // Create leads for each month in the date range
+        if (
+          (planMetadata &&
+            updatedPayment.planId.name === PlanName.GST_RETURN_NORMAL) ||
+          updatedPayment.planId.name === PlanName.GST_NIL_RETURN
+        ) {
+          const lastMonth = new Date(
+            planMetadata.find((m) => m.key === 'lastMonth')?.value,
+          );
+          const tillMonth = new Date(
+            planMetadata.find((m) => m.key === 'tillMonth')?.value,
+          );
+
+          // Calculate months between dates
+          const monthsDiff =
+            (tillMonth.getFullYear() - lastMonth.getFullYear()) * 12 +
+            (tillMonth.getMonth() - lastMonth.getMonth());
+
+          // console.log('monthsDiff :>> ', monthsDiff);
+
+          // Create leads for each month
+          for (let i = 1; i <= monthsDiff; i++) {
+            const startDate = new Date(lastMonth);
+            startDate.setMonth(lastMonth.getMonth() + i);
+            startDate.setDate(1); // Set to first day of month
+
+            await this.leadService.createLead(
+              {
+                planId: updatedPayment.planId._id.toString(),
+                payment_id: updatedPayment._id.toString(),
+                couponId: couponId,
+                startDate: startDate.toISOString(),
+                questionAnswers: planMetadata.map((metadata) => ({
+                  key: metadata.key,
+                  value: metadata.value,
+                })),
+              },
+              userId,
+            );
+          }
+        } else {
+          // Create single lead for other plan types
+          await this.leadService.createLead(
+            {
+              planId: updatedPayment.planId._id.toString(),
+              payment_id: updatedPayment._id.toString(),
+              couponId: couponId,
+            },
+            userId,
+          );
+        }
 
         // Mark the coupon as used
         if (couponId) {

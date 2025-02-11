@@ -1961,6 +1961,213 @@ export const PLAN_DOCUMENTS = {
         'Detailed grounds of appeal outlining the reasons for contesting the tax assessment or demand.',
     },
   ],
+  [PlanName.GST_REGISTRATION]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload PAN card document',
+    },
+    {
+      name: 'Aadhar Card',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload Aadhar card document',
+    },
+    {
+      name: 'Mobile Number',
+      inputType: DocumentInputType.TEXT,
+      description: 'Enter mobile number',
+    },
+    {
+      name: 'Email ID',
+      inputType: DocumentInputType.TEXT,
+      description: 'Enter email address',
+    },
+    {
+      name: 'Partnership Deed',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload partnership deed (if firm)',
+      isRequired: false,
+    },
+    {
+      name: 'LLP Deed',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload LLP deed (if LLP)',
+      isRequired: false,
+    },
+    {
+      name: 'LLP Incorporation Certificate',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload LLP incorporation certificate (if LLP)',
+      isRequired: false,
+    },
+    {
+      name: 'Incorporation Certificate',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload incorporation certificate (if company)',
+      isRequired: false,
+    },
+    {
+      name: 'Memorandum of Associations',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload memorandum of associations',
+      isRequired: false,
+    },
+    {
+      name: 'Articles of Associations',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload articles of associations',
+      isRequired: false,
+    },
+    {
+      name: 'KYC of Partners/Directors',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload KYC documents of all partners/directors',
+      isRequired: false,
+    },
+    {
+      name: 'Address Proof of Business',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload address proof of business',
+    },
+    {
+      name: 'Additional Place of Business Proof',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload address proof for additional place of business',
+      isRequired: false,
+    },
+    {
+      name: 'Appointment of Authorised Signatory',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload declaration of appointment of authorised signatory',
+    },
+    {
+      name: 'PAN of Authorised Signatories',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload PAN cards of all authorised signatories',
+    },
+    {
+      name: 'Aadhar of Authorised Signatories',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload Aadhar cards of all authorised signatories',
+    },
+    {
+      name: 'Photographs of Authorised Signatories',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload photographs of all authorised signatories',
+    },
+    {
+      name: 'Resolution for Authorised Person',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload resolution for appointing authorised person',
+    },
+  ],
+  [PlanName.GST_CANCELLATION]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload PAN card document',
+    },
+    {
+      name: 'GST Registration Certificate',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload GST registration certificate',
+    },
+    {
+      name: 'Reason for Cancellation',
+      inputType: DocumentInputType.TEXT,
+      description: 'Provide reason for GST cancellation',
+    },
+    {
+      name: 'Final GST Returns',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload final GST returns',
+    },
+    {
+      name: 'Business Closure Proof',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload proof of business closure (if applicable)',
+    },
+  ],
+  [PlanName.GST_NIL_RETURN]: [
+    {
+      name: 'Declaration for No Sales/Purchases',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Upload declaration for no sales and purchases during the month',
+    },
+  ],
+  [PlanName.GST_RETURN_NORMAL]: [
+    {
+      name: 'Sales Register',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload sales register for the period',
+    },
+    {
+      name: 'Purchase Register',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload purchase register for the period',
+    },
+    {
+      name: 'Reverse Charge Mechanism (RCM) Register',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload RCM register for the period',
+    },
+    {
+      name: 'Debit Note Register',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload debit note register for the period',
+    },
+    {
+      name: 'Credit Note Register',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload credit note register for the period',
+    },
+    {
+      name: 'Reconciliation of GSTR-2B',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload GSTR-2B reconciliation file',
+    },
+    {
+      name: 'Invoice details for Amendments',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload invoice details for any amendments',
+    },
+    {
+      name: 'GSTR1 Draft File',
+      inputType: DocumentInputType.RELEVANT,
+      description: 'Provide GSTR1 draft file for reference',
+      docLink: 'https://example.com/gstr1-template', // Example link to template
+    },
+  ],
+  [PlanName.GST_LUT]: [
+    {
+      name: 'Previous LUT Copy',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload copy of previous Letter of Understanding (LUT)',
+    },
+    {
+      name: 'Witness KYC Details',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload KYC details of 2 witnesses',
+    },
+  ],
+  [PlanName.GST_APPEAL]: [
+    {
+      name: 'Copy of Order Passed',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload copy of the order being appealed',
+    },
+    {
+      name: 'Show Cause Notice Response',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload submission made against show cause notices',
+    },
+    {
+      name: 'Supporting Documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload supporting documents already submitted',
+    },
+  ],
 
   // Add more plans as needed
 };

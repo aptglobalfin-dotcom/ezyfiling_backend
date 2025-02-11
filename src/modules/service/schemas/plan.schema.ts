@@ -61,6 +61,14 @@ export class Plan extends Document {
 
   @Prop({ type: [String], required: false })
   notes: string[];
+
+  @Prop({ type: [Object], required: false })
+  questions: {
+    key: string;
+    label: string;
+    format: string;
+    required: boolean;
+  }[];
 }
 
 export const PlanSchema = SchemaFactory.createForClass(Plan);

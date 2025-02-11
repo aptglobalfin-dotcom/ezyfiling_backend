@@ -34,4 +34,8 @@ export class CreateOrderDto {
   @IsOptional()
   @IsObject()
   metadata?: Record<string, any>;
+
+  @IsOptional()
+  @IsObject()
+  planMetadata?: Record<string, any>;
 }

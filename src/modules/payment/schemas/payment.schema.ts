@@ -38,6 +38,9 @@ export class Payment extends Document {
   @Prop({ type: Object })
   metadata: Record<string, any>;
 
+  @Prop({ type: Object })
+  planMetadata: Record<string, any>;
+
   @Prop({ type: Types.ObjectId, ref: 'Coupon' })
   coupon?: Types.ObjectId;
 

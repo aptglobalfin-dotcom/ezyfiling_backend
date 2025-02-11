@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  BadRequestException,
 } from '@nestjs/common';
 import { LeadService } from './lead.service';
 import { UploadLeadDocsDto } from './dto/upload-lead-docs.dto';
@@ -21,10 +22,11 @@ import { GetMyLeadDto } from './dto/get-my-lead';
 import { LeadType } from './enums/index';
 import { PaymentService } from '../payment/payment.service';
 import { ServicePlanService } from '../service/services/service.service';
-import { PriceType } from '../service/enums';
+import { PlanName, PriceType } from '../service/enums';
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
+import { ServiceType } from '../service/enums';
 
 @Controller({
   version: '1',
@@ -52,6 +54,74 @@ export class LeadController {
     let finalAmount = plan.data.price;
     let couponId = null;
 
+    // Handle GST filing plans
+    if (
+      (plan.data.service.name === ServiceType.GST_FILING &&
+        plan.data.name == PlanName.GST_NIL_RETURN) ||
+      plan.data.name == PlanName.GST_RETURN_NORMAL
+    ) {
+      if (
+        !createLeadDto.questionAnswers ||
+        createLeadDto.questionAnswers.length === 0
+      ) {
+        throw new BadRequestException(
+          'Question answers are required for GST filing',
+        );
+      }
+
+      // Create a map of question answers for easy access
+      const answersMap = new Map(
+        createLeadDto.questionAnswers.map((qa) => [qa.key, qa.value]),
+      );
+
+      // Validate required questions and parse dates
+      const lastMonth = new Date(answersMap.get('lastMonth'));
+      const tillMonth = new Date(answersMap.get('tillMonth'));
+
+      if (isNaN(lastMonth.getTime()) || isNaN(tillMonth.getTime())) {
+        throw new BadRequestException('Invalid date format');
+      }
+
+      // Calculate months difference
+      const monthsDiff =
+        (tillMonth.getFullYear() - lastMonth.getFullYear()) * 12 +
+        (tillMonth.getMonth() - lastMonth.getMonth());
+
+      if (monthsDiff <= 0) {
+        throw new BadRequestException('End date must be after start date');
+      }
+
+      // Calculate total price
+      finalAmount = plan.data.price * monthsDiff;
+
+      // Apply discount if applicable
+      if (monthsDiff > 12) {
+        discountAmount = finalAmount * 0.1; // 10% discount
+        finalAmount = finalAmount * 0.9;
+      }
+      const createOrderDto = {
+        amount: finalAmount,
+        planId: createLeadDto.planId,
+        userId: userId,
+        currency: 'INR',
+        couponId: couponId,
+        discountAmount,
+        planMetadata: createLeadDto.questionAnswers,
+      };
+      const order = await this.paymentService.createOrder(createOrderDto);
+
+      return getSuccessResponse(
+        {
+          orderId: order.id,
+          amount: order.amount,
+          currency: order.currency,
+          discountAmount: order.discountAmount,
+        },
+        HttpResponseMessage.CREATED,
+      );
+    }
+
+    // Handle coupon discount if applicable
     if (createLeadDto.couponCode) {
       const discount = await this.servicePlanService.getDiscountedPlanPrice(
         createLeadDto.planId,
@@ -66,7 +136,10 @@ export class LeadController {
       plan.data.priceType == PriceType.LUMPSUM ||
       plan.data.priceType == PriceType.NON_FIXED
     ) {
-      return this.leadService.createLead(createLeadDto, userId);
+      return getSuccessResponse(
+        this.leadService.createLead(createLeadDto, userId),
+        HttpResponseMessage.CREATED,
+      );
     } else {
       // Create payment order with plan amount
       const createOrderDto = {

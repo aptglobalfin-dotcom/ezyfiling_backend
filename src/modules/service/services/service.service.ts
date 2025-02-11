@@ -179,11 +179,13 @@ export class ServicePlanService {
       const service = await this.serviceModel.findOneAndUpdate(
         { name: serviceData.name },
         {
-          name: serviceData.name,
-          description: serviceData.description,
-          countries: countryIds,
-          plans: [], // Initialize plans array
-          planGroups: [], // Initialize planGroups array
+          $set: {
+            name: serviceData.name,
+            description: serviceData.description,
+            countries: countryIds,
+            plans: [], // Initialize plans array
+            planGroups: [], // Initialize planGroups array
+          },
         },
         { upsert: true, new: true },
       );
@@ -737,6 +739,12 @@ export class ServicePlanService {
             })),
             service: new Types.ObjectId(serviceId),
             planGroupId,
+            questions: planData?.questions?.map((question) => ({
+              key: question.key,
+              label: question.label,
+              format: question.format,
+              required: question.required,
+            })),
           },
           { upsert: true, new: true },
         );

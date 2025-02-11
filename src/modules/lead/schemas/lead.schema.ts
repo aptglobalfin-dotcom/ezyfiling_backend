@@ -54,5 +54,15 @@ export class Lead extends Document {
 
   @Prop({ type: Boolean, default: false })
   priority: boolean;
+
+  @Prop({
+    type: [
+      {
+        key: String,
+        value: String,
+      },
+    ],
+  })
+  questionAnswers: { key: string; value: string }[];
 }
 export const LeadSchema = SchemaFactory.createForClass(Lead);

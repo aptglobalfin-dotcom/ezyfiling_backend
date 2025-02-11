@@ -33,4 +33,10 @@ export interface IPlanData {
     description?: string;
     docLink?: string;
   }[];
+  questions?: {
+    key: string;
+    label: string;
+    format: string;
+    required: boolean;
+  }[];
 }

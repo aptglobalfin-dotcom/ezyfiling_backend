@@ -106,10 +106,12 @@ export class LeadService {
           ? new Types.ObjectId(createLeadDto.payment_id)
           : null,
         createdBy: new Types.ObjectId(userId),
+        startDate: createLeadDto.startDate,
         status:
           leadType === LeadType.WIP
             ? WipLeadStatus.FIRST_REVIEW
             : NewLeadStatus.OPEN,
+        questionAnswers: createLeadDto.questionAnswers,
       });
 
       await lead.save({ session });
@@ -188,7 +190,9 @@ export class LeadService {
 
     // Update lead with new assignee
     lead.assignedTo = assignee._id as Types.ObjectId;
-    lead.startDate = new Date().toISOString();
+    if (!lead.startDate) {
+      lead.startDate = new Date().toISOString();
+    }
     await lead.save();
 
     // Create timeline entry for assignment
