@@ -591,4 +591,20 @@ export class TicketService {
 
     return this.getTicketById(ticketId, userId);
   }
+
+  async getTicketStats() {
+    const [allTickets, openTickets, resolvedTickets, closedTickets] = await Promise.all([
+      this.ticketModel.countDocuments(),
+      this.ticketModel.countDocuments({ status: TicketStatus.OPEN }),
+      this.ticketModel.countDocuments({ status: TicketStatus.RESOLVED }),
+      this.ticketModel.countDocuments({ status: TicketStatus.CLOSED })
+    ]);
+  
+    return getSuccessResponse({
+      total: allTickets,
+      open: openTickets,
+      resolved: resolvedTickets,
+      closed: closedTickets
+    }, HttpResponseMessage.OK);
+  }
 }

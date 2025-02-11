@@ -57,6 +57,11 @@ export class TicketController {
     return this.ticketService.addChatMessage(userId, createChatDto);
   }
 
+  @Get('stats')
+  async getTicketStats() {
+    return this.ticketService.getTicketStats();
+  }
+
   @Get(':ticketId')
   async getTicketById(
     @Param('ticketId') ticketId: string,
