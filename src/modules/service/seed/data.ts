@@ -1378,5 +1378,113 @@ export const seedData = {
         // Add plan groups for TDS filing
       ],
     },
+    {
+      name: ServiceType.BUSINESS_CONSULTING_SERVICES,
+      description: 'Business Consulting Services',
+      countries: [CountryIdentifier.INDIA],
+      directPlan: true,
+      plans: [
+        {
+          name: PlanName.STARTUP_PLAN,
+          type: PlanType.COMPLEX,
+          description: 'Startup Plan',
+          price: 6999,
+          planDuration:'4 Months',
+          priceType: PriceType.FIXED,
+          features: [
+            'Suitable for Annual Turnover below Rs 10 Lacs',
+            'Monthly 100 transactions',
+            'Accounting through tally ERP-9 Software',
+            'Daily Sales and Purchase Entry',
+            'Bank Reconciliation',
+            'Added Services of GSTR-1 & GSTR-3B Data', 
+            'Preparation Balance Sheet - Preparation',
+            'Profit and Loss - Preparation', 
+            'Statutory Audit - Support',
+            'Directors Report - If any', 
+            'Free Consultation'
+          ],
+          icon: 'fema-compliance-basic-icon.svg',
+          logic: '',
+          requiredDocuments:[]
+        },
+        {
+          name: PlanName.BASIC_PLAN,
+          type: PlanType.COMPLEX,
+          description: 'Basic Plan',
+          price: 19999,
+          planDuration:'12 Months',
+          priceType: PriceType.FIXED,
+          features: [
+            "Suitable for Annual Turnover below Rs 20 Lacs",
+            "Monthly 500 Transactions",
+            "Accounting through tally ERP-9 Software",
+            "Daily Sales and Purchase Entry",
+            "Bank Reconciliation",
+            "Added Services of GSTR-1 & GSTR-3B Data Preparation",
+            "Balance Sheet - Preparation",
+            "Profit and Loss - Preparation",
+            "Statutory Audit - Support",
+            "Directors Report - If any",
+            "Free Consultation"
+          ],
+          icon: 'fema-compliance-basic-icon.svg',
+          logic: '',
+          requiredDocuments:[],
+        },
+        {
+          name: PlanName.ADVANCE_PLAN,
+          type: PlanType.COMPLEX,
+          description: 'Advance Plan',
+          price: 24999,
+          planDuration:'12 Months',
+          priceType: PriceType.FIXED,
+          features: [
+            "Suitable for Annual Turnover below Rs 50 Lacs",
+            "Monthly 1000 Transactions",
+            "Accounting through tally ERP-9 Software",
+            "Daily Sales and Purchase Entry",
+            "Bank Reconciliation",
+            "Added Services of GSTR-1 & GSTR-3B Data Preparation",
+            "Balance Sheet - Preparation",
+            "Profit and Loss - Preparation",
+            "Statutory Audit - Support",
+            "Directors Report - If any",
+            "Free Consultation"
+          ],
+          icon: 'fema-compliance-basic-icon.svg',
+          logic: '',
+          requiredDocuments:[],
+        },
+        {
+          name: PlanName.SUPER_PREMIUM_PLAN,
+          type: PlanType.COMPLEX,
+          description: 'Super Premium Plan',
+          price: 29999,
+          planDuration:'12 Months',
+          priceType: PriceType.FIXED,
+          features: [
+            "Suitable for Annual Turnover below Rs 100 Lacs",
+            "Monthly 1500 Transactions",
+            "Accounting through tally ERP-9 Software",
+            "Daily Sales and Purchase Entry",
+            "Bank Reconciliation",
+            "Added Services of GSTR-1 & GSTR-3B Data Preparation",
+            "Balance Sheet - Preparation",
+            "Profit and Loss - Preparation",
+            "Statutory Audit - Support",
+            "Directors Report - If any",
+            "Free Consultation"          
+          ],
+          icon: 'fema-compliance-basic-icon.svg',
+          logic: '',
+          requiredDocuments:[],
+        },
+        
+      ],
+      planGroups: [
+        // Add plan groups for ROC services
+      ],
+    }
   ],
 };

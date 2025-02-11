@@ -27,6 +27,7 @@ export interface IPlanData {
   notes: string[];
   icon: string;
   logic: string;
+  planDuration:string;
   requiredDocuments: {
     name: string;
     inputType: DocumentInputType;
