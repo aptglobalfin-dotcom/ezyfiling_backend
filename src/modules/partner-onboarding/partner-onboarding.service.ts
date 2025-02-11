@@ -514,27 +514,25 @@ export class PartnerOnboardingService {
     services,
     year,
     search,
-    orderBy,
+    orderBy
   }: PartnerFilterDto) {
-    const skip = (page - 1) * limit;
-
     const query: IQueryFilter = {};
-
+  
     if (status) {
       query.status = status;
     }
-
+  
     if (services?.length) {
       query.services = { $in: services };
     }
-
+  
     if (year) {
       query.createdAt = {
         $gte: new Date(year, 0, 1),
-        $lte: new Date(year, 11, 31),
+        $lte: new Date(year, 11, 31)
       };
     }
-    // Add search filter
+  
     if (search) {
       const matchingIds = await this.partnerModel
         .find()
@@ -545,15 +543,17 @@ export class PartnerOnboardingService {
         .then((docs) =>
           docs
             .filter((doc) => doc._id.toString().includes(search))
-            .map((doc) => doc._id),
+            .map((doc) => doc._id)
         );
-
+  
       query.$or = [
         { fullName: { $regex: search, $options: 'i' } },
-        { _id: { $in: matchingIds } },
+        { _id: { $in: matchingIds } }
       ];
     }
-
+  
+    const skip = (page - 1) * limit;
+  
     const [partners, total] = await Promise.all([
       this.partnerModel
         .find(query)
@@ -561,9 +561,9 @@ export class PartnerOnboardingService {
         .skip(skip)
         .limit(limit)
         .exec(),
-      this.partnerModel.countDocuments(),
+      this.partnerModel.countDocuments(query)
     ]);
-
+  
     return getSuccessResponse(
       {
         partners,
@@ -571,13 +571,12 @@ export class PartnerOnboardingService {
           total,
           page,
           limit,
-          pages: Math.ceil(total / limit),
-        },
+          pages: Math.ceil(total / limit)
+        }
       },
-      HttpResponseMessage.OK,
+      HttpResponseMessage.OK
     );
   }
-
   getRequirements(country: string, services: ServiceType[]): any {
     if (country.toLowerCase() === 'india') {
       const requirements = {

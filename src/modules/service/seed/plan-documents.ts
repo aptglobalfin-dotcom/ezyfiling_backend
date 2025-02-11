@@ -1487,14 +1487,478 @@ export const PLAN_DOCUMENTS = {
       name: 'TDS- Salary Return Draft File',
       inputType: DocumentInputType.RELEVANT,
       description: 'Draft file for TDS return related to salary payments.',
-      docLink: '',
+      docLink:
+        'https://storage.googleapis.com/apt-bkt/uploads/temp/1739192942899-2. TDS - Salary Return Draft file 1.xlsm',
     },
     {
       name: 'TDS- Other than Salary Return Draft File',
       inputType: DocumentInputType.RELEVANT,
       description:
         'Draft file for TDS return related to other than salary payments.',
-      docLink: '',
+      docLink:
+        'https://storage.googleapis.com/apt-bkt/uploads/temp/1739193132352-3. TDS - Other than Salary Return Draft file 1.xlsm',
+    },
+  ],
+  [PlanName.TAX_PLANNING_BASIC]: [
+    {
+      name: 'Nature of User',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The nature of the user, such as individual, business, or other.',
+    },
+    {
+      name: 'Residential Status',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The residential status of the user, such as Resident, Non-Resident, etc.',
+    },
+    {
+      name: 'Estimated Salary',
+      inputType: DocumentInputType.TEXT,
+      description: 'The estimated annual salary of the user.',
+    },
+    {
+      name: 'Estimated Rent Income',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The estimated rental income from properties owned by the user.',
+    },
+    {
+      name: 'Estimated Other Income',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Other sources of estimated income for the user, such as interest, dividends, etc.',
+    },
+    {
+      name: 'Advance Tax Paid Challans',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Challans showing the advance tax paid by the user for the current financial year.',
+    },
+    {
+      name: 'TDS Certificates',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Tax Deducted at Source (TDS) certificates showing the tax deducted by the payer and paid to the government.',
+    },
+  ],
+  [PlanName.TAX_PLANNING_ADVANCED]: [
+    {
+      name: 'Nature of User',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The nature of the user, such as individual, business, or other.',
+    },
+    {
+      name: 'Residential Status',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The residential status of the user, such as Resident, Non-Resident, etc.',
+    },
+    {
+      name: 'Estimated Earning from all Sources',
+      inputType: DocumentInputType.FILE,
+      description:
+        'A file containing details of the estimated earnings from all sources, including salary, investments, etc.',
+    },
+    {
+      name: 'Advance Tax Paid Challans',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Challans showing the advance tax paid by the user for the current financial year.',
+    },
+    {
+      name: 'TDS Certificates',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Tax Deducted at Source (TDS) certificates showing the tax deducted by the payer and paid to the government.',
+    },
+  ],
+  [PlanName.FOREIGN_REMITTANCE]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description: 'PAN card for identification and tax purposes.',
+    },
+    {
+      name: 'Invoice Copy',
+      inputType: DocumentInputType.FILE,
+      description: 'A copy of the invoice for transaction verification.',
+    },
+    {
+      name: "Foreign Co's Bank Details",
+      inputType: DocumentInputType.FILE,
+      description:
+        'Bank details of the foreign company for transaction processing.',
+    },
+    {
+      name: 'Registration Certificate',
+      inputType: DocumentInputType.FILE,
+      description: 'The registration certificate of the company or entity.',
+    },
+    {
+      name: 'Form 10F',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Form 10F for claiming benefits under the Double Taxation Avoidance Agreement (DTAA).',
+    },
+    {
+      name: 'Residency Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Certificate proving the residency status of the entity or individual.',
+    },
+    {
+      name: 'Permanent Establishment Declaration',
+      inputType: DocumentInputType.FILE,
+      description:
+        'A declaration regarding the existence of a permanent establishment in the country for tax purposes.',
+    },
+  ],
+  [PlanName.TDS_IMMOVABLE_PROPERTY]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description: 'A valid PAN card for identity verification.',
+    },
+    {
+      name: 'Aadhar Card',
+      inputType: DocumentInputType.FILE,
+      description: 'A valid Aadhar card for identity verification.',
+    },
+    {
+      name: 'Mobile no.',
+      inputType: DocumentInputType.TEXT,
+      description: 'Mobile number for contact purposes.',
+    },
+    {
+      name: 'Email ID',
+      inputType: DocumentInputType.TEXT,
+      description: 'Email address for communication purposes.',
+    },
+    {
+      name: 'Purchase Agreement',
+      inputType: DocumentInputType.FILE,
+      description:
+        'A copy of the purchase agreement for the relevant transaction.',
+    },
+    {
+      name: 'Allotment Letter',
+      inputType: DocumentInputType.FILE,
+      description:
+        'The allotment letter issued for the transaction or investment.',
+    },
+  ],
+  [PlanName.LOWER_TAX_DEDUCTION_CERTIFICATE]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description: 'A valid PAN card for identity verification.',
+    },
+    {
+      name: 'Mobile No.',
+      inputType: DocumentInputType.TEXT,
+      description: 'Mobile number for contact purposes.',
+    },
+    {
+      name: 'Email ID',
+      inputType: DocumentInputType.TEXT,
+      description: 'Email address for communication purposes.',
+    },
+    {
+      name: 'ITR Form of Last 3 Years',
+      inputType: DocumentInputType.FILE,
+      description: 'Income Tax Return (ITR) forms for the last 3 years.',
+    },
+    {
+      name: 'Acknowledgement of Last 3 Years',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Acknowledgement receipts of the last 3 years for ITR filing.',
+    },
+    {
+      name: 'Income Statement of Last 3 Financial Years',
+      inputType: DocumentInputType.FILE,
+      description: 'Income statements for the last 3 financial years.',
+    },
+    {
+      name: 'Estimated Income Statement of Current Financial Year',
+      inputType: DocumentInputType.FILE,
+      description: 'Estimated income statement for the current financial year.',
+    },
+    {
+      name: 'Audited Financial Statement of Last 3 Financial Years',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Audited financial statements for the last 3 financial years.',
+    },
+    {
+      name: 'Audit Report of Last 3 Financial Years',
+      inputType: DocumentInputType.FILE,
+      description: 'Audit reports for the last 3 financial years.',
+    },
+    {
+      name: 'Assessment Order of Last 3 Financial Years',
+      inputType: DocumentInputType.FILE,
+      description: 'Assessment orders for the last 3 financial years.',
+    },
+    {
+      name: 'Estimated Profit and Loss of Current Financial Year',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Estimated profit and loss statement for the current financial year.',
+    },
+    {
+      name: 'Estimated Income for the Current Year',
+      inputType: DocumentInputType.TEXT,
+      description: 'Estimated income for the current financial year.',
+    },
+    {
+      name: 'All Parties Tax Deduction Number',
+      inputType: DocumentInputType.FILE,
+      description: 'Tax Deduction Number for all relevant parties.',
+    },
+    {
+      name: 'E-TDS Return ACK of Previous 2 Financial Year',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Acknowledgement of E-TDS returns for the previous 2 financial years.',
+    },
+    {
+      name: 'Any other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Any other relevant documents.',
+    },
+    {
+      name: 'TDS default (specify - Yes / No)',
+      inputType: DocumentInputType.TEXT,
+      description: 'Specify if there was any TDS default (Yes / No).',
+    },
+  ],
+  [PlanName.TAX_AUDIT]: [
+    {
+      name: 'PAN Card',
+      inputType: DocumentInputType.FILE,
+      description: 'A valid PAN card for identity verification.',
+    },
+    {
+      name: 'Aadhar Card',
+      inputType: DocumentInputType.FILE,
+      description: 'A valid Aadhar card for identity verification.',
+    },
+    {
+      name: 'Mobile No.',
+      inputType: DocumentInputType.TEXT,
+      description: 'Mobile number for contact purposes.',
+    },
+    {
+      name: 'Email ID',
+      inputType: DocumentInputType.TEXT,
+      description: 'Email address for communication purposes.',
+    },
+    {
+      name: 'GST Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Goods and Services Tax certificate for business tax registration.',
+    },
+    {
+      name: 'IEC Certificate',
+      inputType: DocumentInputType.FILE,
+      description: 'Import Export Code certificate for international trade.',
+    },
+    {
+      name: 'MSME Udyam Certificate',
+      inputType: DocumentInputType.FILE,
+      description:
+        'MSME Udyam Registration Certificate for Micro, Small, and Medium Enterprises.',
+    },
+    {
+      name: 'Initial Partnership Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'The initial partnership deed outlining the terms of the partnership.',
+    },
+    {
+      name: 'Supplementary Deed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Any supplementary deed amending the initial partnership agreement.',
+    },
+    {
+      name: 'Nature of Business/ Profession',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'A description of the business or professional activity being conducted.',
+    },
+    {
+      name: 'Partner / Director Details',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'Details of all partners or directors involved in the entity.',
+    },
+    {
+      name: 'Profit sharing Ratio',
+      inputType: DocumentInputType.TEXT,
+      description:
+        'The ratio in which profits are shared among the partners or directors.',
+    },
+    {
+      name: 'Last Year Audited or Unaudited Financials',
+      inputType: DocumentInputType.FILE,
+      description:
+        'The financial statements (audited or unaudited) of the previous year.',
+    },
+    {
+      name: 'TDS Returns with Acknowledgement',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Tax Deducted at Source (TDS) return filings with acknowledgement.',
+    },
+    {
+      name: 'Supporting Workings',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Any supporting financial workings or documents for the filings.',
+    },
+  ],
+  [PlanName.REPLY_TO_NOTICE_BASIC]: [
+    {
+      name: 'Email related to Refund Reissue',
+      inputType: DocumentInputType.FILE,
+      description: 'Email correspondence regarding the reissuance of a refund.',
+    },
+    {
+      name: 'Email related to Outstanding Demand',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Email correspondence regarding outstanding demand or payment due.',
+    },
+    {
+      name: 'Email related to E-Campaign Notice',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Email correspondence related to the notice of an e-campaign or promotional activity.',
+    },
+  ],
+  [PlanName.REPLY_TO_NOTICE_ADVANCED]: [
+    {
+      name: 'Discrepancy in Income Tax Return filed',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document highlighting discrepancies in the Income Tax Return filed.',
+    },
+    {
+      name: 'Form 67 Defects',
+      inputType: DocumentInputType.FILE,
+      description: 'Document outlining defects in Form 67 (if applicable).',
+    },
+    {
+      name: '26AS - AIS / TIS Mismatch',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Document showing mismatch between 26AS, AIS, or TIS details.',
+    },
+    {
+      name: 'Email related to Refund Reissue',
+      inputType: DocumentInputType.FILE,
+      description: 'Email correspondence regarding the reissuance of a refund.',
+    },
+    {
+      name: 'Email related to Outstanding Demand',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Email correspondence regarding outstanding demand or payment due.',
+    },
+    {
+      name: 'Email related to E-Campaign Notice',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Email correspondence related to the notice of an e-campaign or promotional activity.',
+    },
+  ],
+  [PlanName.REPLY_TO_NOTICE_SCRUTINY]: [
+    {
+      name: 'Notice u/s 143(2) for respective assessment year',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Notice issued under section 143(2) for the respective assessment year.',
+    },
+    {
+      name: 'IF Re-Assessment - Notice u/s 148A/148 for respective assessment year',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Notice issued for re-assessment under section 148A/148 for the respective assessment year.',
+    },
+  ],
+  [PlanName.APPEAL_CIT_A]: [
+    {
+      name: 'Assessment order passed u/s 143(3)',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Assessment order passed under section 143(3) of the Income Tax Act.',
+    },
+    {
+      name: 'Computation sheet issued against order',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Computation sheet issued in response to the assessment order.',
+    },
+    {
+      name: 'Demand Notice issued u/s 156',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Demand notice issued under section 156 for outstanding tax liabilities.',
+    },
+    {
+      name: 'Submissions made against the notices issued',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Any submissions made in response to the notices issued by the tax authorities.',
+    },
+  ],
+  [PlanName.APPEAL_ITAT]: [
+    {
+      name: 'CIT Order passed u/s 250',
+      inputType: DocumentInputType.FILE,
+      description:
+        'CIT order passed under section 250, resolving appeals against tax assessments.',
+    },
+    {
+      name: 'Copy of computed sheet issued against order',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Copy of the computation sheet issued in response to the CIT order.',
+    },
+    {
+      name: 'Demand Notice issued u/s 156',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Demand notice issued under section 156 for outstanding tax liabilities.',
+    },
+    {
+      name: 'Submissions made against the notices issued',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Any submissions made in response to the demand notices or other notices issued by the tax authorities.',
+    },
+    {
+      name: 'Form 35',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Form 35, used for filing an appeal against the assessment order.',
+    },
+    {
+      name: 'Statement of Facts',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Statement of facts supporting the appeal or response to the assessment.',
+    },
+    {
+      name: 'Grounds of Appeal',
+      inputType: DocumentInputType.FILE,
+      description:
+        'Detailed grounds of appeal outlining the reasons for contesting the tax assessment or demand.',
     },
   ],
 

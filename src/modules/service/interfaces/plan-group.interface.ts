@@ -17,7 +17,7 @@ export interface IPlanGroupData {
 }
 
 export interface IPlanData {
-  per_hour?: boolean;
+  per_hour: boolean;
   name: string;
   type: PlanType;
   description: string;
