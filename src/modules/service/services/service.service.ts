@@ -430,8 +430,6 @@ export class ServicePlanService {
       .populate({
         path: 'plans',
         model: 'Plan',
-        select:
-          'name description price features icon logic type notes questions',
       })
       .populate({
         path: 'planGroups',
