@@ -134,6 +134,7 @@ export class ServicePlanService {
               icon: plan.icon,
               logic: plan.logic,
               requiredDocuments: plan.requiredDocuments,
+              questions: plan.questions,
             })) || []
           : [],
       planGroups:
@@ -429,7 +430,8 @@ export class ServicePlanService {
       .populate({
         path: 'plans',
         model: 'Plan',
-        select: 'name description price features icon logic type notes',
+        select:
+          'name description price features icon logic type notes questions',
       })
       .populate({
         path: 'planGroups',
