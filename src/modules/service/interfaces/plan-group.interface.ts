@@ -6,6 +6,7 @@ import {
 } from '../enums';
 
 export interface IPlanGroupData {
+  lumpsum?: boolean;
   type: PlanGroupType;
   name: string;
   description: string;
@@ -22,6 +23,7 @@ export interface IPlanData {
   type: PlanType;
   description: string;
   price: number;
+  lumpsum?:boolean;
   priceType: PriceType;
   features: string[];
   notes: string[];

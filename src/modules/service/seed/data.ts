@@ -25,12 +25,14 @@ export const seedData = {
           type: PlanGroupType.ITR_FILING,
           name: 'Individual ITR Filing',
           description: 'For individual tax payers',
+          lumpsum: true,
           price: 999,
           subGroups: [
             {
               type: PlanGroupType.ITR_FILING,
               name: 'Others',
               description: 'For individual tax payers',
+              lumpsum: true,
               features: ['Basic Filing', 'Email Support'],
               price: 999,
               questions: [
@@ -206,6 +208,7 @@ export const seedData = {
               type: PlanGroupType.ITR_FILING,
               name: 'NRI',
               description: 'For individual tax payers',
+              lumpsum: false,
               features: ['Basic Filing', 'Email Support'],
               price: 4999,
               questions: [
@@ -309,12 +312,14 @@ export const seedData = {
           type: PlanGroupType.ADVANCE_TAX_CALCULATION,
           name: 'Advance Tax Calculation',
           description: 'Advance Tax Calculation Services',
+          lumpsum:true,
           price: 999,
           subGroups: [
             {
               type: PlanGroupType.ADVANCE_TAX_CALCULATION,
               name: 'ADVANCE_TAX_BASIC',
               description: 'Basic Advance Tax Calculation',
+              lumpsum: false,
               features: ['Simple Tax Calculation', 'Email Support'],
               price: 999,
               plans: [
@@ -335,6 +340,7 @@ export const seedData = {
               type: PlanGroupType.ADVANCE_TAX_CALCULATION,
               name: 'ADVANCE_TAX_ADVANCED',
               description: 'Advanced Advance Tax Calculation',
+              lumpsum: false,
               features: ['Advanced Tax Calculation', 'Expert Support'],
               price: 4999,
               plans: [
@@ -357,12 +363,14 @@ export const seedData = {
           type: PlanGroupType.TDS_TCS_RETURN_FILING,
           name: 'TDS/TCS Return Filing (per form)',
           description: 'TDS/TCS Return Filing (per form)',
+          lumpsum: true,
           price: 1999,
           subGroups: [
             {
               type: PlanGroupType.TDS_TCS_RETURN_FILING,
-              name: 'TDS/TCS Return Filing (per form)',
-              description: 'TDS/TCS Return Filing (per form)',
+              name: 'TDS_BASIC',
+              description: 'Basic TDS Return Filing',
+              lumpsum: false,
               features: ['Basic Filing', 'Email Support'],
               price: 1999,
               questions: [
@@ -392,6 +400,27 @@ export const seedData = {
                   logic: `${QuestionId.TRANSACTION_COUNT}:${AnswerOption.LESS_THAN_100}`,
                   requiredDocuments: PLAN_DOCUMENTS.TDS_BASIC,
                 },
+              ],
+            },
+            {
+              type: PlanGroupType.TDS_TCS_RETURN_FILING,
+              name: 'TDS_ADVANCED',
+              description: 'Advanced TDS Return Filing',
+              lumpsum: false,
+              features: ['Advanced Filing', '24/7 Support'],
+              price: 3499,
+              questions: [
+                {
+                  questionId: QuestionId.TRANSACTION_COUNT,
+                  text: 'Transaction Count (Less than 100 or More than 100)?',
+                  type: QuestionType.SINGLE_CHOICE,
+                  options: [
+                    AnswerOption.LESS_THAN_100,
+                    AnswerOption.MORE_THAN_100,
+                  ],
+                },
+              ],
+              plans: [
                 {
                   name: PlanName.TDS_ADVANCED,
                   type: PlanType.SIMPLE,
@@ -411,12 +440,14 @@ export const seedData = {
           type: PlanGroupType.TAX_PLANNING,
           name: 'Tax Planning',
           description: 'Tax Planning for Individuals and Businesses',
+          lumpsum: true,
           price: 1999,
           subGroups: [
             {
               type: PlanGroupType.TAX_PLANNING,
               name: 'TAX_PLANNING_BASIC',
               description: 'Basic Tax Planning',
+              lumpsum: false,
               features: ['Basic Tax Planning', 'Email Support'],
               price: 4999,
               plans: [
@@ -437,6 +468,7 @@ export const seedData = {
               type: PlanGroupType.TAX_PLANNING,
               name: 'TAX_PLANNING_ADVANCED',
               description: 'Advanced Tax Planning',
+              lumpsum: false,
               features: ['Advanced Tax Planning', 'Expert Support'],
               price: 9999,
               plans: [
@@ -459,12 +491,14 @@ export const seedData = {
           type: PlanGroupType.OTHERS,
           name: 'Others',
           description: 'Other Services',
+          lumpsum: true,
           price: 999,
           subGroups: [
             {
               type: PlanGroupType.OTHERS,
               name: 'FOREIGN_REMITTANCE',
               description: 'Foreign Remittance (Form 15CA/15CB)',
+              lumpsum: false,
               features: [
                 'Expert assisted filing of Form 15CB and Form 15CA',
                 'Compliance with Income tax law and applicable DTAA',
@@ -495,6 +529,7 @@ export const seedData = {
               type: PlanGroupType.OTHERS,
               name: 'TDS_IMMOVABLE_PROPERTY',
               description: 'TDS on Immovable Property FOR 26QB',
+              lumpsum: false,
               features: [
                 'Expert assisted filing of Form 26QB',
                 'Applicable in case of property value exceeds Rs 50 Lacs',
@@ -525,6 +560,7 @@ export const seedData = {
               type: PlanGroupType.OTHERS,
               name: 'LOWER_TAX_DEDUCTION_CERTIFICATE',
               description: 'Lower Tax Deduction Certificate',
+              lumpsum: false,
               features: [
                 'Expert Consultation for obtaining lower tax deduction certificate',
                 'Expert Advice',
@@ -552,6 +588,7 @@ export const seedData = {
               type: PlanGroupType.OTHERS,
               name: 'TAX_AUDIT',
               description: 'Tax Audit',
+              lumpsum: false,
               features: [
                 'Evaluation by Expert Chartered Accountants',
                 'Preparation and Filing by Expert Chartered Accounatants',
@@ -580,12 +617,14 @@ export const seedData = {
           type: PlanGroupType.REPLY_TO_NOTICE,
           name: 'Reply to Notice',
           description: 'Reply to Notice',
+          lumpsum: true,
           price: 999,
           subGroups: [
             {
               type: PlanGroupType.REPLY_TO_NOTICE,
               name: 'REPLY_TO_NOTICE_BASIC',
               description: 'Basic Reply to Notice',
+              lumpsum: false,
               features: [
                 'Simple response with Cross checking with ITR',
                 'Refund Re-issue',
@@ -618,6 +657,7 @@ export const seedData = {
               type: PlanGroupType.REPLY_TO_NOTICE,
               name: 'REPLY_TO_NOTICE_ADVANCED',
               description: 'Advanced Reply to Notice',
+              lumpsum: false,
               features: [
                 'Transaction Notice',
                 'Form 67 defects',
@@ -656,6 +696,7 @@ export const seedData = {
               type: PlanGroupType.REPLY_TO_NOTICE,
               name: 'REPLY_TO_NOTICE_SCRUTINY',
               description: 'Scrutiny Assessment Reply to Notice',
+              lumpsum: false,
               features: [
                 'Evaluation by Subject Matter Expert',
                 'Preparation and Submission of responses till the closure of Scrutiny Assessment',
@@ -684,12 +725,14 @@ export const seedData = {
           type: PlanGroupType.APPEAL,
           name: 'Appeal',
           description: 'Appeal',
+          lumpsum: true,
           price: 34999,
           subGroups: [
             {
               type: PlanGroupType.APPEAL,
               name: 'APPEAL_CIT_A',
               description: 'Appeal in Form 35 (CIT-A)',
+              lumpsum: false,
               features: [
                 'Evaluation of case by Highly Experiences Experts in the field',
                 ' Preparation of Grounds of Appeal and Statement of Facts',
@@ -720,6 +763,7 @@ export const seedData = {
               type: PlanGroupType.APPEAL,
               name: 'APPEAL_ITAT',
               description: 'Appeal in Form 36 (ITAT)',
+              lumpsum: false,
               features: [
                 'Evaluation of case by Highly Experiences Experts in the field',
                 'Preparation of Grounds of Appeal and Statement of Facts',

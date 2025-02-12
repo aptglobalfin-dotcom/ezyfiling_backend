@@ -19,6 +19,9 @@ export class PlanGroup extends Document {
   @Prop({ required: true, type: Number })
   price: number;
 
+  @Prop({ type: Boolean, optional: true })
+  lumpsum?: boolean;
+
   @Prop({ type: Types.ObjectId, ref: 'Service', required: true })
   serviceId: Types.ObjectId;
 
