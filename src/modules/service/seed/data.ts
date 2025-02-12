@@ -361,8 +361,8 @@ export const seedData = {
           subGroups: [
             {
               type: PlanGroupType.TDS_TCS_RETURN_FILING,
-              name: 'TDS_BASIC',
-              description: 'Basic TDS Return Filing',
+              name: 'TDS/TCS Return Filing (per form)',
+              description: 'TDS/TCS Return Filing (per form)',
               features: ['Basic Filing', 'Email Support'],
               price: 1999,
               questions: [
@@ -392,26 +392,6 @@ export const seedData = {
                   logic: `${QuestionId.TRANSACTION_COUNT}:${AnswerOption.LESS_THAN_100}`,
                   requiredDocuments: PLAN_DOCUMENTS.TDS_BASIC,
                 },
-              ],
-            },
-            {
-              type: PlanGroupType.TDS_TCS_RETURN_FILING,
-              name: 'TDS_ADVANCED',
-              description: 'Advanced TDS Return Filing',
-              features: ['Advanced Filing', '24/7 Support'],
-              price: 3499,
-              questions: [
-                {
-                  questionId: QuestionId.TRANSACTION_COUNT,
-                  text: 'Transaction Count (Less than 100 or More than 100)?',
-                  type: QuestionType.SINGLE_CHOICE,
-                  options: [
-                    AnswerOption.LESS_THAN_100,
-                    AnswerOption.MORE_THAN_100,
-                  ],
-                },
-              ],
-              plans: [
                 {
                   name: PlanName.TDS_ADVANCED,
                   type: PlanType.SIMPLE,
@@ -422,7 +402,7 @@ export const seedData = {
                   icon: 'tds-advanced-icon.svg',
                   logic: `${QuestionId.TRANSACTION_COUNT}:${AnswerOption.MORE_THAN_100}`,
                   requiredDocuments: PLAN_DOCUMENTS.TDS_BASIC,
-                },
+                }
               ],
             },
           ],

@@ -48,6 +48,11 @@ export class OrganizationAuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    // Check inactive user validation first
+    if (!user.isActive && (user.role as any).name !== 'Super Admin') {
+      throw new UnauthorizedException('User is inactive');
+    }
+
     const isPasswordValid = await bcrypt.compare(
       loginDto.password,
       user.password,
