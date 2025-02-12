@@ -45,7 +45,7 @@ export class OrganizationAuthService {
       .populate('designation');
 
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('User not found');
     }
 
     // Check inactive user validation first

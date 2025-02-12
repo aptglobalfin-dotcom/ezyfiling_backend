@@ -1459,6 +1459,56 @@ export const seedData = {
           logic: '',
           requiredDocuments:[],
         },
+        {
+          name: PlanName.VIRTUAL_CFO,
+          type: PlanType.COMPLEX,
+          description: 'Virtual CFO Plan',
+          priceType: PriceType.NON_FIXED,
+          features: [
+        
+          ],
+          icon: 'fema-compliance-basic-icon.svg',
+          logic: '',
+          requiredDocuments:[],
+        },
+        {
+          name: PlanName.M_AND_A_AND_FUNDRAISING,
+          type: PlanType.COMPLEX,
+          description: 'M&A and Fundraising Plan',
+          priceType: PriceType.NON_FIXED,
+          features: [
+        
+          ],
+          icon: 'fema-compliance-basic-icon.svg',
+          logic: '',
+          requiredDocuments:[],
+        },
+        {
+          name: PlanName.BUSINESS_GROWTH_PLANNING_AND_STRATEGIES,
+          type: PlanType.COMPLEX,
+          description: 'Business Growth Planning and Strategies Plan',
+          priceType: PriceType.NON_FIXED,
+          features: [
+        
+          ],
+          icon: 'fema-compliance-basic-icon.svg',
+          logic: '',
+          requiredDocuments:[],
+        },
+        {
+          name: PlanName.PROFESSIONAL_CONSULTATION,
+          type: PlanType.COMPLEX,
+          description: 'Professional Consultation Plan',
+          price: 7999,
+          per_hour: true,
+          priceType: PriceType.FIXED,
+          features: [
+        
+          ],
+          icon: 'fema-compliance-basic-icon.svg',
+          logic: '',
+          requiredDocuments:[],
+        }
         
       ],
       planGroups: [
