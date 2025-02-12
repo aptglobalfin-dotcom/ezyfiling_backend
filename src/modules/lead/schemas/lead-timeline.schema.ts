@@ -32,7 +32,10 @@ export class LeadTimeline extends Document {
     enum: UserType,
     required: true,
   })
-  performedByType: string;
+  performedByType: UserType;
+
+  @Prop({ type: Boolean })
+  userVisible?: boolean;
 
   @Prop({ type: Object })
   metadata: Record<string, any>;

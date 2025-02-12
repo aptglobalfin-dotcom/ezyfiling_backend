@@ -25,11 +25,11 @@ export class CreateOrderDto {
 
   @IsString()
   @IsOptional()
-  couponId: string;
+  couponId?: string;
 
   @IsNumber()
   @IsOptional()
-  discountAmount: number;
+  discountAmount?: number;
 
   @IsOptional()
   @IsObject()

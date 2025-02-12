@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   UnauthorizedException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
@@ -9,7 +10,7 @@ import { Model, Types } from 'mongoose';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Razorpay = require('razorpay');
 import * as crypto from 'crypto';
-import { Payment, PaymentStatus } from './schemas/payment.schema';
+import { Payment } from './schemas/payment.schema';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { VerifyPaymentDto } from './dto/verify-payment.dto';
 import { LeadService } from '../lead/lead.service';
@@ -18,6 +19,14 @@ import { AttachmentService } from '../attachment/attachment.service';
 import { CouponService } from '../service/services/coupon.service';
 import { PlanName } from '../service/enums';
 import { QuestionAnswerDto } from '../lead/dto/create-lead.dto';
+import { PaymentAssignment } from './schemas/payment-assignment.schema';
+import { LeadTimelineAction, UserType } from '../lead/enums';
+import { GeneratePaymentDto } from './dto/generate-payment.dto';
+import { PaymentStatus } from './enums';
+import { ILeadResponseWrapper } from '../../common/interfaces/lead-response.interface';
+import { getSuccessResponse } from 'src/utils/response/success.response';
+import { HttpResponseMessage } from 'src/common/enums/http-response-message';
+import { IPaymentTimelineMetadata } from './interfaces/payment-timeline-metadata.interface';
 
 @Injectable()
 export class PaymentService {
@@ -28,6 +37,8 @@ export class PaymentService {
 
   constructor(
     @InjectModel(Payment.name) private paymentModel: Model<Payment>,
+    @InjectModel(PaymentAssignment.name)
+    private paymentAssignmentModel: Model<PaymentAssignment>,
     private configService: ConfigService,
     private readonly leadService: LeadService,
     private readonly invoiceGenerator: InvoiceGeneratorService,
@@ -332,6 +343,178 @@ export class PaymentService {
     } catch (error) {
       console.log('error :>> ', error);
       throw new BadRequestException(error.message);
+    }
+  }
+
+  async generatePayment(generatePaymentDto: GeneratePaymentDto) {
+    const lead: ILeadResponseWrapper = await this.leadService.getLeadById(
+      generatePaymentDto.leadId,
+    );
+    if (!lead) {
+      throw new NotFoundException('Lead not found');
+    }
+
+    const session = await this.paymentModel.startSession();
+    session.startTransaction();
+
+    try {
+      const options = {
+        amount: generatePaymentDto.amount * 100,
+        currency: 'INR',
+        receipt: `receipt_${Date.now()}`,
+      };
+
+      const order = await this.razorpay.orders.create(options);
+      // Create payment record
+      const payment = await this.paymentModel.create(
+        [
+          {
+            orderId: order.id,
+            amount: generatePaymentDto.amount,
+            status: PaymentStatus.PENDING,
+            planId: lead.data.plan._id.toString(),
+            userId: lead.data.createdBy._id.toString(),
+          },
+        ],
+        { session },
+      );
+
+      // Create payment assignment record
+      const paymentAssignment = await this.paymentAssignmentModel.create(
+        [
+          {
+            paymentId: payment[0]._id,
+            assigneeId: generatePaymentDto.assigneeId
+              ? new Types.ObjectId(generatePaymentDto.assigneeId)
+              : null,
+            amount: generatePaymentDto.amount,
+            pricePerHour: generatePaymentDto.pricePerHour,
+            pricePerCase: generatePaymentDto.pricePerCase,
+            comment: generatePaymentDto.comment,
+          },
+        ],
+        { session },
+      );
+
+      // Create timeline entry for payment generation
+      const timelineEntry = await this.leadService.createTimelineEntry(
+        {
+          lead: lead.data._id.toString(),
+          leadType: lead.data.type,
+          action: LeadTimelineAction.PAYMENT_GENERATED,
+          performedBy: lead.data?.assignedTo?._id.toString() || null,
+          performedByType: UserType.SYSTEM,
+          userVisible: true,
+          metadata: {
+            paymentId: payment[0]._id,
+            paymentAssignmentId: paymentAssignment[0]._id,
+            amount: generatePaymentDto.amount,
+            assigneeId: paymentAssignment[0].assigneeId,
+            paymentStatus: PaymentStatus.PENDING,
+            orderId: order.id,
+            serviceName: lead.data.plan.service.name,
+          } as IPaymentTimelineMetadata,
+        },
+        session,
+      );
+
+      if (generatePaymentDto.assigneeId) {
+        await this.leadService.createTimelineEntry({
+          lead: lead.data._id.toString(),
+          leadType: lead.data.type,
+          action: LeadTimelineAction.PAYMENT_ASSIGNED,
+          performedBy: lead.data?.assignedTo?._id.toString() || null,
+          performedByType: UserType.SYSTEM,
+          userVisible: false,
+          metadata: {
+            paymentId: payment[0]._id,
+            paymentAssignmentId: paymentAssignment[0]._id,
+            amount: generatePaymentDto.amount,
+            assigneeId: paymentAssignment[0].assigneeId,
+            paymentStatus: PaymentStatus.PENDING,
+            orderId: order.id,
+            serviceName: lead.data.plan.service.name,
+          } as IPaymentTimelineMetadata,
+        });
+      }
+
+      await session.commitTransaction();
+
+      return {
+        payment: payment[0],
+        paymentAssignment: paymentAssignment[0],
+        timelineEntry,
+      };
+    } catch (error) {
+      console.log('error :>> ', error);
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
+  }
+
+  async updatePaymentStatus(verifyPaymentDto: VerifyPaymentDto) {
+    const payment = await this.paymentModel.findOne({
+      orderId: verifyPaymentDto.razorpay_order_id,
+    });
+    if (!payment) {
+      throw new NotFoundException('Payment not found');
+    }
+    if (payment.status === PaymentStatus.COMPLETED) {
+      throw new BadRequestException('Payment already completed');
+    }
+
+    const session = await this.paymentModel.startSession();
+    session.startTransaction();
+
+    try {
+      // Update payment status
+      payment.status = PaymentStatus.COMPLETED;
+      await payment.save({ session });
+
+      // Update existing timeline entry
+      const updatedTimelineEntry =
+        await this.leadService.updateTimelineEntryByPaymentIdAndStatus(
+          payment._id.toString(),
+          PaymentStatus.PENDING,
+          {
+            metadata: {
+              paymentStatus: PaymentStatus.COMPLETED,
+            } as IPaymentTimelineMetadata,
+          },
+          session,
+        );
+
+      await this.leadService.createTimelineEntry(
+        {
+          lead: updatedTimelineEntry.lead, // Assuming userId is actually leadId
+          leadType: updatedTimelineEntry.leadType,
+          action:
+            payment.status === PaymentStatus.COMPLETED
+              ? LeadTimelineAction.PAYMENT_COMPLETED
+              : LeadTimelineAction.PAYMENT_FAILED,
+          performedBy: null,
+          performedByType: UserType.SYSTEM,
+          metadata: {
+            paymentId: payment._id,
+            paymentStatus: payment.status,
+            paymentAssignmentId:
+              updatedTimelineEntry.metadata.paymentAssignmentId,
+            amount: updatedTimelineEntry.metadata.amount,
+            assigneeId: updatedTimelineEntry.metadata.assigneeId,
+          } as IPaymentTimelineMetadata,
+        },
+        session,
+      );
+
+      await session.commitTransaction();
+      return { payment };
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
     }
   }
 }

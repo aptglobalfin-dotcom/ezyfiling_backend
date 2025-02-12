@@ -12,7 +12,6 @@ import {
   PriceType,
 } from '../enums';
 
-import { DocumentType } from '../enums';
 import { PLAN_DOCUMENTS } from './plan-documents';
 
 export const seedData = {

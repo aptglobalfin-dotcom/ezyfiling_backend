@@ -1,4 +1,4 @@
-import { IsString, MinLength, Matches } from 'class-validator';
+import { IsString } from 'class-validator';
 
 export class ResetPasswordWithTokenDto {
   @IsString()

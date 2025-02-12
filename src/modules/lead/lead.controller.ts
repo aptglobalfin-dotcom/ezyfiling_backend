@@ -136,10 +136,7 @@ export class LeadController {
       plan.data.priceType == PriceType.LUMPSUM ||
       plan.data.priceType == PriceType.NON_FIXED
     ) {
-      return getSuccessResponse(
-        this.leadService.createLead(createLeadDto, userId),
-        HttpResponseMessage.CREATED,
-      );
+      return await this.leadService.createLead(createLeadDto, userId);
     } else {
       // Create payment order with plan amount
       const createOrderDto = {

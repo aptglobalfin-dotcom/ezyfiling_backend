@@ -57,7 +57,6 @@ export class ServicePlanService {
       .populate({
         path: 'plans',
         model: 'Plan',
-        select: 'name description price features icon logic type notes',
       })
       .populate({
         path: 'planGroups',
@@ -125,6 +124,7 @@ export class ServicePlanService {
           ? service.plans?.map((plan) => ({
               id: plan._id,
               name: plan.name,
+              serviceName: service.name,
               description: plan.description,
               price: plan.price,
               features: plan.features,
@@ -135,6 +135,7 @@ export class ServicePlanService {
               logic: plan.logic,
               requiredDocuments: plan.requiredDocuments,
               questions: plan.questions,
+              per_hour: plan.per_hour,
             })) || []
           : [],
       planGroups:
@@ -144,7 +145,23 @@ export class ServicePlanService {
           description: group.description,
           price: group.price,
           questions: group.questions,
-          plans: group.plans,
+          plans:
+            group?.plans?.map((plan) => ({
+              id: plan._id,
+              name: plan.name,
+              serviceName: service.name,
+              description: plan.description,
+              price: plan.price,
+              features: plan.features,
+              notes: plan.notes,
+              priceType: plan.priceType,
+              type: plan.type,
+              icon: plan.icon,
+              logic: plan.logic,
+              requiredDocuments: plan.requiredDocuments,
+              questions: plan.questions,
+              per_hour: plan.per_hour,
+            })) || [],
           subGroups: group.subGroups?.map((subGroup) => ({
             id: subGroup._id,
             name: subGroup.name,
@@ -152,7 +169,23 @@ export class ServicePlanService {
             price: subGroup.price,
             features: subGroup.features,
             questions: subGroup.questions,
-            plans: subGroup.plans,
+            plans:
+              subGroup?.plans?.map((plan) => ({
+                id: plan._id,
+                name: plan.name,
+                serviceName: service.name,
+                description: plan.description,
+                price: plan.price,
+                features: plan.features,
+                notes: plan.notes,
+                priceType: plan.priceType,
+                type: plan.type,
+                icon: plan.icon,
+                logic: plan.logic,
+                requiredDocuments: plan.requiredDocuments,
+                questions: plan.questions,
+                per_hour: plan.per_hour,
+              })) || [],
           })),
         })) || [],
     };
@@ -727,7 +760,7 @@ export class ServicePlanService {
             price: planData.price,
             per_hour: planData.per_hour || false,
             priceType: planData.priceType,
-            planDuration:planData?.planDuration,
+            planDuration: planData?.planDuration,
             features: planData.features,
             notes: planData.notes,
             icon: planData.icon,

@@ -44,6 +44,8 @@ import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
 import { UserService } from '../user/services/user.service';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
+import { PaymentStatus } from '../payment/enums';
+import { IPaymentTimelineMetadata } from '../payment/interfaces/payment-timeline-metadata.interface';
 
 @Injectable()
 export class LeadService {
@@ -152,7 +154,7 @@ export class LeadService {
         });
       }
 
-      return createdLead;
+      return await createdLead;
     } catch (error) {
       await session.abortTransaction();
       throw error;
@@ -382,6 +384,7 @@ export class LeadService {
       })
       .populate({
         path: 'plan',
+        model: 'Plan',
         select: 'name description requiredDocuments',
         populate: {
           path: 'service',
@@ -725,13 +728,15 @@ export class LeadService {
 
     return getSuccessResponse(chats, HttpResponseMessage.OK);
   }
-  private async createTimelineEntry(
+
+  async createTimelineEntry(
     data: {
-      lead: Types.ObjectId;
+      lead: Types.ObjectId | string;
       leadType: LeadType;
       action: LeadTimelineAction;
-      performedBy: Types.ObjectId;
+      performedBy: Types.ObjectId | string;
       performedByType: UserType;
+      userVisible?: boolean;
       metadata?: Record<string, any>;
     },
     session?: ClientSession,
@@ -961,6 +966,64 @@ export class LeadService {
         },
       },
       HttpResponseMessage.OK,
+    );
+  }
+
+  async updateTimelineEntryByPaymentIdAndStatus(
+    paymentId: string,
+    paymentStatus: PaymentStatus,
+    updateData: {
+      action?: LeadTimelineAction;
+      performedBy?: Types.ObjectId | string;
+      performedByType?: UserType;
+      userVisible?: boolean;
+      metadata?: IPaymentTimelineMetadata;
+    },
+    session?: ClientSession,
+  ) {
+    // Find the timeline entry with matching paymentId
+    const timelineEntry = await this.timelineModel.findOne({
+      'metadata.paymentId': new Types.ObjectId(paymentId),
+      'metadata.paymentStatus': paymentStatus,
+    });
+
+    if (!timelineEntry) {
+      throw new NotFoundException('Timeline entry not found for this payment');
+    }
+
+    // Prepare update payload
+    const updatePayload: any = {
+      'metadata.paymentStatus': paymentStatus,
+    };
+
+    if (updateData.action) {
+      updatePayload.action = updateData.action;
+    }
+    if (updateData.performedBy) {
+      updatePayload.performedBy = updateData.performedBy;
+    }
+    if (updateData.performedByType) {
+      updatePayload.performedByType = updateData.performedByType;
+    }
+    if (updateData.userVisible !== undefined) {
+      updatePayload.userVisible = updateData.userVisible;
+    }
+    if (updateData.metadata) {
+      // Update individual metadata fields using dot notation
+      for (const [key, value] of Object.entries(updateData.metadata)) {
+        updatePayload[`metadata.${key}`] = value;
+      }
+    }
+
+    const options = session ? { session } : {};
+
+    return this.timelineModel.findOneAndUpdate(
+      {
+        'metadata.paymentId': new Types.ObjectId(paymentId),
+        'metadata.paymentStatus': paymentStatus,
+      },
+      { $set: updatePayload },
+      { new: true, ...options },
     );
   }
 

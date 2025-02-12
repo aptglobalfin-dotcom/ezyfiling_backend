@@ -8,10 +8,17 @@ import { LeadModule } from '../lead/lead.module';
 import { ServiceModule } from '../service/service.module';
 import { InvoiceGeneratorService } from './services/invoice-generator.service';
 import { AttachmentModule } from '../attachment/attachment.module';
+import {
+  PaymentAssignment,
+  PaymentAssignmentSchema,
+} from './schemas/payment-assignment.schema';
 @Module({
   imports: [
     ConfigModule,
     MongooseModule.forFeature([{ name: Payment.name, schema: PaymentSchema }]),
+    MongooseModule.forFeature([
+      { name: PaymentAssignment.name, schema: PaymentAssignmentSchema },
+    ]),
     forwardRef(() => LeadModule),
     forwardRef(() => ServiceModule),
     AttachmentModule,
