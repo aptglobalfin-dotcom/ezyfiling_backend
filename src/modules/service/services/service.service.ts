@@ -145,6 +145,7 @@ export class ServicePlanService {
           description: group.description,
           price: group.price,
           questions: group.questions,
+          lumpsum: group.lumpsum,
           plans:
             group?.plans?.map((plan) => ({
               id: plan._id,
@@ -169,6 +170,7 @@ export class ServicePlanService {
             price: subGroup.price,
             features: subGroup.features,
             questions: subGroup.questions,
+            lumpsum: subGroup.lumpsum,
             plans:
               subGroup?.plans?.map((plan) => ({
                 id: plan._id,
@@ -184,6 +186,7 @@ export class ServicePlanService {
                 logic: plan.logic,
                 requiredDocuments: plan.requiredDocuments,
                 questions: plan.questions,
+                lumpsum: plan.lumpsum,
                 per_hour: plan.per_hour,
               })) || [],
           })),
@@ -630,6 +633,7 @@ export class ServicePlanService {
         type: subGroup.type,
         questions: transformedSubGroupQuestions,
         plans: plansWithServiceName,
+        lumpsum: subGroup.lumpsum,
       };
     });
 
@@ -650,6 +654,7 @@ export class ServicePlanService {
         questions: transformedMainQuestions,
         plans: mainPlansWithServiceName,
         subGroups: transformedSubGroups,
+        lumpsum: planGroup.lumpsum,
       },
       HttpResponseMessage.OK,
     );
