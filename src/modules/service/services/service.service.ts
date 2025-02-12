@@ -551,7 +551,10 @@ export class ServicePlanService {
         {
           path: 'plans',
           model: 'Plan',
-          // select: 'name description price features icon logic type',
+          populate: {
+            path: 'service',
+            select: 'name',
+          },
         },
         {
           path: 'subGroups',
@@ -564,7 +567,10 @@ export class ServicePlanService {
             {
               path: 'plans',
               model: 'Plan',
-              // select: 'name description price features icon logic type',
+              populate: {
+                path: 'service',
+                select: 'name',
+              },
             },
           ],
         },
@@ -607,6 +613,13 @@ export class ServicePlanService {
         },
       );
 
+      // Add serviceName to each plan in subgroup
+      const plansWithServiceName =
+        subGroup.plans?.map((plan: any) => ({
+          ...plan,
+          serviceName: plan.service?.name,
+        })) || [];
+
       return {
         id: subGroup._id,
         name: subGroup.name,
@@ -614,9 +627,16 @@ export class ServicePlanService {
         price: subGroup.price,
         type: subGroup.type,
         questions: transformedSubGroupQuestions,
-        plans: subGroup.plans,
+        plans: plansWithServiceName,
       };
     });
+
+    // Add serviceName to each plan in main group
+    const mainPlansWithServiceName =
+      planGroup.plans?.map((plan: any) => ({
+        ...plan,
+        serviceName: plan.service?.name,
+      })) || [];
 
     return getSuccessResponse(
       {
@@ -626,7 +646,7 @@ export class ServicePlanService {
         price: planGroup.price,
         type: planGroup.type,
         questions: transformedMainQuestions,
-        plans: planGroup.plans,
+        plans: mainPlansWithServiceName,
         subGroups: transformedSubGroups,
       },
       HttpResponseMessage.OK,
