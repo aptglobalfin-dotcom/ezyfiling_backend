@@ -208,7 +208,12 @@ export class OrganizationUserService {
 
     // Add search filter
     if (query.search) {
-      filterQuery.name = { $regex: query.search, $options: 'i' };
+      const searchRegex = { $regex: query.search, $options: 'i' };
+      filterQuery.$or = [
+        { name: searchRegex },
+        { email: searchRegex },
+        { _id: query.search },
+      ];
     }
     if (query.reportingMangerId) {
       filterQuery.reportingManager = new Types.ObjectId(
