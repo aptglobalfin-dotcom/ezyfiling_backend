@@ -33,6 +33,16 @@ export class PartnerFilterDto {
   services?: ServiceType[];
 
   @IsOptional()
+  @Transform(({ value }) =>
+  typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  countryIds?: string[];
+
+
+
+
+  @IsOptional()
   @Transform(({ value }) => parseInt(value))
   @IsNumber()
   @Min(2000)

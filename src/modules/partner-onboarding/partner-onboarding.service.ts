@@ -515,6 +515,7 @@ export class PartnerOnboardingService {
     year,
     search,
     orderBy,
+    countryIds
   }: PartnerFilterDto) {
     const query: IQueryFilter = {};
 
@@ -524,6 +525,9 @@ export class PartnerOnboardingService {
 
     if (services?.length) {
       query.services = { $in: services };
+    }
+    if (countryIds?.length) {
+      query.countryIds = { $in: countryIds };
     }
 
     if (year) {

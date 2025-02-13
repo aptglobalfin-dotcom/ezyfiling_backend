@@ -430,6 +430,7 @@ export class ServicePlanService {
         path: 'questions',
         populate: 'subQuestions',
       })
+      .populate('serviceId')
       .exec();
 
     if (!planGroup) {
