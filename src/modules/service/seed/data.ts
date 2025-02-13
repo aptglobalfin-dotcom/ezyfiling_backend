@@ -114,6 +114,21 @@ export const seedData = {
               ],
               plans: [
                 {
+                  name: PlanName.NRI_PREMIUM,
+                  type: PlanType.COMPLEX,
+                  description: 'Premium NRI Tax Filing Service',
+                  price: 4999,
+                  priceType: PriceType.NON_FIXED,
+                  features: [
+                    'Computation of Income will be provided',
+                    'Selection of Most Suitable Tax Regime (Old vs New)',
+                    'Expert assisted Return Filing',
+                  ],
+                  icon: 'nri-premium-icon.svg',
+                  logic: `${QuestionId.RESIDENTIAL_STATUS}:${AnswerOption.NO}`,
+                  requiredDocuments: PLAN_DOCUMENTS.NRI_PREMIUM,
+                },
+                {
                   name: PlanName.BUSINESS_REGULAR,
                   type: PlanType.COMPLEX,
                   description: 'Business Regular Filing',
