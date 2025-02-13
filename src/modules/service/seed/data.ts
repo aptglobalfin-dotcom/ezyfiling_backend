@@ -1373,14 +1373,7 @@ export const seedData = {
       ],
       planGroups: [],
     },
-    {
-      name: ServiceType.TDS_FILING,
-      description: 'TDS Filing Services',
-      countries: [CountryIdentifier.INDIA],
-      planGroups: [
-        // Add plan groups for TDS filing
-      ],
-    },
+    
     {
       name: ServiceType.BUSINESS_CONSULTING_SERVICES,
       description: 'Business Consulting Services',
