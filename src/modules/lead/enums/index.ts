@@ -41,6 +41,7 @@ export enum NewLeadStatus {
   CONNECTED = 'CONNECTED',
   REJECTED = 'REJECTED',
   FUTURE_REFERENCE = 'FUTURE_REFERENCE',
+  CONVERTED = 'CONVERTED',
 }
 
 export enum UserType {

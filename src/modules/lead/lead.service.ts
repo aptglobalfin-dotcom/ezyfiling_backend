@@ -600,6 +600,15 @@ export class LeadService {
 
     const previousStatus = lead.status;
     lead.status = updateStatusDto.status as any; // Type assertion after validation
+
+    if (
+      lead.type === LeadType.NEW &&
+      updateStatusDto.status === NewLeadStatus.CONVERTED
+    ) {
+      lead.type = LeadType.WIP;
+      lead.status = WipLeadStatus.FIRST_REVIEW;
+    }
+
     await lead.save();
 
     await this.createTimelineEntry({
