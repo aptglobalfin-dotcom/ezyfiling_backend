@@ -110,8 +110,11 @@ export class TicketController {
   }
 
   @Get()
-  async getAllTickets(@Query() filterDto: TicketFilterDto) {
-    return this.ticketService.getAllTickets(filterDto);
+  async getAllTickets(
+    @Query() filterDto: TicketFilterDto,
+    @ExtractUserId() userId: string,
+  ) {
+    return this.ticketService.getAllTickets(filterDto, userId);
   }
 
   @Patch(':ticketId/reassign')

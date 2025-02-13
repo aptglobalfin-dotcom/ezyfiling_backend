@@ -146,7 +146,6 @@ export class TicketService {
     filters: { status?: TicketStatus; type?: string; service?: string },
   ) {
     const query: any = { createdBy: new Types.ObjectId(userId) };
-
     if (filters.status) query.status = filters.status;
     if (filters.type) query.type = filters.type;
     if (filters.service) query.service = filters.service;
@@ -173,7 +172,7 @@ export class TicketService {
     return await getSuccessResponse(tickets, HttpResponseMessage.OK);
   }
 
-  async getAllTickets(filter: TicketFilterDto) {
+  async getAllTickets(filter: TicketFilterDto, userId?: string) {
     const pipeline: PipelineStage[] = [
       // First do the lookups
       {
@@ -190,7 +189,7 @@ export class TicketService {
           from: 'organizationusers',
           localField: 'assignedTo',
           foreignField: '_id',
-          pipeline: [{ $project: { name: 1, email: 1 } }],
+          pipeline: [{ $project: { name: 1, email: 1, countries: 1 } }],
           as: 'assignedToUser',
         },
       },
@@ -215,16 +214,24 @@ export class TicketService {
       {
         $match: {
           ...(filter.status && { status: filter.status }),
-          // ...(filter.type && { type: filter.type }),
-          // ...(filter.service && {
-          //   'service._id': new Types.ObjectId(filter.service),
-          // }),
           ...(filter.serviceIds?.length && {
             'service._id': {
               $in: filter.serviceIds.map((id) => new Types.ObjectId(id)),
             },
           }),
-          // ...(filter.ticketId && { _id: new Types.ObjectId(filter.ticketId) }),
+          ...(filter.assigneeId && {
+            'assignedTo._id': new Types.ObjectId(filter.assigneeId),
+          }),
+          ...(filter.self &&
+            userId && {
+              'assignedTo._id': new Types.ObjectId(userId),
+            }),
+          ...(filter.countryIds &&
+            filter.countryIds.length && {
+              'assignedTo.countries': {
+                $in: filter.countryIds.map((id) => new Types.ObjectId(id)),
+              },
+            }),
           ...(filter.search && {
             $or: [
               { ticketNo: { $regex: filter.search, $options: 'i' } },
@@ -263,6 +270,8 @@ export class TicketService {
                 _id: '$assignedTo._id',
                 name: '$assignedTo.name',
                 email: '$assignedTo.email',
+                countries: '$assignedTo.countries',
+                role: '$assignedTo.role',
               },
             },
           },

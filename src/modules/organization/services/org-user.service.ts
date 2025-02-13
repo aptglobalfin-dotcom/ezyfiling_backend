@@ -174,12 +174,11 @@ export class OrganizationUserService {
   }
 
   async updateUserStatus(id: string, { isActive }: UpdateUserStatusDto) {
-
-    const user=await this.orgUserModel.findById(id).populate('role');
+    const user = await this.orgUserModel.findById(id).populate('role');
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    if ((user.role as any).name  === 'Super Admin') {
+    if ((user.role as any).name === 'Super Admin') {
       throw new UnauthorizedException('Super Admin cannot be deactivated');
     }
     const updatedUser = await this.orgUserModel.findByIdAndUpdate(

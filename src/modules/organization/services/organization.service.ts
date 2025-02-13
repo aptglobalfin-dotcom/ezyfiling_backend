@@ -154,6 +154,7 @@ export class OrganizationService {
         role: superAdminRole._id,
         designation: countryHeadDesignation._id,
         permissions: Object.values(Permission),
+        countries: [],
       },
       { upsert: true, new: true },
     );

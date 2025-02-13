@@ -42,8 +42,12 @@ export class OrganizationAuthService {
     const user = await this.orgUserModel
       .findOne({ email: loginDto.email })
       .populate('role')
-      .populate('designation');
-
+      .populate('designation')
+      .populate({
+        path: 'countries',
+        model: 'Country',
+        select: 'name',
+      });
     if (!user) {
       throw new UnauthorizedException('User not found');
     }

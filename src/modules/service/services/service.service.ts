@@ -31,6 +31,8 @@ import { OrganizationUserService } from '../../organization/services/org-user.se
 import { UserType } from '../../lead/enums';
 import { LeadService } from '../../lead/lead.service';
 import { CouponService } from './coupon.service';
+import { GetCountriesDto } from '../dto/get-contries.dto';
+import { RoleName } from '../../organization/enums/role-name.enum';
 
 @Injectable()
 export class ServicePlanService {
@@ -661,12 +663,22 @@ export class ServicePlanService {
     );
   }
 
-  async getAllCountries() {
+  async getAllCountries(query: GetCountriesDto) {
     const countries = await this.countryModel
       .find({ isActive: true })
       .select('name identifier code')
       .lean()
       .exec();
+    const { userId } = query;
+    if (userId) {
+      const user = await this.orgUserService.getUserById(userId);
+      if (user.data.role.name === RoleName.SUPER_ADMIN) {
+        return getSuccessResponse(countries, HttpResponseMessage.OK);
+      } else {
+        return getSuccessResponse(user.data.countries, HttpResponseMessage.OK);
+      }
+    }
+
     return getSuccessResponse(countries, HttpResponseMessage.OK);
   }
 
