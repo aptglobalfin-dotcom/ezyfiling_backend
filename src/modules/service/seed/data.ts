@@ -118,7 +118,7 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Premium NRI Tax Filing Service',
                   price: 4999,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
                     'Selection of Most Suitable Tax Regime (Old vs New)',
@@ -133,7 +133,7 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Business Regular Filing',
                   price: 4999,
-                  priceType: PriceType.LUMPSUM,
+                  priceType: PriceType.FIXED,
                   features: [
                     ' Computation of Income will be provided',
                     'Selection of Most Suitable Tax Regime (Old vs New)',
@@ -164,7 +164,7 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Complex ITR Filing with Foreign Income',
                   price: 3499,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
                     'Selection of Most Suitable Tax Regime (Old vs New)',
@@ -181,7 +181,7 @@ export const seedData = {
                   description:
                     'Complex ITR Filing (Salary, House Property, Other Income, Capital Gains)',
                   price: 2499,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
                     'Selection of Most Suitable Tax Regime (Old vs New)',
@@ -309,7 +309,7 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Premium NRI Tax Filing Service',
                   price: 4999,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
                     'Selection of Most Suitable Tax Regime (Old vs New)',
@@ -364,7 +364,7 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Advanced Advance Tax Calculation',
                   price: 4999,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   features: ['Advanced Tax Calculation', 'Expert Support'],
                   icon: 'advance-tax-advanced-icon.svg',
                   logic: '',
@@ -421,7 +421,7 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Advanced TDS Return Filing',
                   price: 3499,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   features: ['Advanced Filing', '24/7 Support'],
                   icon: 'tds-advanced-icon.svg',
                   logic: `${QuestionId.TRANSACTION_COUNT}:${AnswerOption.MORE_THAN_100}`,
@@ -472,7 +472,7 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Advanced Tax Planning',
                   price: 9999,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   features: ['Advanced Tax Planning', 'Expert Support'],
                   icon: 'tax-planning-advanced-icon.svg',
                   logic: '',
@@ -545,7 +545,7 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Advanced Reply to Notice',
                   price: 1999,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   features: [
                     'Transaction Notice',
                     'Form 67 defects',
@@ -578,7 +578,7 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Scrutiny Assessment Reply to Notice',
                   price: 24999,
-                  priceType: PriceType.LUMPSUM,
+                  priceType: PriceType.FIXED,
                   features: [
                     'Evaluation by Subject Matter Expert',
                     'Preparation and Submission of responses till the closure of Scrutiny Assessment',
@@ -615,7 +615,7 @@ export const seedData = {
                   name: PlanName.APPEAL_CIT_A,
                   type: PlanType.COMPLEX,
                   price: 349999,
-                  priceType: PriceType.LUMPSUM,
+                  priceType: PriceType.FIXED,
                   description: 'Appeal in Form 35 (CIT-A)',
                   features: [
                     'Evaluation of case by Highly Experiences Experts in the field',
@@ -646,7 +646,7 @@ export const seedData = {
                   name: PlanName.APPEAL_ITAT,
                   type: PlanType.COMPLEX,
                   price: 44999,
-                  priceType: PriceType.NON_FIXED,
+                  priceType: PriceType.FIXED,
                   description: 'Appeal in Form 36 (ITAT)',
                   features: [
                     'Evaluation of case by Highly Experiences Experts in the field',
@@ -835,7 +835,7 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST Modification',
           price: 1499,
-          priceType: PriceType.NON_FIXED,
+          priceType: PriceType.FIXED,
           countries: [CountryIdentifier.INDIA],
           features: [
             'Changes in Non-Core Fields',
@@ -940,7 +940,7 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST Return (Composite Dealer)',
           price: 2499,
-          priceType: PriceType.NON_FIXED,
+          priceType: PriceType.FIXED,
           features: [
             'CMP-08 Filing',
             'Input Tax Credit Reconciliation',
@@ -987,7 +987,7 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'GST Refund',
           price: 24999,
-          priceType: PriceType.NON_FIXED,
+          priceType: PriceType.FIXED,
           features: [
             'Application in respective form',
             'Response to Show Cause Notices if any',
@@ -1003,7 +1003,7 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'GST Appeal',
           price: 24999,
-          priceType: PriceType.NON_FIXED,
+          priceType: PriceType.FIXED,
           features: [
             'Application in respective form',
             'Preparation of Grounds of Appeal and Statement of Facts',
