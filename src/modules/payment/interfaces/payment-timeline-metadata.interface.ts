@@ -1,3 +1,4 @@
+import { LeadResponse } from '../../../common/interfaces/lead-response.interface';
 import { PaymentStatus } from '../enums';
 import { Types } from 'mongoose';
 export interface IPaymentTimelineMetadata {
@@ -8,4 +9,6 @@ export interface IPaymentTimelineMetadata {
   paymentStatus?: PaymentStatus;
   orderId?: string;
   serviceName?: string;
+  leadData: LeadResponse
+
 }

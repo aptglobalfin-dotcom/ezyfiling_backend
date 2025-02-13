@@ -413,6 +413,7 @@ export class PaymentService {
             paymentStatus: PaymentStatus.PENDING,
             orderId: order.id,
             serviceName: lead.data.plan.service.name,
+            leadData: lead.data,
           } as IPaymentTimelineMetadata,
         },
         session,
@@ -434,6 +435,7 @@ export class PaymentService {
             paymentStatus: PaymentStatus.PENDING,
             orderId: order.id,
             serviceName: lead.data.plan.service.name,
+            leadData: lead.data,
           } as IPaymentTimelineMetadata,
         });
       }
