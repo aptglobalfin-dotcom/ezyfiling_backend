@@ -215,6 +215,18 @@ export class PaymentService {
             path: 'service',
           },
         });
+
+      if (!payment) {
+        throw new NotFoundException('Payment not found');
+      }
+
+      if (payment.status === PaymentStatus.COMPLETED) {
+        return getSuccessResponse(
+          { verified: true, payment },
+          HttpResponseMessage.OK,
+        );
+      }
+
       const couponId = payment?.coupon;
       const planMetadata: QuestionAnswerDto[] =
         payment?.planMetadata as QuestionAnswerDto[];
@@ -253,18 +265,37 @@ export class PaymentService {
             planMetadata.find((m) => m.key === 'tillMonth')?.value,
           );
 
+          // Convert to UTC dates
+          const lastMonthUTC = new Date(
+            Date.UTC(
+              lastMonth.getUTCFullYear(),
+              lastMonth.getUTCMonth(),
+              lastMonth.getUTCDate(),
+            ),
+          );
+          const tillMonthUTC = new Date(
+            Date.UTC(
+              tillMonth.getUTCFullYear(),
+              tillMonth.getUTCMonth(),
+              tillMonth.getUTCDate(),
+            ),
+          );
+
           // Calculate months between dates
           const monthsDiff =
-            (tillMonth.getFullYear() - lastMonth.getFullYear()) * 12 +
-            (tillMonth.getMonth() - lastMonth.getMonth());
-
-          // console.log('monthsDiff :>> ', monthsDiff);
+            (tillMonthUTC.getUTCFullYear() - lastMonthUTC.getUTCFullYear()) *
+              12 +
+            (tillMonthUTC.getUTCMonth() - lastMonthUTC.getUTCMonth());
 
           // Create leads for each month
           for (let i = 1; i <= monthsDiff; i++) {
-            const startDate = new Date(lastMonth);
-            startDate.setMonth(lastMonth.getMonth() + i);
-            startDate.setDate(1); // Set to first day of month
+            const startDate = new Date(
+              Date.UTC(
+                lastMonthUTC.getUTCFullYear(),
+                lastMonthUTC.getUTCMonth() + i,
+                1, // First day of month
+              ),
+            );
 
             await this.leadService.createLead(
               {
@@ -298,51 +329,55 @@ export class PaymentService {
         }
 
         // Handle invoice generation in background with retry logic
-        const maxRetries = 3;
-        let attempt = 0;
 
-        const generateInvoice = async () => {
-          try {
-            const invoicePdf =
-              await this.invoiceGenerator.generateInvoice(updatedPayment);
-            const invoiceFile = {
-              buffer: invoicePdf,
-              originalname: `APT_Global_Invoice_${updatedPayment._id}.pdf`,
-              mimetype: 'application/pdf',
-              size: invoicePdf.length,
-            } as Express.Multer.File;
-
-            const uploadedInvoice = await this.attachmentService.uploadFiles(
-              [invoiceFile],
-              'invoice',
-              updatedPayment._id.toString(),
-            );
-
-            await this.paymentModel.findByIdAndUpdate(updatedPayment._id, {
-              invoiceUrl: uploadedInvoice[0].fileUrl,
-            });
-          } catch (error) {
-            console.error(
-              `Error generating invoice (attempt ${attempt + 1}):`,
-              error,
-            );
-            if (attempt < maxRetries) {
-              attempt++;
-              setTimeout(generateInvoice, 5 * 60 * 1000); // Retry after 5 minutes
-            } else {
-              console.error('Max retries reached for invoice generation.');
-              // Optionally, log this error to a monitoring service
-            }
-          }
-        };
-
-        setImmediate(generateInvoice);
+        setImmediate(() => this.generateAndUploadInvoice(updatedPayment));
       }
 
       return { verified: true, payment: updatedPayment };
     } catch (error) {
       console.log('error :>> ', error);
       throw new BadRequestException(error.message);
+    }
+  }
+
+  private async generateAndUploadInvoice(
+    payment: any,
+    maxRetries = 3,
+    attempt = 0,
+  ): Promise<void> {
+    try {
+      const invoicePdf = await this.invoiceGenerator.generateInvoice(payment);
+      const invoiceFile = {
+        buffer: invoicePdf,
+        originalname: `APT_Global_Invoice_${payment._id}.pdf`,
+        mimetype: 'application/pdf',
+        size: invoicePdf.length,
+      } as Express.Multer.File;
+
+      const uploadedInvoice = await this.attachmentService.uploadFiles(
+        [invoiceFile],
+        'invoice',
+        payment._id.toString(),
+      );
+
+      await this.paymentModel.findByIdAndUpdate(payment._id, {
+        invoiceUrl: uploadedInvoice[0].fileUrl,
+      });
+    } catch (error) {
+      console.error(
+        `Error generating invoice (attempt ${attempt + 1}):`,
+        error,
+      );
+      if (attempt < maxRetries) {
+        attempt++;
+        setTimeout(
+          () => this.generateAndUploadInvoice(payment, maxRetries, attempt),
+          5 * 60 * 1000,
+        );
+      } else {
+        console.error('Max retries reached for invoice generation.');
+        // Optionally, log this error to a monitoring service
+      }
     }
   }
 
@@ -509,6 +544,8 @@ export class PaymentService {
         },
         session,
       );
+
+      setImmediate(() => this.generateAndUploadInvoice(payment));
 
       await session.commitTransaction();
       return { payment };

@@ -19,7 +19,6 @@ import { ExtractUserId } from '../../common/decorators/extract-userid';
 import { VerifyDocumentDto } from './dto/verify-document.dto';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
-import { LeadType } from './enums/index';
 import { PaymentService } from '../payment/payment.service';
 import { ServicePlanService } from '../service/services/service.service';
 import { PlanName, PriceType } from '../service/enums';
@@ -27,6 +26,7 @@ import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
 import { ServiceType } from '../service/enums';
+import { LeadAnalyticsDto } from './dto/lead-analytics.dto';
 
 @Controller({
   version: '1',
@@ -198,8 +198,8 @@ export class LeadController {
   }
 
   @Get('analytics/counts')
-  getLeadAnalytics(@Query('leadType') leadType: LeadType) {
-    return this.leadService.getLeadAnalytics(leadType);
+  getLeadAnalytics(@Query() leadAnalyticsDto: LeadAnalyticsDto) {
+    return this.leadService.getLeadAnalytics(leadAnalyticsDto);
   }
 
   @Get(':id/chats')

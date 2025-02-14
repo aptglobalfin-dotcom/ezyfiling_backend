@@ -46,6 +46,7 @@ import { UserService } from '../user/services/user.service';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
 import { PaymentStatus } from '../payment/enums';
 import { IPaymentTimelineMetadata } from '../payment/interfaces/payment-timeline-metadata.interface';
+import { LeadAnalyticsDto } from './dto/lead-analytics.dto';
 
 @Injectable()
 export class LeadService {
@@ -182,6 +183,7 @@ export class LeadService {
     const assignee =
       await this.orgUserService.findAvailableUserByRoleAndServiceId(
         roleToAssign,
+        plan.service._id.toString(),
       );
 
     if (!assignee) {
@@ -846,12 +848,22 @@ export class LeadService {
     );
   }
 
-  async getLeadAnalytics(leadType: LeadType) {
-    const matchStage = leadType ? { type: leadType } : {};
+  async getLeadAnalytics(filters: LeadAnalyticsDto) {
+    const matchStage: any = {};
+
+    if (filters.leadType) {
+      matchStage.type = filters.leadType;
+    }
+
+    if (filters.assigneeIds?.length) {
+      matchStage.assignedTo = {
+        $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
 
     // Define all possible statuses based on lead type
     const allStatuses =
-      leadType === LeadType.WIP
+      filters.leadType === LeadType.WIP
         ? Object.values(WipLeadStatus)
         : Object.values(NewLeadStatus);
 
@@ -876,6 +888,15 @@ export class LeadService {
       { $match: matchStage },
       {
         $lookup: {
+          from: 'organizationusers',
+          localField: 'assignedTo',
+          foreignField: '_id',
+          as: 'assignedToData',
+        },
+      },
+      { $unwind: '$assignedToData' },
+      {
+        $lookup: {
           from: 'plans',
           localField: 'plan',
           foreignField: '_id',
@@ -892,6 +913,24 @@ export class LeadService {
         },
       },
       { $unwind: '$serviceData' },
+      // Add country filter after lookups
+      ...(filters.countryIds?.length
+        ? [
+            {
+              $match: {
+                $or: [
+                  {
+                    'assignedToData.countries': {
+                      $in: filters.countryIds.map(
+                        (id) => new Types.ObjectId(id),
+                      ),
+                    },
+                  },
+                ],
+              },
+            },
+          ]
+        : []),
       {
         $group: {
           _id: {
@@ -971,7 +1010,7 @@ export class LeadService {
         total: totalStatuses,
         summary: {
           totalLeads: totalStats[0]?.count || 0,
-          leadType: leadType,
+          leadType: filters.leadType,
         },
       },
       HttpResponseMessage.OK,
