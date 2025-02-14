@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { model, Model, Types } from 'mongoose';
 
 import { Service } from '../schemas/service.schema';
 import { PlanGroup } from '../schemas/plan-group.schema';
@@ -427,6 +427,13 @@ export class ServicePlanService {
       .populate({
         path: 'plans',
         model: 'Plan',
+        populate:{
+          path:'service',
+          model:'Service',
+          select:'name'
+
+        }
+
       })
       .populate({
         path: 'questions',
