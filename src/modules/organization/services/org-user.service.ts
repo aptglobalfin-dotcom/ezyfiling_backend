@@ -210,10 +210,20 @@ export class OrganizationUserService {
     // Add search filter
     if (query.search) {
       const searchRegex = { $regex: query.search, $options: 'i' };
+      const searchConditions = [{ name: searchRegex }, { email: searchRegex }];
+
+      // Add regex search for _id as a separate condition
       filterQuery.$or = [
-        { name: searchRegex },
-        { email: searchRegex },
-        { _id: query.search },
+        { $or: searchConditions },
+        {
+          $expr: {
+            $regexMatch: {
+              input: { $toString: '$_id' },
+              regex: query.search,
+              options: 'i',
+            },
+          },
+        },
       ];
     }
 
