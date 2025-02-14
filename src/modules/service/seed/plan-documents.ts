@@ -2065,27 +2065,22 @@ export const PLAN_DOCUMENTS = {
     {
       name: 'PAN Card',
       inputType: DocumentInputType.FILE,
-      description: 'Upload PAN card document',
+      description: 'Upload PAN Card file',
     },
     {
-      name: 'GST Registration Certificate',
+      name: 'Aadhar Card',
       inputType: DocumentInputType.FILE,
-      description: 'Upload GST registration certificate',
+      description: 'Upload Aadhar Card file',
     },
     {
       name: 'Reason for Cancellation',
       inputType: DocumentInputType.TEXT,
-      description: 'Provide reason for GST cancellation',
+      description: 'Provide reason for cancellation',
     },
     {
-      name: 'Final GST Returns',
-      inputType: DocumentInputType.FILE,
-      description: 'Upload final GST returns',
-    },
-    {
-      name: 'Business Closure Proof',
-      inputType: DocumentInputType.FILE,
-      description: 'Upload proof of business closure (if applicable)',
+      name: 'Balance Input Tax Credit of Inventory and Capital Goods',
+      inputType: DocumentInputType.TEXT,
+      description: 'Enter Balance Input Tax Credit of Inventory and Capital Goods',
     },
   ],
   [PlanName.GST_NIL_RETURN]: [
@@ -2151,6 +2146,91 @@ export const PLAN_DOCUMENTS = {
       description: 'Upload KYC details of 2 witnesses',
     },
   ],
+  [PlanName.GSTR_9_9C] :[ {
+    name: 'Sales Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Sales Register file',
+  },
+  {
+    name: 'Purchase Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Purchase Register file',
+  },
+  {
+    name: 'Reverse Charge Mechanism (RCM) Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Reverse Charge Mechanism (RCM) Register file',
+  },
+  {
+    name: 'Debit Note Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Debit Note Register file',
+  },
+  {
+    name: 'Credit Note Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Credit Note Register file',
+  },
+  {
+    name: 'Reconciliation of GSTR-2B',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Reconciliation of GSTR-2B file',
+  },
+  {
+    name: 'Complete Signed Set of Financials',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Complete Signed Set of Financials file',
+  },],
+  [PlanName.GST_RETURN_COMPOSITE]:[ {
+    name: 'Sales Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Sales Register file',
+  },
+  {
+    name: 'Reverse Charge Mechanism (RCM) Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Reverse Charge Mechanism (RCM) Register file',
+  },
+  {
+    name: 'Debit Note Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Debit Note Register file',
+  },
+  {
+    name: 'Credit Note Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Credit Note Register file',
+  },
+  {
+    name: 'Details for if any adjustment required',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload file with details for any adjustment required',
+  },],
+  [PlanName.GST_ANNUAL_RETURN_COMPOSITE]:[{
+    name: 'Sales Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Sales Register file',
+  },
+  {
+    name: 'Purchase Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Purchase Register file',
+  },
+  {
+    name: 'Reverse Charge Mechanism (RCM) Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Reverse Charge Mechanism (RCM) Register file',
+  },
+  {
+    name: 'Debit Note Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Debit Note Register file',
+  },
+  {
+    name: 'Credit Note Register',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload Credit Note Register file',
+  },],
   [PlanName.GST_APPEAL]: [
     {
       name: 'Copy of Order Passed',
