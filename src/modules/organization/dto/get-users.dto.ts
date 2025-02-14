@@ -63,6 +63,16 @@ export class GetOrgUsersQueryDto {
   designationIds?: string[];
 
   @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  @IsMongoId({ each: true })
+  roleIds?: string[];
+
+
+
+  @IsOptional()
   @Transform(({ value }) => {
     if (typeof value === 'string') {
       return value.split(',').map((p) => p.trim());

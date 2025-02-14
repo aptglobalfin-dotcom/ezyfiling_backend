@@ -201,6 +201,7 @@ export class OrganizationUserService {
       countryIds,
       state,
       serviceIds,
+      roleIds,
     } = query;
 
     const skip = (page - 1) * limit;
@@ -215,6 +216,13 @@ export class OrganizationUserService {
         { _id: query.search },
       ];
     }
+
+    if (roleIds?.length) {
+      filterQuery.role = {
+        $in: roleIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
     if (query.reportingMangerId) {
       filterQuery.reportingManager = new Types.ObjectId(
         query.reportingMangerId,
