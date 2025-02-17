@@ -240,17 +240,17 @@ export const PLAN_DOCUMENTS = {
     },
     {
       name: 'Estimated Salary',
-      inputType: DocumentInputType.FILE,
+      inputType: DocumentInputType.TEXT,
       description: 'Upload document showing estimated salary income',
     },
     {
       name: 'Estimated Rent Income',
-      inputType: DocumentInputType.FILE,
+      inputType: DocumentInputType.TEXT,
       description: 'Upload document showing estimated rent income',
     },
     {
       name: 'Estimated Other Income',
-      inputType: DocumentInputType.FILE,
+      inputType: DocumentInputType.TEXT,
       description: 'Upload document showing estimated other income',
     },
     {
