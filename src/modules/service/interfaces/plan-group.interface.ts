@@ -29,7 +29,7 @@ export interface IPlanData {
   notes: string[];
   icon: string;
   logic: string;
-  planDuration: string;
+  planDuration: number;
   requiredDocuments: {
     name: string;
     inputType: DocumentInputType;

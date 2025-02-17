@@ -47,6 +47,7 @@ import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
 import { PaymentStatus } from '../payment/enums';
 import { IPaymentTimelineMetadata } from '../payment/interfaces/payment-timeline-metadata.interface';
 import { LeadAnalyticsDto } from './dto/lead-analytics.dto';
+import { PlanResponse } from '../../common/interfaces/plan-response.interface';
 
 @Injectable()
 export class LeadService {
@@ -80,7 +81,7 @@ export class LeadService {
   }
 
   async createLead(createLeadDto: CreateLeadDto, userId: string) {
-    const plan = await this.servicePlanService.getPlanById(
+    const plan: PlanResponse = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
     );
 
@@ -91,7 +92,7 @@ export class LeadService {
     const countries = plan?.data?.service?.countries;
     let countryCode = CountryCode.INDIA;
     if (countries.length > 0) {
-      countryCode = countries[0].code;
+      countryCode = countries[0].code as CountryCode;
     }
     const leadId = await this.generateLeadNo(
       countryCode,
@@ -101,6 +102,17 @@ export class LeadService {
     session.startTransaction();
 
     try {
+      let startDate = new Date();
+      if (createLeadDto.startDate) {
+        startDate = new Date(createLeadDto.startDate);
+      }
+      const endDate = new Date(startDate);
+
+      // Only calculate endDate if planDuration exists
+      if (plan.data.planDuration) {
+        endDate.setUTCMonth(startDate.getUTCMonth() + plan.data.planDuration);
+      }
+
       const lead = new this.leadModel({
         type: leadType,
         plan: new Types.ObjectId(createLeadDto.planId),
@@ -109,7 +121,8 @@ export class LeadService {
           ? new Types.ObjectId(createLeadDto.payment_id)
           : null,
         createdBy: new Types.ObjectId(userId),
-        startDate: createLeadDto.startDate,
+        startDate: startDate.toISOString(),
+        endDate: plan.data.planDuration ? endDate.toISOString() : null,
         status:
           leadType === LeadType.WIP
             ? WipLeadStatus.FIRST_REVIEW
@@ -137,6 +150,24 @@ export class LeadService {
         session,
       );
 
+      if (plan.data.planDuration) {
+        // Create a single timeline entry for plan duration
+        await this.createTimelineEntry(
+          {
+            lead: lead.id,
+            leadType: leadType,
+            action: LeadTimelineAction.PLAN_DURATION,
+            performedBy: new Types.ObjectId(userId),
+            performedByType: UserType.USER,
+            metadata: {
+              startDate: startDate.toISOString(),
+              endDate: endDate.toISOString(),
+              plan: createLeadDto.planId,
+            },
+          },
+          session,
+        );
+      }
       await session.commitTransaction();
 
       // Get the populated lead data after creation
@@ -701,11 +732,11 @@ export class LeadService {
     const previousAssignee = lead.assignedTo;
     lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
     // Set appropriate status based on lead type
-    if (lead.type === LeadType.WIP) {
-      lead.status = WipLeadStatus.ON_GOING;
-    } else {
-      lead.status = NewLeadStatus.CONNECTED;
-    }
+    // if (lead.type === LeadType.WIP) {
+    //   lead.status = WipLeadStatus.ON_GOING;
+    // } else {
+    //   lead.status = NewLeadStatus.CONNECTED;
+    // }
 
     await lead.save();
 
@@ -903,9 +934,34 @@ export class LeadService {
         ? Object.values(WipLeadStatus)
         : Object.values(NewLeadStatus);
 
+    // Create base pipeline with just match stage
+    const basePipeline: any[] = [{ $match: matchStage }];
+
+    // Add lookup and country filter only if countryIds are present
+    if (filters.countryIds?.length) {
+      basePipeline.push(
+        {
+          $lookup: {
+            from: 'organizationusers',
+            localField: 'assignedTo',
+            foreignField: '_id',
+            as: 'assignedToData',
+          },
+        },
+        { $unwind: '$assignedToData' },
+        {
+          $match: {
+            'assignedToData.countries': {
+              $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+            },
+          },
+        },
+      );
+    }
+
     // Get overall status counts across all services
     const overallStatusCounts = await this.leadModel.aggregate([
-      { $match: matchStage },
+      ...basePipeline,
       {
         $group: {
           _id: '$status',
@@ -921,16 +977,7 @@ export class LeadService {
     }));
 
     const leadAnalytics = await this.leadModel.aggregate([
-      { $match: matchStage },
-      {
-        $lookup: {
-          from: 'organizationusers',
-          localField: 'assignedTo',
-          foreignField: '_id',
-          as: 'assignedToData',
-        },
-      },
-      { $unwind: '$assignedToData' },
+      ...basePipeline,
       {
         $lookup: {
           from: 'plans',
@@ -949,24 +996,6 @@ export class LeadService {
         },
       },
       { $unwind: '$serviceData' },
-      // Add country filter after lookups
-      ...(filters.countryIds?.length
-        ? [
-            {
-              $match: {
-                $or: [
-                  {
-                    'assignedToData.countries': {
-                      $in: filters.countryIds.map(
-                        (id) => new Types.ObjectId(id),
-                      ),
-                    },
-                  },
-                ],
-              },
-            },
-          ]
-        : []),
       {
         $group: {
           _id: {
@@ -1031,7 +1060,7 @@ export class LeadService {
     ]);
 
     const totalStats = await this.leadModel.aggregate([
-      { $match: matchStage },
+      ...basePipeline,
       {
         $group: {
           _id: null,

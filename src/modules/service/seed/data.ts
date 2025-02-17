@@ -909,6 +909,7 @@ export const seedData = {
           description: 'GST NIL Return',
           price: 499,
           priceType: PriceType.FIXED,
+          planDuration: 1,
           features: [
             'Monthly Nil GSTR-1 filing',
             'Monthly Nil GSTR-3B filing',
@@ -944,6 +945,7 @@ export const seedData = {
           description: 'GST Return (Normal Dealer)',
           price: 2499,
           priceType: PriceType.FIXED,
+          planDuration: 1,
           features: [
             'GSTR-1 filing',
             'GSTR-3B filing',
@@ -1464,7 +1466,7 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Startup Plan',
           price: 6999,
-          planDuration: '4 Months',
+          planDuration: 3,
           priceType: PriceType.FIXED,
           features: [
             'Suitable for Annual Turnover below Rs 10 Lacs',
@@ -1488,7 +1490,7 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Basic Plan',
           price: 19999,
-          planDuration: '12 Months',
+          planDuration: 12,
           priceType: PriceType.FIXED,
           features: [
             'Suitable for Annual Turnover below Rs 20 Lacs',
@@ -1512,7 +1514,7 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Advance Plan',
           price: 24999,
-          planDuration: '12 Months',
+          planDuration: 12,
           priceType: PriceType.FIXED,
           features: [
             'Suitable for Annual Turnover below Rs 50 Lacs',
@@ -1536,7 +1538,7 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Super Premium Plan',
           price: 29999,
-          planDuration: '12 Months',
+          planDuration: 12,
           priceType: PriceType.FIXED,
           features: [
             'Suitable for Annual Turnover below Rs 100 Lacs',
