@@ -70,8 +70,6 @@ export class GetOrgUsersQueryDto {
   @IsMongoId({ each: true })
   roleIds?: string[];
 
-
-
   @IsOptional()
   @Transform(({ value }) => {
     if (typeof value === 'string') {

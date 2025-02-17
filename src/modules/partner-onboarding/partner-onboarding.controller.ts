@@ -48,7 +48,6 @@ export class PartnerOnboardingController {
     @Param('id') id: string,
     @Body() updateStatusDto: UpdateStatusDto,
   ) {
-   
     return await this.partnerOnboardingService.updateStatus(
       id,
       updateStatusDto,

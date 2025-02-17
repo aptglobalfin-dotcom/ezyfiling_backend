@@ -9,6 +9,5 @@ export interface IPaymentTimelineMetadata {
   paymentStatus?: PaymentStatus;
   orderId?: string;
   serviceName?: string;
-  leadData: LeadResponse
-
+  leadData: LeadResponse;
 }

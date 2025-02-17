@@ -381,8 +381,6 @@ export class PartnerOnboardingService {
           name: DesignationName.PARTNERS,
         });
 
-        
-
         if (!partnerRole || !partnerDesignation) {
           throw new Error('Partner role or designation not found');
         }
@@ -517,7 +515,7 @@ export class PartnerOnboardingService {
     year,
     search,
     orderBy,
-    countryIds
+    countryIds,
   }: PartnerFilterDto) {
     const query: IQueryFilter = {};
 

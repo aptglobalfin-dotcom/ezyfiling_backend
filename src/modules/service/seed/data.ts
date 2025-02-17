@@ -33,11 +33,13 @@ export const seedData = {
               name: 'Others',
               description: 'For individual tax payers',
               lumpsum: true,
-              features: ['Computation of Income will be provided',
+              features: [
+                'Computation of Income will be provided',
                 'Selection of Most Suitable Tax Regime (Old vs New)',
-                'Expert assisted Return Filing', 
+                'Expert assisted Return Filing',
                 'Covers F & O Trading, Intra-day Trading or Trading in Crypto',
-                'Reporting of Schedule Foreign Assets for complete compliance of IT law'],
+                'Reporting of Schedule Foreign Assets for complete compliance of IT law',
+              ],
               price: 999,
               questions: [
                 {
@@ -201,9 +203,11 @@ export const seedData = {
                   description: 'Basic ITR Filing',
                   price: 999,
                   priceType: PriceType.FIXED,
-                  features: ['Computation of Income will be provided',
+                  features: [
+                    'Computation of Income will be provided',
                     'Selection of Most Suitable Tax Regime (Old vs New)',
-                    'Expert assisted Return Filing',],
+                    'Expert assisted Return Filing',
+                  ],
                   icon: 'basic-icon.svg',
                   logic: `${QuestionId.INCOME_ABOVE_50L}:${AnswerOption.NO},${QuestionId.INCOME_SALARY}:${AnswerOption.YES}|${QuestionId.INCOME_RENTAL}:${AnswerOption.YES}|${QuestionId.INCOME_OTHER}:${AnswerOption.YES}`,
                   requiredDocuments: PLAN_DOCUMENTS.INCOME_BELOW_50L,
@@ -215,7 +219,7 @@ export const seedData = {
                   price: 1999,
                   priceType: PriceType.FIXED,
                   features: [
-                   'Computation of Income will be provided',
+                    'Computation of Income will be provided',
                     'Selection of Most Suitable Tax Regime (Old vs New)',
                     'Expert assisted Return Filing',
                   ],
@@ -230,9 +234,11 @@ export const seedData = {
               name: 'NRI',
               description: 'For individual tax payers',
               lumpsum: false,
-              features: ['Computation of Income will be provided',
-                    'Selection of Most Suitable Tax Regime (Old vs New)',
-                    'Expert assisted Return Filing',],
+              features: [
+                'Computation of Income will be provided',
+                'Selection of Most Suitable Tax Regime (Old vs New)',
+                'Expert assisted Return Filing',
+              ],
               price: 4999,
               questions: [
                 {
@@ -335,7 +341,7 @@ export const seedData = {
           type: PlanGroupType.ADVANCE_TAX_CALCULATION,
           name: 'Advance Tax Calculation',
           description: 'Advance Tax Calculation Services',
-          lumpsum:true,
+          lumpsum: true,
           price: 999,
           subGroups: [
             {
@@ -343,9 +349,11 @@ export const seedData = {
               name: 'ADVANCE_TAX_BASIC',
               description: 'Basic Advance Tax Calculation',
               lumpsum: false,
-              features: ['Periodic reminder for Advance Tax Payable',
+              features: [
+                'Periodic reminder for Advance Tax Payable',
                 'Expert assisted Advance Tax calculation',
-                'Automated Assitance for making payment on IT portal'],
+                'Automated Assitance for making payment on IT portal',
+              ],
               price: 999,
               plans: [
                 {
@@ -354,9 +362,11 @@ export const seedData = {
                   description: 'Basic Advance Tax Calculation',
                   price: 999,
                   priceType: PriceType.FIXED,
-                  features: ['Periodic reminder for Advance Tax Payable',
-                'Expert assisted Advance Tax calculation',
-                'Automated Assitance for making payment on IT portal'],
+                  features: [
+                    'Periodic reminder for Advance Tax Payable',
+                    'Expert assisted Advance Tax calculation',
+                    'Automated Assitance for making payment on IT portal',
+                  ],
                   icon: 'advance-tax-basic-icon.svg',
                   logic: '',
                   requiredDocuments: PLAN_DOCUMENTS.ADVANCE_TAX_BASIC,
@@ -368,10 +378,12 @@ export const seedData = {
               name: 'ADVANCE_TAX_ADVANCED',
               description: 'Advanced Advance Tax Calculation',
               lumpsum: false,
-              features: ['Suitable for Business and NRI People',
+              features: [
+                'Suitable for Business and NRI People',
                 'Periodic reminder for Advance Tax Payable',
                 'Expert assisted Advance Tax calculation',
-                'Automated Assitance for making payment on IT portal'],
+                'Automated Assitance for making payment on IT portal',
+              ],
               price: 4999,
               plans: [
                 {
@@ -383,8 +395,9 @@ export const seedData = {
                   features: [
                     'Suitable for Business and NRI People',
                     'Periodic reminder for Advance Tax Payable',
-                'Expert assisted Advance Tax calculation',
-                'Automated Assitance for making payment on IT portal'],
+                    'Expert assisted Advance Tax calculation',
+                    'Automated Assitance for making payment on IT portal',
+                  ],
                   icon: 'advance-tax-advanced-icon.svg',
                   logic: '',
                   requiredDocuments: PLAN_DOCUMENTS.ADVANCE_TAX_ADVANCED,
@@ -400,16 +413,16 @@ export const seedData = {
           lumpsum: true,
           price: 1999,
           subGroups: [
-            
             {
               type: PlanGroupType.TDS_TCS_RETURN_FILING,
               name: 'TDS/TCS Return Filing (per form)',
               description: 'TDS/TCS Return Filing (per form)',
               lumpsum: true,
-              features: ['Expert assisted TDS / TCS Return filing',
+              features: [
+                'Expert assisted TDS / TCS Return filing',
                 'Periodic reminder for TDS / TCS Payable and Return filing',
-                'Free Expert Consultation for Queries related to TDS / TCS Return filingTDS / TCS Certificates'
-                ],
+                'Free Expert Consultation for Queries related to TDS / TCS Return filingTDS / TCS Certificates',
+              ],
               price: 1999,
               questions: [
                 {
@@ -444,13 +457,15 @@ export const seedData = {
                   description: 'Advanced TDS Return Filing',
                   price: 3499,
                   priceType: PriceType.FIXED,
-                  features: ['Expert assisted TDS / TCS Return filing',
+                  features: [
+                    'Expert assisted TDS / TCS Return filing',
                     ' Periodic reminder for TDS / TCS Payable and Return filing',
-                    'Free Expert Consultation for Queries related to TDS / TCS Return filingTDS / TCS Certificates'],
+                    'Free Expert Consultation for Queries related to TDS / TCS Return filingTDS / TCS Certificates',
+                  ],
                   icon: 'tds-advanced-icon.svg',
                   logic: `${QuestionId.TRANSACTION_COUNT}:${AnswerOption.MORE_THAN_100}`,
                   requiredDocuments: PLAN_DOCUMENTS.TDS_BASIC,
-                }
+                },
               ],
             },
           ],
@@ -460,27 +475,31 @@ export const seedData = {
           name: 'Tax Planning',
           description: 'Tax Planning for Individuals and Businesses',
           lumpsum: true,
-          price: 1999,
+          price: 999,
           subGroups: [
             {
               type: PlanGroupType.TAX_PLANNING,
               name: 'TAX_PLANNING_BASIC',
               description: 'Basic Tax Planning',
               lumpsum: false,
-              features: ['Covering All the Sources of Income',
-               ' Expert assisted Tax planning',
-                'Suitable for Individuals, Business and NRI People'],
+              features: [
+                'Source of Income from Salary, House Property and Other Sources',
+                'Expert assisted Tax planning',
+                'Suitable for Individuals',
+              ],
               price: 4999,
               plans: [
                 {
                   name: PlanName.TAX_PLANNING_BASIC,
                   type: PlanType.SIMPLE,
                   description: 'Basic Tax Planning',
-                  price: 4999,
+                  price: 999,
                   priceType: PriceType.FIXED,
-                  features: ['Covering All the Sources of Income',
-               ' Expert assisted Tax planning',
-                'Suitable for Individuals, Business and NRI People'],
+                  features: [
+                    'Source of Income from Salary, House Property and Other Sources',
+                    'Expert assisted Tax planning',
+                    'Suitable for Individuals',
+                  ],
                   icon: 'tax-planning-basic-icon.svg',
                   logic: '',
                   requiredDocuments: PLAN_DOCUMENTS.TAX_PLANNING_BASIC,
@@ -492,18 +511,24 @@ export const seedData = {
               name: 'TAX_PLANNING_ADVANCED',
               description: 'Advanced Tax Planning',
               lumpsum: false,
-              features: ['Advanced Tax Planning', 'Expert Support'],
-              price: 9999,
+              features: [
+                'Covering All the Sources of Income',
+                'Expert assisted Tax planning',
+                'Suitable for Business and NRI People',
+              ],
+              price: 4999,
               plans: [
                 {
                   name: PlanName.TAX_PLANNING_ADVANCED,
                   type: PlanType.COMPLEX,
                   description: 'Advanced Tax Planning',
-                  price: 9999,
+                  price: 4999,
                   priceType: PriceType.FIXED,
-                  features: ['Covering All the Sources of Income',
-               ' Expert assisted Tax planning',
-                'Suitable for Individuals, Business and NRI People' ],
+                  features: [
+                    'Covering All the Sources of Income',
+                    'Expert assisted Tax planning',
+                    'Suitable for Business and NRI People',
+                  ],
                   icon: 'tax-planning-advanced-icon.svg',
                   logic: '',
                   requiredDocuments: PLAN_DOCUMENTS.TAX_PLANNING_ADVANCED,
@@ -512,7 +537,7 @@ export const seedData = {
             },
           ],
         },
-       
+
         {
           type: PlanGroupType.REPLY_TO_NOTICE,
           name: 'Reply to Notice',
@@ -611,7 +636,7 @@ export const seedData = {
                   priceType: PriceType.FIXED,
                   features: [
                     'Evaluation by Subject Matter Expert',
-                      'Preparation and Submission of responses till the closure of Scrutiny Assessment',
+                    'Preparation and Submission of responses till the closure of Scrutiny Assessment',
                   ],
                   icon: 'reply-notice-scrutiny-icon.svg',
                   logic: '',
@@ -639,12 +664,12 @@ export const seedData = {
                 'Attending Virtual Video Conference for case hearing',
                 ' Free Expert Consultation till closure of appeal proceedings',
               ],
-              price: 349999,
+              price: 34999,
               plans: [
                 {
                   name: PlanName.APPEAL_CIT_A,
                   type: PlanType.COMPLEX,
-                  price: 349999,
+                  price: 34999,
                   priceType: PriceType.FIXED,
                   description: 'Appeal in Form 35 (CIT-A)',
                   features: [
@@ -768,7 +793,6 @@ export const seedData = {
               lumpsum: false,
               features: [
                 'Expert Consultation for obtaining lower tax deduction certificate',
-              
               ],
               price: 14999,
               plans: [
@@ -780,7 +804,6 @@ export const seedData = {
                   priceType: PriceType.LUMPSUM,
                   features: [
                     'Expert Consultation for obtaining lower tax deduction certificate',
-                  
                   ],
                   icon: 'lower-tax-deduction-icon.svg',
                   logic: '',
@@ -817,7 +840,7 @@ export const seedData = {
               ],
             },
           ],
-        }
+        },
       ],
     },
     {
@@ -852,11 +875,10 @@ export const seedData = {
           price: 4999,
           priceType: PriceType.FIXED,
           features: [
-            "Application in respective form",
-            "Response to Show Cause Notices if any",
-            "Cancellation Order",
-            "Free GST Consultation for Filing"
-        ,
+            'Application in respective form',
+            'Response to Show Cause Notices if any',
+            'Cancellation Order',
+            'Free GST Consultation for Filing',
           ],
           icon: 'gst-cancellation-icon.svg',
           countries: [CountryIdentifier.INDIA],
@@ -1183,14 +1205,16 @@ export const seedData = {
           description: 'Others Forms Filing(Regular)',
           price: 1499,
           priceType: PriceType.FIXED,
-          features: ["Director KYC (DIR-3)",
-    "Return of Deposits (DPT-3)",
-    "Change in Name of the Company (INC-24)",
-    "Change in Registered Office Address of the Company (INC-22)",
-    "Appointment / Resignation of Directors (DIR-12)",
-    "Auditor Appointment (ADT-1)",
-    "Auditor Resignation (ADT-3)",
-    "Free Consulting for Forms Filing"],
+          features: [
+            'Director KYC (DIR-3)',
+            'Return of Deposits (DPT-3)',
+            'Change in Name of the Company (INC-24)',
+            'Change in Registered Office Address of the Company (INC-22)',
+            'Appointment / Resignation of Directors (DIR-12)',
+            'Auditor Appointment (ADT-1)',
+            'Auditor Resignation (ADT-3)',
+            'Free Consulting for Forms Filing',
+          ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
           requiredDocuments: PLAN_DOCUMENTS.OTHERS_FORMS_FILING_REGULAR,
@@ -1200,7 +1224,7 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Winding Up',
           price: 14999,
-          priceType: PriceType.FIXED,
+          priceType: PriceType.LUMPSUM,
           features: [
             'Winding Up procedure for closure of company',
             ' Winding Up procedure for closure of LLP',
@@ -1428,7 +1452,7 @@ export const seedData = {
       ],
       planGroups: [],
     },
-    
+
     {
       name: ServiceType.BUSINESS_CONSULTING_SERVICES,
       description: 'Business Consulting Services',
@@ -1440,7 +1464,7 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Startup Plan',
           price: 6999,
-          planDuration:'4 Months',
+          planDuration: '4 Months',
           priceType: PriceType.FIXED,
           features: [
             'Suitable for Annual Turnover below Rs 10 Lacs',
@@ -1448,124 +1472,118 @@ export const seedData = {
             'Accounting through tally ERP-9 Software',
             'Daily Sales and Purchase Entry',
             'Bank Reconciliation',
-            'Added Services of GSTR-1 & GSTR-3B Data', 
+            'Added Services of GSTR-1 & GSTR-3B Data',
             'Preparation Balance Sheet - Preparation',
-            'Profit and Loss - Preparation', 
+            'Profit and Loss - Preparation',
             'Statutory Audit - Support',
-            'Directors Report - If any', 
-            'Free Consultation'
+            'Directors Report - If any',
+            'Free Consultation',
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments:[]
+          requiredDocuments: [],
         },
         {
           name: PlanName.BASIC_PLAN,
           type: PlanType.COMPLEX,
           description: 'Basic Plan',
           price: 19999,
-          planDuration:'12 Months',
+          planDuration: '12 Months',
           priceType: PriceType.FIXED,
           features: [
-            "Suitable for Annual Turnover below Rs 20 Lacs",
-            "Monthly 500 Transactions",
-            "Accounting through tally ERP-9 Software",
-            "Daily Sales and Purchase Entry",
-            "Bank Reconciliation",
-            "Added Services of GSTR-1 & GSTR-3B Data Preparation",
-            "Balance Sheet - Preparation",
-            "Profit and Loss - Preparation",
-            "Statutory Audit - Support",
-            "Directors Report - If any",
-            "Free Consultation"
+            'Suitable for Annual Turnover below Rs 20 Lacs',
+            'Monthly 500 Transactions',
+            'Accounting through tally ERP-9 Software',
+            'Daily Sales and Purchase Entry',
+            'Bank Reconciliation',
+            'Added Services of GSTR-1 & GSTR-3B Data Preparation',
+            'Balance Sheet - Preparation',
+            'Profit and Loss - Preparation',
+            'Statutory Audit - Support',
+            'Directors Report - If any',
+            'Free Consultation',
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments:[],
+          requiredDocuments: [],
         },
         {
           name: PlanName.ADVANCE_PLAN,
           type: PlanType.COMPLEX,
           description: 'Advance Plan',
           price: 24999,
-          planDuration:'12 Months',
+          planDuration: '12 Months',
           priceType: PriceType.FIXED,
           features: [
-            "Suitable for Annual Turnover below Rs 50 Lacs",
-            "Monthly 1000 Transactions",
-            "Accounting through tally ERP-9 Software",
-            "Daily Sales and Purchase Entry",
-            "Bank Reconciliation",
-            "Added Services of GSTR-1 & GSTR-3B Data Preparation",
-            "Balance Sheet - Preparation",
-            "Profit and Loss - Preparation",
-            "Statutory Audit - Support",
-            "Directors Report - If any",
-            "Free Consultation"
+            'Suitable for Annual Turnover below Rs 50 Lacs',
+            'Monthly 1000 Transactions',
+            'Accounting through tally ERP-9 Software',
+            'Daily Sales and Purchase Entry',
+            'Bank Reconciliation',
+            'Added Services of GSTR-1 & GSTR-3B Data Preparation',
+            'Balance Sheet - Preparation',
+            'Profit and Loss - Preparation',
+            'Statutory Audit - Support',
+            'Directors Report - If any',
+            'Free Consultation',
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments:[],
+          requiredDocuments: [],
         },
         {
           name: PlanName.SUPER_PREMIUM_PLAN,
           type: PlanType.COMPLEX,
           description: 'Super Premium Plan',
           price: 29999,
-          planDuration:'12 Months',
+          planDuration: '12 Months',
           priceType: PriceType.FIXED,
           features: [
-            "Suitable for Annual Turnover below Rs 100 Lacs",
-            "Monthly 1500 Transactions",
-            "Accounting through tally ERP-9 Software",
-            "Daily Sales and Purchase Entry",
-            "Bank Reconciliation",
-            "Added Services of GSTR-1 & GSTR-3B Data Preparation",
-            "Balance Sheet - Preparation",
-            "Profit and Loss - Preparation",
-            "Statutory Audit - Support",
-            "Directors Report - If any",
-            "Free Consultation"          
+            'Suitable for Annual Turnover below Rs 100 Lacs',
+            'Monthly 1500 Transactions',
+            'Accounting through tally ERP-9 Software',
+            'Daily Sales and Purchase Entry',
+            'Bank Reconciliation',
+            'Added Services of GSTR-1 & GSTR-3B Data Preparation',
+            'Balance Sheet - Preparation',
+            'Profit and Loss - Preparation',
+            'Statutory Audit - Support',
+            'Directors Report - If any',
+            'Free Consultation',
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments:[],
+          requiredDocuments: [],
         },
         {
           name: PlanName.VIRTUAL_CFO,
           type: PlanType.COMPLEX,
           description: 'Virtual CFO Plan',
           priceType: PriceType.NON_FIXED,
-          features: [
-        
-          ],
+          features: [],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments:[],
+          requiredDocuments: [],
         },
         {
           name: PlanName.M_AND_A_AND_FUNDRAISING,
           type: PlanType.COMPLEX,
           description: 'M&A and Fundraising Plan',
           priceType: PriceType.NON_FIXED,
-          features: [
-        
-          ],
+          features: [],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments:[],
+          requiredDocuments: [],
         },
         {
           name: PlanName.BUSINESS_GROWTH_PLANNING_AND_STRATEGIES,
           type: PlanType.COMPLEX,
           description: 'Business Growth Planning and Strategies Plan',
           priceType: PriceType.NON_FIXED,
-          features: [
-        
-          ],
+          features: [],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments:[],
+          requiredDocuments: [],
         },
         {
           name: PlanName.PROFESSIONAL_CONSULTATION,
@@ -1574,18 +1592,15 @@ export const seedData = {
           price: 7999,
           per_hour: true,
           priceType: PriceType.FIXED,
-          features: [
-        
-          ],
+          features: [],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments:[],
-        }
-        
+          requiredDocuments: [],
+        },
       ],
       planGroups: [
         // Add plan groups for ROC services
       ],
-    }
+    },
   ],
 };

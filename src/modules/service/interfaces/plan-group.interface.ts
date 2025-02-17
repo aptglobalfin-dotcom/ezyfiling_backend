@@ -23,13 +23,13 @@ export interface IPlanData {
   type: PlanType;
   description: string;
   price: number;
-  lumpsum?:boolean;
+  lumpsum?: boolean;
   priceType: PriceType;
   features: string[];
   notes: string[];
   icon: string;
   logic: string;
-  planDuration:string;
+  planDuration: string;
   requiredDocuments: {
     name: string;
     inputType: DocumentInputType;

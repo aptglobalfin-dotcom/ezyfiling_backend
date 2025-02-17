@@ -15,7 +15,7 @@ export class Plan extends Document {
   per_hour: boolean;
 
   @Prop()
-  planDuration?:string;
+  planDuration?: string;
 
   @Prop({ required: true })
   description: string;

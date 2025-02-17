@@ -34,13 +34,10 @@ export class PartnerFilterDto {
 
   @IsOptional()
   @Transform(({ value }) =>
-  typeof value === 'string' ? value.split(',') : value,
+    typeof value === 'string' ? value.split(',') : value,
   )
   @IsArray()
   countryIds?: string[];
-
-
-
 
   @IsOptional()
   @Transform(({ value }) => parseInt(value))

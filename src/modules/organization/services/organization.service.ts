@@ -50,7 +50,6 @@ export class OrganizationService {
     const userRole = await this.getRoleById(user.role);
     const roles = await this.roleModel.find().lean();
 
-
     let filteredRoles = roles;
 
     if (userRole.name === RoleName.SUPER_ADMIN) {

@@ -427,13 +427,11 @@ export class ServicePlanService {
       .populate({
         path: 'plans',
         model: 'Plan',
-        populate:{
-          path:'service',
-          model:'Service',
-          select:'name'
-
-        }
-
+        populate: {
+          path: 'service',
+          model: 'Service',
+          select: 'name',
+        },
       })
       .populate({
         path: 'questions',

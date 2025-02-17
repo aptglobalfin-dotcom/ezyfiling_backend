@@ -228,7 +228,6 @@ export const PLAN_DOCUMENTS = {
     },
   ],
   [PlanName.ADVANCE_TAX_BASIC]: [
-    ...ITR_FILING_COMMON_DOCUMENTS,
     {
       name: 'Nature of User',
       inputType: DocumentInputType.TEXT,
@@ -266,7 +265,6 @@ export const PLAN_DOCUMENTS = {
     },
   ],
   [PlanName.ADVANCE_TAX_ADVANCED]: [
-    ...ITR_FILING_COMMON_DOCUMENTS,
     {
       name: 'Nature of User',
       inputType: DocumentInputType.TEXT,
