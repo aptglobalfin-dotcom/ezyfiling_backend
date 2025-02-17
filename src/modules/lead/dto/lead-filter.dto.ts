@@ -42,8 +42,12 @@ export class LeadFilterDto {
   status?: WipLeadStatus | NewLeadStatus;
 
   @IsOptional()
-  @IsMongoId()
-  assignedTo?: string;
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  @IsMongoId({ each: true })
+  assigneeIds?: string[];
 
   @IsOptional()
   @IsEnum(LeadType)

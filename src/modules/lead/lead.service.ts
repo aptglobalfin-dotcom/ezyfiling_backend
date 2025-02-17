@@ -239,9 +239,11 @@ export class LeadService {
       matchStage.status = filters.status;
     }
 
-    // Assignee filter
-    if (filters.assignedTo) {
-      matchStage.assignedTo = new Types.ObjectId(filters.assignedTo);
+    // Assignees filter
+    if (filters.assigneeIds?.length) {
+      matchStage.assignedTo = {
+        $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
+      };
     }
 
     // Date range filter
