@@ -863,8 +863,10 @@ export const seedData = {
           description: 'GST Registration',
           price: 5999,
           priceType: PriceType.FIXED,
-          features: ['Application for GST Registration',
-            'Free GST Consultation for Registration'],
+          features: [
+            'Application for GST Registration',
+            'Free GST Consultation for Registration',
+          ],
           icon: 'gst-registration-icon.svg',
           requiredDocuments: PLAN_DOCUMENTS.GST_REGISTRATION,
         },
@@ -1003,7 +1005,7 @@ export const seedData = {
           ],
           icon: 'gst-return-composite-icon.svg',
           countries: [CountryIdentifier.INDIA],
-          requiredDocuments: PLAN_DOCUMENTS.GST_RETURN_COMPOSITE , // No documents required
+          requiredDocuments: PLAN_DOCUMENTS.GST_RETURN_COMPOSITE, // No documents required
         },
         {
           name: PlanName.GST_ANNUAL_RETURN_COMPOSITE,
