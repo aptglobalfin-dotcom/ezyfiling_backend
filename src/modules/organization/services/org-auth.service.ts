@@ -44,6 +44,10 @@ export class OrganizationAuthService {
       .populate('role')
       .populate('designation')
       .populate({
+        path: 'profileImage',
+        model: 'Attachment',
+      })
+      .populate({
         path: 'countries',
         model: 'Country',
         select: 'name',
