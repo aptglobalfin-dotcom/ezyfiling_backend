@@ -1399,7 +1399,6 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description:
             'Setting-Up of Project Office, Liaison Office and Branch Office',
-          price: 0,
           priceType: PriceType.NON_FIXED,
           features: [
             'Complete Expert Assisted Registration',
@@ -1420,7 +1419,6 @@ export const seedData = {
           name: PlanName.GIFT_CITY_STRUCTURING,
           type: PlanType.COMPLEX,
           description: 'GIFT City Structuring',
-          price: 0,
           priceType: PriceType.NON_FIXED,
           features: ['GIFT City Setup', 'Tax Benefits'],
           icon: 'gift-city-icon.svg',
