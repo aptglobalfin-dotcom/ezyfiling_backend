@@ -328,11 +328,34 @@ export class LeadService {
           localField: 'assignedTo',
           foreignField: '_id',
           as: 'assignedToData',
+          pipeline: [
+            {
+              $project: {
+                name: 1,
+                email: 1,
+                countries: 1,
+                state: 1, // Include state in the projection
+              },
+            },
+          ],
         },
       },
       {
         $unwind: { path: '$assignedToData', preserveNullAndEmptyArrays: true },
       },
+      // Add state filter here after the lookup
+      ...(filters.state
+        ? [
+            {
+              $match: {
+                'assignedToData.state': {
+                  $regex: filters.state,
+                  $options: 'i',
+                },
+              },
+            },
+          ]
+        : []),
       // Add country filter after lookups
       ...(filters.countryIds?.length
         ? [
