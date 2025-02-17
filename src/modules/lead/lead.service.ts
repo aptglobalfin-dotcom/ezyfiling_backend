@@ -289,6 +289,35 @@ export class LeadService {
         },
       },
       { $unwind: { path: '$plan', preserveNullAndEmptyArrays: true } },
+      {
+        $lookup: {
+          from: 'organizationusers',
+          localField: 'assignedTo',
+          foreignField: '_id',
+          as: 'assignedToData',
+        },
+      },
+      {
+        $unwind: { path: '$assignedToData', preserveNullAndEmptyArrays: true },
+      },
+      // Add country filter after lookups
+      ...(filters.countryIds?.length
+        ? [
+            {
+              $match: {
+                $or: [
+                  {
+                    'assignedToData.countries': {
+                      $in: filters.countryIds.map(
+                        (id) => new Types.ObjectId(id),
+                      ),
+                    },
+                  },
+                ],
+              },
+            },
+          ]
+        : []),
     ];
 
     // Service filter
@@ -307,7 +336,7 @@ export class LeadService {
         leads: [
           {
             $sort: {
-              createdAt: filters.latest ? -1 : 1, // Explicit sort direction
+              createdAt: filters.latest ? -1 : 1,
             },
           },
           { $skip: (filters.page - 1) * filters.limit },
@@ -338,6 +367,11 @@ export class LeadService {
                 _id: '$plan.service._id',
                 name: '$plan.service.name',
               },
+            },
+          },
+          {
+            $project: {
+              assignedToData: 0,
             },
           },
         ],

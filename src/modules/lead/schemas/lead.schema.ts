@@ -46,7 +46,7 @@ export class Lead extends Document {
   @Prop({ type: String })
   startDate: string;
 
-  @Prop({ type: String })
+  @Prop({ type: String, default: null })
   endDate: string;
 
   @Prop({ type: Types.ObjectId, ref: 'Coupon' })

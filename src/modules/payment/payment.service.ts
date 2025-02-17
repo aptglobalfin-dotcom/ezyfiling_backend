@@ -492,9 +492,14 @@ export class PaymentService {
   }
 
   async updatePaymentStatus(verifyPaymentDto: VerifyPaymentDto) {
-    const payment = await this.paymentModel.findOne({
-      orderId: verifyPaymentDto.razorpay_order_id,
-    });
+    const payment = await this.paymentModel
+      .findOne({
+        orderId: verifyPaymentDto.razorpay_order_id,
+      })
+      .populate({
+        path: 'planId',
+        model: 'Plan',
+      });
     if (!payment) {
       throw new NotFoundException('Payment not found');
     }

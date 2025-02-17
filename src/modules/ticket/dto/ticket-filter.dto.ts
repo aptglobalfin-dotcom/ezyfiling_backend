@@ -32,8 +32,12 @@ export class TicketFilterDto {
   countryIds?: string[];
 
   @IsOptional()
-  @IsString()
-  assigneeId?: string;
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  @IsMongoId({ each: true })
+  assigneeIds?: string[];
 
   @IsOptional()
   @Transform(({ value }) => value === 'true')

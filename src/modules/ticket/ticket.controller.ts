@@ -15,6 +15,7 @@ import { TicketStatus } from '../../common/enums/ticket.enum';
 import { UpdateTicketStatusDto } from './dto/update-ticket-status.dto';
 import { ReassignTicketDto } from './dto/reassign-ticket.dto';
 import { TicketFilterDto } from './dto/ticket-filter.dto';
+import { TicketStatsFilterDto } from './dto/ticket-stats-filter.dto';
 
 @Controller({
   path: 'tickets',
@@ -58,8 +59,8 @@ export class TicketController {
   }
 
   @Get('stats')
-  async getTicketStats() {
-    return this.ticketService.getTicketStats();
+  async getTicketStats(@Query() query: TicketStatsFilterDto) {
+    return this.ticketService.getTicketStats(query);
   }
 
   @Get(':ticketId')

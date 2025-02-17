@@ -21,6 +21,7 @@ import { CountryCode, ServiceCode } from '../service/enums';
 import { UserType } from '../lead/enums';
 import { OrganizationUser } from '../organization/schemas/organization-user.schema';
 import { TicketFilterDto } from './dto/ticket-filter.dto';
+import { TicketStatsFilterDto } from './dto/ticket-stats-filter.dto';
 
 @Injectable()
 export class TicketService {
@@ -219,8 +220,10 @@ export class TicketService {
               $in: filter.serviceIds.map((id) => new Types.ObjectId(id)),
             },
           }),
-          ...(filter.assigneeId && {
-            'assignedTo._id': new Types.ObjectId(filter.assigneeId),
+          ...(filter.assigneeIds?.length && {
+            'assignedTo._id': {
+              $in: filter.assigneeIds.map((id) => new Types.ObjectId(id)),
+            },
           }),
           ...(filter.self &&
             userId && {
@@ -601,21 +604,72 @@ export class TicketService {
     return this.getTicketById(ticketId, userId);
   }
 
-  async getTicketStats() {
+  async getTicketStats(filters: TicketStatsFilterDto) {
+    const pipeline: PipelineStage[] = [
+      {
+        $lookup: {
+          from: 'organizationusers',
+          localField: 'assignedTo',
+          foreignField: '_id',
+          pipeline: [{ $project: { _id: 1, countries: 1 } }],
+          as: 'assignedToUser',
+        },
+      },
+      {
+        $addFields: {
+          assignedTo: { $arrayElemAt: ['$assignedToUser', 0] },
+        },
+      },
+    ];
+
+    // Add country filter after lookups
+    if (filters.countryIds?.length) {
+      pipeline.push({
+        $match: {
+          'assignedTo.countries': {
+            $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+          },
+        },
+      });
+    }
+
+    // Add assignee filter
+    if (filters.assigneeIds?.length) {
+      pipeline.push({
+        $match: {
+          'assignedTo._id': {
+            $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
+          },
+        },
+      });
+    }
+
     const [allTickets, openTickets, resolvedTickets, closedTickets] =
       await Promise.all([
-        this.ticketModel.countDocuments(),
-        this.ticketModel.countDocuments({ status: TicketStatus.OPEN }),
-        this.ticketModel.countDocuments({ status: TicketStatus.RESOLVED }),
-        this.ticketModel.countDocuments({ status: TicketStatus.CLOSED }),
+        this.ticketModel.aggregate([...pipeline, { $count: 'count' }]),
+        this.ticketModel.aggregate([
+          ...pipeline,
+          { $match: { status: TicketStatus.OPEN } },
+          { $count: 'count' },
+        ]),
+        this.ticketModel.aggregate([
+          ...pipeline,
+          { $match: { status: TicketStatus.RESOLVED } },
+          { $count: 'count' },
+        ]),
+        this.ticketModel.aggregate([
+          ...pipeline,
+          { $match: { status: TicketStatus.CLOSED } },
+          { $count: 'count' },
+        ]),
       ]);
 
     return getSuccessResponse(
       {
-        total: allTickets,
-        open: openTickets,
-        resolved: resolvedTickets,
-        closed: closedTickets,
+        total: allTickets[0]?.count || 0,
+        open: openTickets[0]?.count || 0,
+        resolved: resolvedTickets[0]?.count || 0,
+        closed: closedTickets[0]?.count || 0,
       },
       HttpResponseMessage.OK,
     );
