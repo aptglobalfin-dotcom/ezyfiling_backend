@@ -512,6 +512,10 @@ export class LeadService {
           },
         },
       })
+      .populate({
+        path: 'payment',
+        model: 'Payment',
+      })
       .lean();
 
     if (!lead) {
