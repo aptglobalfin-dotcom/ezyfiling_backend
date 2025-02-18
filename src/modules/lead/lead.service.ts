@@ -265,9 +265,17 @@ export class LeadService {
       ];
     }
 
-    // Status filter
+    // Status filter with special case for converted NEW_LEAD
     if (filters.status) {
-      matchStage.status = filters.status;
+      if (
+        filters.status === NewLeadStatus.CONVERTED &&
+        filters.leadType === LeadType.NEW
+      ) {
+        matchStage.type = LeadType.WIP;
+        matchStage.converted = true;
+      } else {
+        matchStage.status = filters.status;
+      }
     }
 
     // Assignees filter
@@ -279,12 +287,14 @@ export class LeadService {
 
     // Date range filter
     if (filters.startDate || filters.endDate) {
-      matchStage.createdAt = {};
+      matchStage.$and = [];
       if (filters.startDate) {
-        matchStage.createdAt.$gte = new Date(filters.startDate);
+        matchStage.$and.push({
+          startDate: { $gte: new Date(filters.startDate) },
+        });
       }
       if (filters.endDate) {
-        matchStage.createdAt.$lte = new Date(filters.endDate);
+        matchStage.$and.push({ endDate: { $lte: new Date(filters.endDate) } });
       }
     }
 
@@ -342,6 +352,18 @@ export class LeadService {
       },
       {
         $unwind: { path: '$assignedToData', preserveNullAndEmptyArrays: true },
+      },
+      // Add payment lookup
+      {
+        $lookup: {
+          from: 'payments',
+          localField: 'payment',
+          foreignField: '_id',
+          as: 'paymentData',
+        },
+      },
+      {
+        $unwind: { path: '$paymentData', preserveNullAndEmptyArrays: true },
       },
       // Add state filter here after the lookup
       ...(filters.state
@@ -423,11 +445,13 @@ export class LeadService {
                 _id: '$plan.service._id',
                 name: '$plan.service.name',
               },
+              payment: '$paymentData',
             },
           },
           {
             $project: {
               assignedToData: 0,
+              paymentData: 0,
             },
           },
         ],
@@ -699,6 +723,7 @@ export class LeadService {
     ) {
       lead.type = LeadType.WIP;
       lead.status = WipLeadStatus.FIRST_REVIEW;
+      lead.converted = true;
     }
 
     await lead.save();
@@ -992,6 +1017,19 @@ export class LeadService {
         },
       },
     ]);
+
+    // Get count of converted NEW_LEADs (which are now WIP_LEADs with converted=true)
+    if (filters.leadType === LeadType.NEW) {
+      const convertedCount = await this.leadModel.countDocuments({
+        type: LeadType.WIP,
+        converted: true,
+      });
+
+      overallStatusCounts.push({
+        _id: NewLeadStatus.CONVERTED,
+        count: convertedCount,
+      });
+    }
 
     // Map all possible statuses with their counts
     const totalStatuses = allStatuses.map((status) => ({

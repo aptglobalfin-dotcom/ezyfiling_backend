@@ -27,6 +27,7 @@ import { ILeadResponseWrapper } from '../../common/interfaces/lead-response.inte
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { IPaymentTimelineMetadata } from './interfaces/payment-timeline-metadata.interface';
+import { OrganizationUserService } from '../organization/services/org-user.service';
 
 @Injectable()
 export class PaymentService {
@@ -44,6 +45,7 @@ export class PaymentService {
     private readonly invoiceGenerator: InvoiceGeneratorService,
     private readonly attachmentService: AttachmentService,
     private readonly couponService: CouponService,
+    private readonly orgUserService: OrganizationUserService,
   ) {
     this.razorPayKeyId = this.configService.get<string>('razorPayKeyId');
     this.razorPayKeySecret =
@@ -431,6 +433,14 @@ export class PaymentService {
         { session },
       );
 
+      // Fetch assignee data if assigneeId is present
+      let assigneeData = null;
+      if (generatePaymentDto.assigneeId) {
+        assigneeData = await this.orgUserService.getUserById(
+          generatePaymentDto.assigneeId,
+        );
+      }
+
       // Create timeline entry for payment generation
       const timelineEntry = await this.leadService.createTimelineEntry(
         {
@@ -442,9 +452,9 @@ export class PaymentService {
           userVisible: true,
           metadata: {
             paymentId: payment[0]._id,
-            paymentAssignmentId: paymentAssignment[0]._id,
+            paymentAssignment: paymentAssignment[0],
             amount: generatePaymentDto.amount,
-            assigneeId: paymentAssignment[0].assigneeId,
+            assignee: assigneeData,
             paymentStatus: PaymentStatus.PENDING,
             orderId: order.id,
             serviceName: lead.data.plan.service.name,
@@ -464,9 +474,9 @@ export class PaymentService {
           userVisible: false,
           metadata: {
             paymentId: payment[0]._id,
-            paymentAssignmentId: paymentAssignment[0]._id,
+            paymentAssignment: paymentAssignment[0],
             amount: generatePaymentDto.amount,
-            assigneeId: paymentAssignment[0].assigneeId,
+            assignee: assigneeData?.data,
             paymentStatus: PaymentStatus.PENDING,
             orderId: order.id,
             serviceName: lead.data.plan.service.name,

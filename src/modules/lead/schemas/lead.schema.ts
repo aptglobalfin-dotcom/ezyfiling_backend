@@ -55,6 +55,9 @@ export class Lead extends Document {
   @Prop({ type: Boolean, default: false })
   priority: boolean;
 
+  @Prop({ type: Boolean, default: false })
+  converted: boolean;
+
   @Prop({
     type: [
       {
