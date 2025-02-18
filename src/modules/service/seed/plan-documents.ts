@@ -2200,12 +2200,12 @@ export const PLAN_DOCUMENTS = {
       description: 'Upload copy of the order being appealed',
     },
     {
-      name: 'Show Cause Notice Response',
+      name: 'Submission made against Show Cause Notices',
       inputType: DocumentInputType.FILE,
       description: 'Upload submission made against show cause notices',
     },
     {
-      name: 'Supporting Documents',
+      name: 'Supporting Document already submitted',
       inputType: DocumentInputType.FILE,
       description: 'Upload supporting documents already submitted',
     },
