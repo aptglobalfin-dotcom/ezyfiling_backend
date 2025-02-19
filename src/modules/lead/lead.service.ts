@@ -1011,6 +1011,37 @@ export class LeadService {
       );
     }
 
+    // Add service filter after lookups
+    if (filters.serviceIds?.length) {
+      basePipeline.push(
+        {
+          $lookup: {
+            from: 'plans',
+            localField: 'plan',
+            foreignField: '_id',
+            as: 'planData',
+          },
+        },
+        { $unwind: '$planData' },
+        {
+          $lookup: {
+            from: 'services',
+            localField: 'planData.service',
+            foreignField: '_id',
+            as: 'serviceData',
+          },
+        },
+        { $unwind: '$serviceData' },
+        {
+          $match: {
+            'serviceData._id': {
+              $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+            },
+          },
+        },
+      );
+    }
+
     // Get overall status counts across all services
     const overallStatusCounts = await this.leadModel.aggregate([
       ...basePipeline,

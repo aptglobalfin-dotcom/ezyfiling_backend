@@ -296,8 +296,8 @@ export class PaymentService {
             const startDate = new Date(
               Date.UTC(
                 lastMonthUTC.getUTCFullYear(),
-                lastMonthUTC.getUTCMonth() + i,
-                1, // First day of month
+                lastMonthUTC.getUTCMonth() + 1 + i,
+                2, // First day of month
               ),
             );
 

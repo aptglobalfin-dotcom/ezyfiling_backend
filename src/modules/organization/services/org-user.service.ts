@@ -83,6 +83,30 @@ export class OrganizationUserService {
         permissions: createOrgUserDto.permissions || [],
       });
 
+      // Update reporting manager's reporting team
+      await this.orgUserModel.findByIdAndUpdate(
+        createOrgUserDto.reportingManagerId,
+        {
+          $push: {
+            reportingTeam: new Types.ObjectId(user.id),
+          },
+        },
+      );
+
+      if (createOrgUserDto.reportingTeamIds) {
+        // Update reporting team's reporting manager
+        await this.orgUserModel.updateMany(
+          {
+            _id: { $in: createOrgUserDto.reportingTeamIds },
+          },
+          {
+            $set: {
+              reportingManager: new Types.ObjectId(user.id),
+            },
+          },
+        );
+      }
+
       // Send credentials email
       await this.mailService.sendUserCredentials(
         user.email,
@@ -413,6 +437,11 @@ export class OrganizationUserService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
+    await this.orgUserModel.findByIdAndUpdate(user.reportingManager, {
+      $pull: {
+        reportingTeam: new Types.ObjectId(user.id),
+      },
+    });
     return getSuccessResponse(null, HttpResponseMessage.OK);
   }
 
@@ -484,4 +513,72 @@ export class OrganizationUserService {
 
     return usersWithLeadCounts[0];
   }
+
+  // async getOrganizationTree(query: GetOrgUsersQueryDto) {
+  //   // First, get all users with their reportingManager
+  //   const allUsers = await this.orgUserModel.aggregate([
+  //     {
+  //       $lookup: {
+  //         from: 'roles',
+  //         localField: 'role',
+  //         foreignField: '_id',
+  //         as: 'roleData',
+  //       },
+  //     },
+  //     {
+  //       $lookup: {
+  //         from: 'designations',
+  //         localField: 'designation',
+  //         foreignField: '_id',
+  //         as: 'designationData',
+  //       },
+  //     },
+  //     {
+  //       $addFields: {
+  //         role: { $arrayElemAt: ['$roleData', 0] },
+  //         designation: { $arrayElemAt: ['$designationData', 0] },
+  //       },
+  //     },
+  //     {
+  //       $project: {
+  //         _id: 1,
+  //         name: 1,
+  //         email: 1,
+  //         role: 1,
+  //         designation: 1,
+  //         reportingManager: 1,
+  //       },
+  //     },
+  //   ]);
+
+  //   // Create a map of users by their ID
+  //   const userMap = new Map();
+  //   allUsers.forEach((user) => {
+  //     userMap.set(user._id.toString(), { ...user, children: [] });
+  //   });
+
+  //   // Build the tree structure
+  //   const tree = [];
+  //   userMap.forEach((user) => {
+  //     if (!user.reportingManager) {
+  //       tree.push(user);
+  //     } else {
+  //       const parent = userMap.get(user.reportingManager.toString());
+  //       if (parent) {
+  //         parent.children.push(user);
+  //       }
+  //     }
+  //   });
+
+  //   // Recursive function to print the tree
+  //   const printTree = (node, depth = 0) => {
+  //     console.log(' '.repeat(depth * 2) + node.name);
+  //     node.children.forEach((child) => printTree(child, depth + 1));
+  //   };
+
+  //   // Print the tree structure
+  //   tree.forEach((root) => printTree(root));
+
+  //   return getSuccessResponse(tree, HttpResponseMessage.OK);
+  // }
 }

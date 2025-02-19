@@ -58,3 +58,12 @@ export class OrganizationUser extends Document {
 
 export const OrganizationUserSchema =
   SchemaFactory.createForClass(OrganizationUser);
+
+// OrganizationUserSchema.virtual('children', {
+//   ref: 'OrganizationUser',
+//   localField: '_id',
+//   foreignField: 'reportingManager',
+// });
+
+// OrganizationUserSchema.set('toObject', { virtuals: true });
+// OrganizationUserSchema.set('toJSON', { virtuals: true });

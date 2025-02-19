@@ -22,4 +22,11 @@ export class LeadAnalyticsDto {
   @IsArray()
   @IsMongoId({ each: true })
   countryIds?: string[];
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  serviceIds?: string[];
 }

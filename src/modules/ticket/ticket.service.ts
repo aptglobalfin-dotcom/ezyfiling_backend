@@ -616,8 +616,18 @@ export class TicketService {
         },
       },
       {
+        $lookup: {
+          from: 'services',
+          localField: 'service',
+          foreignField: '_id',
+          pipeline: [{ $project: { _id: 1 } }],
+          as: 'serviceData',
+        },
+      },
+      {
         $addFields: {
           assignedTo: { $arrayElemAt: ['$assignedToUser', 0] },
+          service: { $arrayElemAt: ['$serviceData', 0] },
         },
       },
     ];
@@ -639,6 +649,17 @@ export class TicketService {
         $match: {
           'assignedTo._id': {
             $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
+          },
+        },
+      });
+    }
+
+    // Add service filter
+    if (filters.serviceIds?.length) {
+      pipeline.push({
+        $match: {
+          'service._id': {
+            $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
           },
         },
       });

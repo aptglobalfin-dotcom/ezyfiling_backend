@@ -64,4 +64,9 @@ export class OrganizationUserController {
   deleteUser(@Param() deleteUserDto: DeleteUserDto) {
     return this.orgUserService.deleteUser(deleteUserDto.id);
   }
+
+  // @Get('tree')
+  // getOrganizationTree(@Query() query: GetOrgUsersQueryDto) {
+  //   return this.orgUserService.getOrganizationTree(query);
+  // }
 }
