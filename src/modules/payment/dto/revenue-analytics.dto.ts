@@ -5,7 +5,6 @@ import {
   IsEnum,
   IsMongoId,
   IsOptional,
-  IsString,
 } from 'class-validator';
 import { TimeAggregation } from '../enums';
 
@@ -15,6 +14,14 @@ export class RevenueAnalyticsDto {
 
   @IsDateString()
   endDate: string;
+
+  @IsOptional()
+  @IsDateString()
+  startDate1?: string;
+
+  @IsOptional()
+  @IsDateString()
+  endDate1?: string;
 
   @IsEnum(TimeAggregation)
   timeAggregation: TimeAggregation;

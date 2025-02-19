@@ -575,13 +575,57 @@ export class PaymentService {
   }
 
   async getRevenueAnalytics(filters: RevenueAnalyticsDto) {
-    const startDate = new Date(filters.startDate);
-    const endDate = new Date(filters.endDate);
-    endDate.setHours(23, 59, 59, 999);
+    const mainPeriodData = await this.getPeriodData(
+      filters.startDate,
+      filters.endDate,
+      filters,
+    );
+
+    let comparisonPeriodData = null;
+    if (filters.startDate1 && filters.endDate1) {
+      comparisonPeriodData = await this.getPeriodData(
+        filters.startDate1,
+        filters.endDate1,
+        filters,
+      );
+    }
+
+    return getSuccessResponse(
+      {
+        mainPeriod: {
+          dateRange: {
+            startDate: new Date(filters.startDate),
+            endDate: new Date(filters.endDate),
+          },
+          ...mainPeriodData,
+        },
+        comparisonPeriod: comparisonPeriodData
+          ? {
+              dateRange: {
+                startDate: new Date(filters.startDate1),
+                endDate: new Date(filters.endDate1),
+              },
+              ...comparisonPeriodData,
+            }
+          : null,
+        timeAggregation: filters.timeAggregation,
+      },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  private async getPeriodData(
+    startDate: string,
+    endDate: string,
+    filters: RevenueAnalyticsDto,
+  ) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
 
     const matchStage: any = {
       status: PaymentStatus.COMPLETED,
-      createdAt: { $gte: startDate, $lte: endDate },
+      createdAt: { $gte: start, $lte: end },
     };
 
     const dateFormat = {
@@ -630,21 +674,22 @@ export class PaymentService {
         },
       },
     ];
-    if (filters.countryIds?.length) {
-      pipeline.push({
-        $match: {
-          'countries._id': {
-            $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
-          },
-        },
-      });
-    }
 
     if (filters.serviceIds?.length) {
       pipeline.push({
         $match: {
           'service._id': {
             $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+          },
+        },
+      });
+    }
+
+    if (filters.countryIds?.length) {
+      pipeline.push({
+        $match: {
+          'countries._id': {
+            $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
           },
         },
       });
@@ -758,15 +803,10 @@ export class PaymentService {
         (serviceSummary.length || 1),
     };
 
-    return getSuccessResponse(
-      {
-        dateRange: { startDate, endDate },
-        timeAggregation: filters.timeAggregation,
-        revenue: revenueData,
-        serviceSummary,
-        overallSummary,
-      },
-      HttpResponseMessage.OK,
-    );
+    return {
+      revenue: revenueData,
+      serviceSummary,
+      overallSummary,
+    };
   }
 }
