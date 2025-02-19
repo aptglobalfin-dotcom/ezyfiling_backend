@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model, Types, PipelineStage } from 'mongoose';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Razorpay = require('razorpay');
 import * as crypto from 'crypto';
@@ -28,6 +28,8 @@ import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { IPaymentTimelineMetadata } from './interfaces/payment-timeline-metadata.interface';
 import { OrganizationUserService } from '../organization/services/org-user.service';
+import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
+import { TimeAggregation } from './enums';
 
 @Injectable()
 export class PaymentService {
@@ -570,5 +572,201 @@ export class PaymentService {
     } finally {
       session.endSession();
     }
+  }
+
+  async getRevenueAnalytics(filters: RevenueAnalyticsDto) {
+    const startDate = new Date(filters.startDate);
+    const endDate = new Date(filters.endDate);
+    endDate.setHours(23, 59, 59, 999);
+
+    const matchStage: any = {
+      status: PaymentStatus.COMPLETED,
+      createdAt: { $gte: startDate, $lte: endDate },
+    };
+
+    const dateFormat = {
+      [TimeAggregation.DAILY]: '%Y-%m-%d',
+      [TimeAggregation.WEEKLY]: '%Y-W%V',
+      [TimeAggregation.MONTHLY]: '%Y-%m',
+      [TimeAggregation.YEARLY]: '%Y',
+    };
+
+    const pipeline: PipelineStage[] = [
+      { $match: matchStage },
+      {
+        $addFields: {
+          planIdObj: { $toObjectId: '$planId' },
+        },
+      },
+      {
+        $lookup: {
+          from: 'plans',
+          localField: 'planIdObj',
+          foreignField: '_id',
+          as: 'plan',
+        },
+      },
+      { $unwind: '$plan' },
+      {
+        $addFields: {
+          'plan.serviceObj': { $toObjectId: '$plan.service' },
+        },
+      },
+      {
+        $lookup: {
+          from: 'services',
+          localField: 'plan.serviceObj',
+          foreignField: '_id',
+          as: 'service',
+        },
+      },
+      { $unwind: '$service' },
+      {
+        $lookup: {
+          from: 'countries',
+          localField: 'service.countries',
+          foreignField: '_id',
+          as: 'countries',
+        },
+      },
+    ];
+    if (filters.countryIds?.length) {
+      pipeline.push({
+        $match: {
+          'countries._id': {
+            $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+          },
+        },
+      });
+    }
+
+    if (filters.serviceIds?.length) {
+      pipeline.push({
+        $match: {
+          'service._id': {
+            $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+          },
+        },
+      });
+    }
+
+    pipeline.push(
+      {
+        $group: {
+          _id: {
+            date: {
+              $dateToString: {
+                format: dateFormat[filters.timeAggregation],
+                date: '$createdAt',
+              },
+            },
+            serviceId: '$service._id',
+            serviceName: '$service.name',
+          },
+          totalRevenue: { $sum: '$amount' },
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $group: {
+          _id: '$_id.date',
+          services: {
+            $push: {
+              serviceId: '$_id.serviceId',
+              serviceName: '$_id.serviceName',
+              revenue: '$totalRevenue',
+              count: '$count',
+            },
+          },
+          totalRevenue: { $sum: '$totalRevenue' },
+        },
+      },
+      { $sort: { _id: 1 } },
+    );
+
+    const revenueData = await this.paymentModel.aggregate(pipeline);
+
+    const serviceSummaryPipeline: PipelineStage[] = [
+      { $match: matchStage },
+      {
+        $addFields: {
+          planIdObj: { $toObjectId: '$planId' },
+        },
+      },
+      {
+        $lookup: {
+          from: 'plans',
+          localField: 'planIdObj',
+          foreignField: '_id',
+          as: 'plan',
+        },
+      },
+      { $unwind: '$plan' },
+      {
+        $addFields: {
+          'plan.serviceObj': { $toObjectId: '$plan.service' },
+        },
+      },
+      {
+        $lookup: {
+          from: 'services',
+          localField: 'plan.serviceObj',
+          foreignField: '_id',
+          as: 'service',
+        },
+      },
+      { $unwind: '$service' },
+    ];
+
+    if (filters.serviceIds?.length) {
+      serviceSummaryPipeline.push({
+        $match: {
+          'service._id': {
+            $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+          },
+        },
+      });
+    }
+
+    serviceSummaryPipeline.push({
+      $group: {
+        _id: {
+          serviceId: '$service._id',
+          serviceName: '$service.name',
+        },
+        totalRevenue: { $sum: '$amount' },
+        totalTransactions: { $sum: 1 },
+        avgRevenue: { $avg: '$amount' },
+      },
+    });
+
+    const serviceSummary = await this.paymentModel.aggregate(
+      serviceSummaryPipeline,
+    );
+
+    const overallSummary = {
+      totalRevenue: serviceSummary.reduce(
+        (sum, service) => sum + service.totalRevenue,
+        0,
+      ),
+      totalTransactions: serviceSummary.reduce(
+        (sum, service) => sum + service.totalTransactions,
+        0,
+      ),
+      avgRevenue:
+        serviceSummary.reduce((sum, service) => sum + service.avgRevenue, 0) /
+        (serviceSummary.length || 1),
+    };
+
+    return getSuccessResponse(
+      {
+        dateRange: { startDate, endDate },
+        timeAggregation: filters.timeAggregation,
+        revenue: revenueData,
+        serviceSummary,
+        overallSummary,
+      },
+      HttpResponseMessage.OK,
+    );
   }
 }

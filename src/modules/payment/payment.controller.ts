@@ -15,6 +15,7 @@ import { Public } from '../../common/decorators/public.decorator';
 import { GeneratePaymentDto } from './dto/generate-payment.dto';
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
+import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
 
 @Controller({
   path: 'payments',
@@ -71,5 +72,10 @@ export class PaymentController {
     const response =
       await this.paymentService.updatePaymentStatus(verifyPaymentDto);
     return getSuccessResponse(response, HttpResponseMessage.OK);
+  }
+
+  @Get('analytics/revenue')
+  getRevenueAnalytics(@Query() filters: RevenueAnalyticsDto) {
+    return this.paymentService.getRevenueAnalytics(filters);
   }
 }
