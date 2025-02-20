@@ -58,6 +58,15 @@ export class Lead extends Document {
   @Prop({ type: Boolean, default: false })
   converted: boolean;
 
+  @Prop({ type: String, default: null })
+  convertedAt: string;
+
+  @Prop({ type: Number, default: null })
+  convertedTat: number; // TAT for New Leads (time from startDate to convertedAt)
+
+  @Prop({ type: Number, default: null })
+  closeTat: number; // TAT for WIP Leads (time from startDate to endDate)
+
   @Prop({
     type: [
       {
@@ -67,5 +76,11 @@ export class Lead extends Document {
     ],
   })
   questionAnswers: { key: string; value: string }[];
+
+  @Prop({ type: Date })
+  createdAt: Date;
+
+  @Prop({ type: Date })
+  updatedAt: Date;
 }
 export const LeadSchema = SchemaFactory.createForClass(Lead);

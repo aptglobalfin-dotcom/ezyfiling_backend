@@ -3,6 +3,7 @@ import {
   IsBoolean,
   IsDateString,
   IsEnum,
+  IsIn,
   IsMongoId,
   IsNumber,
   IsOptional,
@@ -88,4 +89,13 @@ export class LeadFilterDto {
   })
   @IsBoolean()
   priority?: boolean = false;
+
+  @IsOptional()
+  @Transform(({ value }) => parseInt(value))
+  @IsNumber()
+  tatValue?: number;
+
+  @IsOptional()
+  @IsIn(['gt', 'lt', 'eq'])
+  tatOperator?: 'gt' | 'lt' | 'eq';
 }

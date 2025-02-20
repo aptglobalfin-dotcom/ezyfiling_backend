@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types, ClientSession } from 'mongoose';
+import { Model, Types, ClientSession, PipelineStage } from 'mongoose';
 import { Lead } from './schemas/lead.schema';
 import { LeadChat } from './schemas/lead-chat.schema';
 import { LeadTimeline } from './schemas/lead-timeline.schema';
@@ -48,6 +48,7 @@ import { PaymentStatus } from '../payment/enums';
 import { IPaymentTimelineMetadata } from '../payment/interfaces/payment-timeline-metadata.interface';
 import { LeadAnalyticsDto } from './dto/lead-analytics.dto';
 import { PlanResponse } from '../../common/interfaces/plan-response.interface';
+import { calculateTat } from 'src/utils/tat';
 
 @Injectable()
 export class LeadService {
@@ -298,7 +299,19 @@ export class LeadService {
       }
     }
 
-    const pipeline = [
+    // TAT filter based on leadType
+    if (filters.tatValue !== undefined && filters.tatOperator) {
+      const tatCondition = { [`$${filters.tatOperator}`]: filters.tatValue };
+
+      if (filters.leadType === LeadType.NEW) {
+        matchStage.type = LeadType.WIP;
+        matchStage.convertedTat = tatCondition;
+      } else if (filters.leadType === LeadType.WIP) {
+        matchStage.closeTat = tatCondition;
+      }
+    }
+
+    const pipeline: PipelineStage[] = [
       { $match: matchStage },
       {
         $lookup: {
@@ -716,6 +729,10 @@ export class LeadService {
       updateStatusDto.status === WipLeadStatus.CLOSED
     ) {
       lead.endDate = new Date().toISOString();
+      if (lead.converted) {
+        lead.convertedTat = calculateTat(lead.convertedAt, lead.endDate);
+      }
+      lead.closeTat = calculateTat(lead.createdAt.toISOString(), lead.endDate);
     }
 
     const previousStatus = lead.status;
@@ -728,6 +745,11 @@ export class LeadService {
       lead.type = LeadType.WIP;
       lead.status = WipLeadStatus.FIRST_REVIEW;
       lead.converted = true;
+      lead.convertedAt = new Date().toISOString();
+      lead.convertedTat = calculateTat(
+        lead.createdAt.toISOString(),
+        lead.convertedAt,
+      );
     }
 
     await lead.save();
