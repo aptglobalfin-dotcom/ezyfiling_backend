@@ -514,71 +514,227 @@ export class OrganizationUserService {
     return usersWithLeadCounts[0];
   }
 
-  // async getOrganizationTree(query: GetOrgUsersQueryDto) {
-  //   // First, get all users with their reportingManager
-  //   const allUsers = await this.orgUserModel.aggregate([
-  //     {
-  //       $lookup: {
-  //         from: 'roles',
-  //         localField: 'role',
-  //         foreignField: '_id',
-  //         as: 'roleData',
-  //       },
-  //     },
-  //     {
-  //       $lookup: {
-  //         from: 'designations',
-  //         localField: 'designation',
-  //         foreignField: '_id',
-  //         as: 'designationData',
-  //       },
-  //     },
-  //     {
-  //       $addFields: {
-  //         role: { $arrayElemAt: ['$roleData', 0] },
-  //         designation: { $arrayElemAt: ['$designationData', 0] },
-  //       },
-  //     },
-  //     {
-  //       $project: {
-  //         _id: 1,
-  //         name: 1,
-  //         email: 1,
-  //         role: 1,
-  //         designation: 1,
-  //         reportingManager: 1,
-  //       },
-  //     },
-  //   ]);
+  async getOrganizationTree(query: GetOrgUsersQueryDto) {
+    const { countryIds, serviceIds, designationIds, roleIds } = query;
 
-  //   // Create a map of users by their ID
-  //   const userMap = new Map();
-  //   allUsers.forEach((user) => {
-  //     userMap.set(user._id.toString(), { ...user, children: [] });
-  //   });
+    // Build the base match stage for root users
+    const rootMatchStage: any = { reportingManager: null };
+    if (countryIds?.length) {
+      rootMatchStage.countries = {
+        $in: countryIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+    if (serviceIds?.length) {
+      rootMatchStage.service = {
+        $in: serviceIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+    if (designationIds?.length) {
+      delete rootMatchStage.reportingManager;
+      rootMatchStage.designation = {
+        $in: designationIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+    if (roleIds?.length) {
+      delete rootMatchStage.reportingManager;
+      rootMatchStage.role = {
+        $in: roleIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
 
-  //   // Build the tree structure
-  //   const tree = [];
-  //   userMap.forEach((user) => {
-  //     if (!user.reportingManager) {
-  //       tree.push(user);
-  //     } else {
-  //       const parent = userMap.get(user.reportingManager.toString());
-  //       if (parent) {
-  //         parent.children.push(user);
-  //       }
-  //     }
-  //   });
+    // Find root users
+    const rootUsers = await this.orgUserModel
+      .find(rootMatchStage)
+      .populate([
+        {
+          path: 'role',
+          model: 'Role',
+          select: 'name',
+        },
+        {
+          path: 'countries',
+          model: 'Country',
+          select: 'name code identifier',
+        },
+        {
+          path: 'designation',
+          model: 'Designation',
+          select: 'name',
+        },
+      ])
+      .select('-password -refreshToken')
+      .lean();
 
-  //   // Recursive function to print the tree
-  //   const printTree = (node, depth = 0) => {
-  //     console.log(' '.repeat(depth * 2) + node.name);
-  //     node.children.forEach((child) => printTree(child, depth + 1));
-  //   };
+    // Function to recursively build the tree
+    const buildTree = async (userId: string) => {
+      const user: any = await this.orgUserModel
+        .findById(userId)
+        .populate([
+          {
+            path: 'role',
+            model: 'Role',
+            select: 'name',
+          },
+          {
+            path: 'countries',
+            model: 'Country',
+            select: 'name code identifier',
+          },
+          {
+            path: 'designation',
+            model: 'Designation',
+            select: 'name',
+          },
+        ])
+        .populate({
+          path: 'children',
+          select: 'name email role designation countries service',
+          match: {
+            ...(countryIds?.length && {
+              countries: {
+                $in: countryIds.map((id) => new Types.ObjectId(id)),
+              },
+            }),
+            ...(serviceIds?.length && {
+              service: { $in: serviceIds.map((id) => new Types.ObjectId(id)) },
+            }),
+          },
+          populate: [
+            { path: 'role', select: 'name' },
+            { path: 'designation', select: 'name' },
+            { path: 'countries', select: 'name' },
+          ],
+        })
+        .select('-password -refreshToken')
+        .lean();
 
-  //   // Print the tree structure
-  //   tree.forEach((root) => printTree(root));
+      if (!user) return null;
 
-  //   return getSuccessResponse(tree, HttpResponseMessage.OK);
-  // }
+      // Recursively build the tree for each child
+      if (user.children && user.children.length > 0) {
+        user.children = await Promise.all(
+          user.children.map((child) => buildTree(child._id.toString())),
+        );
+      }
+
+      return user;
+    };
+
+    // Build the tree for each root user
+    const tree = await Promise.all(
+      rootUsers.map((rootUser) => buildTree(rootUser._id.toString())),
+    );
+
+    return getSuccessResponse(tree, HttpResponseMessage.OK);
+  }
+
+  async getUsersWithReportingTeam(query: GetOrgUsersQueryDto) {
+    const {
+      page = 1,
+      limit = 10,
+      latest = true,
+      search,
+      countryIds,
+      serviceIds,
+      designationIds,
+    } = query;
+
+    // Match users who have a non-empty reportingTeam array
+    const filterQuery: any = {
+      reportingTeam: { $exists: true, $not: { $size: 0 } },
+    };
+
+    // Add search filter
+    if (search) {
+      const searchRegex = { $regex: search, $options: 'i' };
+      filterQuery.$or = [
+        { name: searchRegex },
+        { email: searchRegex },
+        {
+          $expr: {
+            $regexMatch: {
+              input: { $toString: '$_id' },
+              regex: search,
+              options: 'i',
+            },
+          },
+        },
+      ];
+    }
+
+    // Add country filter
+    if (countryIds?.length) {
+      filterQuery.countries = {
+        $in: countryIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
+    // Add service filter
+    if (serviceIds?.length) {
+      filterQuery.service = {
+        $in: serviceIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
+    // Add designation filter
+    if (designationIds?.length) {
+      filterQuery.designation = {
+        $in: designationIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
+    const [users, total] = await Promise.all([
+      this.orgUserModel
+        .find(filterQuery)
+        .populate('role')
+        .populate('designation')
+        .populate({
+          path: 'service',
+          model: 'Service',
+          select: 'name',
+        })
+        .populate({
+          path: 'countries',
+          model: 'Country',
+          select: 'name code identifier',
+        })
+        .populate({
+          path: 'reportingTeam',
+          select: 'name email',
+          match: {
+            ...(countryIds?.length && {
+              countries: {
+                $in: countryIds.map((id) => new Types.ObjectId(id)),
+              },
+            }),
+            ...(serviceIds?.length && {
+              service: { $in: serviceIds.map((id) => new Types.ObjectId(id)) },
+            }),
+            ...(designationIds?.length && {
+              designation: {
+                $in: designationIds.map((id) => new Types.ObjectId(id)),
+              },
+            }),
+          },
+        })
+        .sort({ createdAt: latest ? -1 : 1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.orgUserModel.countDocuments(filterQuery),
+    ]);
+
+    return getSuccessResponse(
+      {
+        users,
+        pagination: {
+          total,
+          page,
+          limit,
+          pages: Math.ceil(total / limit),
+        },
+      },
+      HttpResponseMessage.OK,
+    );
+  }
 }

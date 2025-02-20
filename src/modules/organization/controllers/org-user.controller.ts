@@ -65,8 +65,13 @@ export class OrganizationUserController {
     return this.orgUserService.deleteUser(deleteUserDto.id);
   }
 
-  // @Get('tree')
-  // getOrganizationTree(@Query() query: GetOrgUsersQueryDto) {
-  //   return this.orgUserService.getOrganizationTree(query);
-  // }
+  @Get('tree')
+  getOrganizationTree(@Query() query: GetOrgUsersQueryDto) {
+    return this.orgUserService.getOrganizationTree(query);
+  }
+
+  @Get('team')
+  getUsersWithReportingTeam(@Query() query: GetOrgUsersQueryDto) {
+    return this.orgUserService.getUsersWithReportingTeam(query);
+  }
 }
