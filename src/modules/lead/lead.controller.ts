@@ -27,6 +27,7 @@ import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
 import { ServiceType } from '../service/enums';
 import { LeadAnalyticsDto } from './dto/lead-analytics.dto';
+import { AnalyticsDto } from './dto/analytics.dto';
 
 @Controller({
   version: '1',
@@ -261,4 +262,8 @@ export class LeadController {
   // getDashboardAnalytics(@Query() filters:AnalyticsFilterDto) {
   //   return  this.leadService.getDashboardAnalytics(filters)
   // }
+  @Get('analytics/tickets')
+  getAnalytics(@Query() filters: AnalyticsDto) {
+    return this.leadService.getAnalytics(filters);
+  }
 }

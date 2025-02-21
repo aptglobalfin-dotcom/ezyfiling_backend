@@ -44,10 +44,12 @@ import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
 import { UserService } from '../user/services/user.service';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
-import { PaymentStatus } from '../payment/enums';
+import { PaymentStatus, TimeAggregation } from '../payment/enums';
 import { IPaymentTimelineMetadata } from '../payment/interfaces/payment-timeline-metadata.interface';
 import { LeadAnalyticsDto } from './dto/lead-analytics.dto';
 import { PlanResponse } from '../../common/interfaces/plan-response.interface';
+import { AnalyticsDto, AnalyticsType } from './dto/analytics.dto';
+import { Ticket } from '../ticket/schemas/ticket.schema';
 import { calculateTat } from 'src/utils/tat';
 
 @Injectable()
@@ -55,6 +57,7 @@ export class LeadService {
   private readonly logger: Logger = new Logger(LeadService.name);
   constructor(
     @InjectModel(Lead.name) private leadModel: Model<Lead>,
+    @InjectModel(Ticket.name) private ticketModel: Model<Ticket>,
     @InjectModel(LeadChat.name) private leadChatModel: Model<LeadChat>,
     @InjectModel(LeadTimeline.name) private timelineModel: Model<LeadTimeline>,
     @InjectModel(LeadDocument.name)
@@ -1258,7 +1261,282 @@ export class LeadService {
     );
   }
 
-  // async getDashboardAnalytics(filters:){
+  private getDateGrouping(timeAggregation: TimeAggregation) {
+    switch (timeAggregation) {
+      case TimeAggregation.DAILY:
+        return '%Y-%m-%d';
+      case TimeAggregation.WEEKLY:
+        return '%Y-W%U';
+      case TimeAggregation.MONTHLY:
+        return '%Y-%m';
+      case TimeAggregation.YEARLY:
+        return '%Y';
+      default:
+        return '%Y-%m-%d';
+    }
+  }
 
-  // }
+  async getAnalytics(filters: AnalyticsDto) {
+    const matchStage: any = {};
+    const dateRange = {
+      $gte: new Date(filters.startDate),
+      $lte: new Date(filters.endDate),
+    };
+
+    const dateFormat = this.getDateGrouping(filters.timeAggregation);
+
+    if (filters.serviceIds?.length) {
+      matchStage['plan.service._id'] = {
+        $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
+    if (filters.countryIds?.length) {
+      matchStage['assignedToData.countries'] = {
+        $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
+    const result: any = {};
+
+    // WIP Lead Analytics
+    if (!filters.type || filters.type === AnalyticsType.WIP) {
+      const wipLeads = await this.leadModel.aggregate([
+        {
+          $match: {
+            type: LeadType.WIP,
+            $or: [
+              { createdAt: dateRange },
+              {
+                status: WipLeadStatus.CLOSED,
+                updatedAt: dateRange,
+              },
+            ],
+            ...matchStage,
+          },
+        },
+        {
+          $project: {
+            dateField: {
+              $switch: {
+                branches: [
+                  {
+                    case: { $eq: ['$status', WipLeadStatus.CLOSED] },
+                    then: '$updatedAt',
+                  },
+                ],
+                default: '$createdAt',
+              },
+            },
+            type: {
+              $switch: {
+                branches: [
+                  {
+                    case: { $eq: ['$status', WipLeadStatus.CLOSED] },
+                    then: 'closed',
+                  },
+                ],
+                default: 'created',
+              },
+            },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              type: '$type',
+              date: {
+                $dateToString: {
+                  format: dateFormat,
+                  date: '$dateField',
+                },
+              },
+            },
+            count: { $sum: 1 },
+          },
+        },
+        {
+          $sort: { '_id.date': 1 },
+        },
+      ]);
+
+      result.WIP_LEAD = this.formatAnalyticsResult(wipLeads);
+    }
+
+    // NEW Lead Analytics
+    if (!filters.type || filters.type === AnalyticsType.NEW) {
+      const newLeads = await this.leadModel.aggregate([
+        {
+          $facet: {
+            created: [
+              {
+                $match: {
+                  type: LeadType.NEW,
+                  createdAt: dateRange,
+                },
+              },
+              {
+                $group: {
+                  _id: {
+                    type: 'created',
+                    date: {
+                      $dateToString: {
+                        format: dateFormat,
+                        date: '$createdAt',
+                      },
+                    },
+                  },
+                  count: { $sum: 1 },
+                },
+              },
+            ],
+            closed: [
+              {
+                $match: {
+                  type: LeadType.WIP,
+                  converted: true,
+                },
+              },
+              {
+                $addFields: {
+                  convertedDate: { $toDate: '$convertedAt' },
+                },
+              },
+              {
+                $match: {
+                  convertedDate: dateRange,
+                },
+              },
+              {
+                $group: {
+                  _id: {
+                    type: 'closed',
+                    date: {
+                      $dateToString: {
+                        format: dateFormat,
+                        date: '$convertedDate',
+                      },
+                    },
+                  },
+                  count: { $sum: 1 },
+                },
+              },
+            ],
+          },
+        },
+        {
+          $project: {
+            all: { $concatArrays: ['$created', '$closed'] },
+          },
+        },
+        {
+          $unwind: '$all',
+        },
+        {
+          $replaceRoot: { newRoot: '$all' },
+        },
+        {
+          $sort: { '_id.date': 1 },
+        },
+      ]);
+
+      result.NEW_LEAD = this.formatAnalyticsResult(newLeads);
+    }
+
+    // Support Ticket Analytics
+    if (!filters.type || filters.type === AnalyticsType.SUPPORT) {
+      const tickets = await this.ticketModel.aggregate([
+        {
+          $match: {
+            $or: [
+              { createdAt: dateRange },
+              {
+                status: 'CLOSED',
+                updatedAt: dateRange,
+              },
+            ],
+            ...matchStage,
+          },
+        },
+        {
+          $project: {
+            dateField: {
+              $switch: {
+                branches: [
+                  {
+                    case: { $eq: ['$status', 'CLOSED'] },
+                    then: '$updatedAt',
+                  },
+                ],
+                default: '$createdAt',
+              },
+            },
+            type: {
+              $switch: {
+                branches: [
+                  {
+                    case: { $eq: ['$status', 'CLOSED'] },
+                    then: 'closed',
+                  },
+                ],
+                default: 'created',
+              },
+            },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              type: '$type',
+              date: {
+                $dateToString: {
+                  format: dateFormat,
+                  date: '$dateField',
+                },
+              },
+            },
+            count: { $sum: 1 },
+          },
+        },
+        {
+          $sort: { '_id.date': 1 },
+        },
+      ]);
+
+      result.SUPPORT = this.formatAnalyticsResult(tickets);
+    }
+
+    return getSuccessResponse(result, HttpResponseMessage.OK);
+  }
+
+  private formatAnalyticsResult(data: any[]) {
+    const timeSeries = {};
+    let totalCreated = 0;
+    let totalClosed = 0;
+
+    data.forEach((item) => {
+      const { date } = item._id;
+      const type = item._id.type;
+
+      if (!timeSeries[date]) {
+        timeSeries[date] = { created: 0, closed: 0 };
+      }
+
+      timeSeries[date][type] = item.count;
+
+      if (type === 'created') {
+        totalCreated += item.count;
+      } else if (type === 'closed') {
+        totalClosed += item.count;
+      }
+    });
+
+    return {
+      timeSeries,
+      summary: {
+        created: totalCreated,
+        closed: totalClosed,
+      },
+    };
+  }
 }

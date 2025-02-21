@@ -625,7 +625,7 @@ export class PaymentService {
 
     const matchStage: any = {
       status: PaymentStatus.COMPLETED,
-      createdAt: { $gte: start, $lte: end },
+      updatedAt: { $gte: start, $lte: end },
     };
 
     const dateFormat = {
@@ -702,7 +702,7 @@ export class PaymentService {
             date: {
               $dateToString: {
                 format: dateFormat[filters.timeAggregation],
-                date: '$createdAt',
+                date: '$updatedAt',
               },
             },
             serviceId: '$service._id',

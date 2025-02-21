@@ -14,6 +14,7 @@ import { LeadDocument, LeadDocumentSchema } from './schemas/document.schema';
 import { ServiceModule } from '../service/service.module';
 import { UserModule } from '../user/user.module';
 import { PaymentModule } from '../payment/payment.module';
+import { Ticket, TicketSchema } from '../ticket/schemas/ticket.schema';
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -21,6 +22,7 @@ import { PaymentModule } from '../payment/payment.module';
       { name: LeadChat.name, schema: LeadChatSchema },
       { name: LeadTimeline.name, schema: LeadTimelineSchema },
       { name: LeadDocument.name, schema: LeadDocumentSchema },
+      { name: Ticket.name, schema: TicketSchema },
     ]),
     UserModule,
     AttachmentModule,
