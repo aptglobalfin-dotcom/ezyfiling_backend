@@ -115,9 +115,9 @@ export class PartnerOnboardingService {
           inputType: inputType.TEXT,
         },
         {
-          name: CertificateTypes.ICAI_REGISTRATION,
-          type: CertificateTypes.ICAI_REGISTRATION,
-          description: CertificateTypes.ICAI_REGISTRATION,
+          name: CertificateTypes.ICAI_FIRM_REGISTRATION_NUMBER,
+          type: CertificateTypes.ICAI_FIRM_REGISTRATION_NUMBER,
+          description: CertificateTypes.ICAI_FIRM_REGISTRATION_NUMBER,
           inputType: inputType.TEXT,
         },
         {
@@ -221,9 +221,9 @@ export class PartnerOnboardingService {
           inputType: inputType.TEXT,
         },
         {
-          name: CertificateTypes.ICAI_REGISTRATION,
-          type: CertificateTypes.ICAI_REGISTRATION,
-          description: CertificateTypes.ICAI_REGISTRATION,
+          name: CertificateTypes.ICAI_FIRM_REGISTRATION_NUMBER,
+          type: CertificateTypes.ICAI_FIRM_REGISTRATION_NUMBER,
+          description: CertificateTypes.ICAI_FIRM_REGISTRATION_NUMBER,
           inputType: inputType.TEXT,
         },
         {
