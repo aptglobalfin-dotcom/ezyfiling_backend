@@ -21,6 +21,14 @@ export class AnalyticsDto {
   @IsDateString()
   endDate: string;
 
+  @IsOptional()
+  @IsDateString()
+  startDate1?: string;
+
+  @IsOptional()
+  @IsDateString()
+  endDate1?: string;
+
   @IsEnum(TimeAggregation)
   timeAggregation: TimeAggregation;
 

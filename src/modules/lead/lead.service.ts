@@ -1395,28 +1395,65 @@ export class LeadService {
   }
 
   async getAnalytics(filters: AnalyticsDto) {
+    const mainPeriodData = await this.getPeriodData(
+      filters.startDate,
+      filters.endDate,
+      filters
+    );
+  
+    let comparisonPeriodData = null;
+    if (filters.startDate1 && filters.endDate1) {
+      comparisonPeriodData = await this.getPeriodData(
+        filters.startDate1,
+        filters.endDate1,
+        filters
+      );
+    }
+  
+    // Update the result structure to include both periods
+    const result = {
+      mainPeriod: {
+        dateRange: {
+          startDate: new Date(filters.startDate),
+          endDate: new Date(filters.endDate)
+        },
+        ...mainPeriodData
+      },
+      comparisonPeriod: comparisonPeriodData ? {
+        dateRange: {
+          startDate: new Date(filters.startDate1),
+          endDate: new Date(filters.endDate1)
+        },
+        ...comparisonPeriodData
+      } : null,
+      timeAggregation: filters.timeAggregation
+    };
+  
+    return getSuccessResponse(result, HttpResponseMessage.OK);
+  }
+
+  private async getPeriodData(startDate: string, endDate: string, filters: AnalyticsDto) {
     const matchStage: any = {};
     const dateRange = {
-      $gte: new Date(filters.startDate),
-      $lte: new Date(filters.endDate),
+      $gte: new Date(startDate),
+      $lte: new Date(endDate),
     };
-
     const dateFormat = this.getDateGrouping(filters.timeAggregation);
-
+  
     if (filters.serviceIds?.length) {
       matchStage['plan.service._id'] = {
         $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
       };
     }
-
+  
     if (filters.countryIds?.length) {
       matchStage['assignedToData.countries'] = {
         $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
       };
     }
-
+  
     const result: any = {};
-
+  
     // WIP Lead Analytics
     if (!filters.type || filters.type === AnalyticsType.WIP) {
       const wipLeads = await this.leadModel.aggregate([
@@ -1473,19 +1510,17 @@ export class LeadService {
             count: { $sum: 1 },
           },
         },
-        {
-          $sort: { '_id.date': 1 },
-        },
+        { $sort: { '_id.date': 1 } },
       ]);
-
+  
       result.WIP_LEAD = this.formatAnalyticsResult(
         wipLeads,
-        new Date(filters.startDate),
-        new Date(filters.endDate),
+        new Date(startDate),
+        new Date(endDate),
         filters.timeAggregation,
       );
     }
-
+  
     // NEW Lead Analytics
     if (!filters.type || filters.type === AnalyticsType.NEW) {
       const newLeads = await this.leadModel.aggregate([
@@ -1552,25 +1587,19 @@ export class LeadService {
             all: { $concatArrays: ['$created', '$closed'] },
           },
         },
-        {
-          $unwind: '$all',
-        },
-        {
-          $replaceRoot: { newRoot: '$all' },
-        },
-        {
-          $sort: { '_id.date': 1 },
-        },
+        { $unwind: '$all' },
+        { $replaceRoot: { newRoot: '$all' } },
+        { $sort: { '_id.date': 1 } },
       ]);
-
+  
       result.NEW_LEAD = this.formatAnalyticsResult(
         newLeads,
-        new Date(filters.startDate),
-        new Date(filters.endDate),
+        new Date(startDate),
+        new Date(endDate),
         filters.timeAggregation,
       );
     }
-
+  
     // Support Ticket Analytics
     if (!filters.type || filters.type === AnalyticsType.SUPPORT) {
       const tickets = await this.ticketModel.aggregate([
@@ -1626,21 +1655,20 @@ export class LeadService {
             count: { $sum: 1 },
           },
         },
-        {
-          $sort: { '_id.date': 1 },
-        },
+        { $sort: { '_id.date': 1 } },
       ]);
-
+  
       result.SUPPORT = this.formatAnalyticsResult(
         tickets,
-        new Date(filters.startDate),
-        new Date(filters.endDate),
+        new Date(startDate),
+        new Date(endDate),
         filters.timeAggregation,
       );
     }
-
-    return getSuccessResponse(result, HttpResponseMessage.OK);
+  
+    return result;
   }
+  
 
   private formatAnalyticsResult(
     data: any[],
