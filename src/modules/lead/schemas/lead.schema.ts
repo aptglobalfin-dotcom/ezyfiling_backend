@@ -58,7 +58,6 @@ export class Lead extends Document {
   @Prop({ type: Boolean, default: false })
   converted: boolean;
 
-
   @Prop({ type: String, default: null })
   convertedAt: string;
 

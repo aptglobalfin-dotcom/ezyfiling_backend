@@ -1360,7 +1360,12 @@ export class LeadService {
         },
       ]);
 
-      result.WIP_LEAD = this.formatAnalyticsResult(wipLeads);
+      result.WIP_LEAD = this.formatAnalyticsResult(
+        wipLeads,
+        new Date(filters.startDate),
+        new Date(filters.endDate),
+        filters.timeAggregation,
+      );
     }
 
     // NEW Lead Analytics
@@ -1440,7 +1445,12 @@ export class LeadService {
         },
       ]);
 
-      result.NEW_LEAD = this.formatAnalyticsResult(newLeads);
+      result.NEW_LEAD = this.formatAnalyticsResult(
+        newLeads,
+        new Date(filters.startDate),
+        new Date(filters.endDate),
+        filters.timeAggregation,
+      );
     }
 
     // Support Ticket Analytics
@@ -1503,16 +1513,32 @@ export class LeadService {
         },
       ]);
 
-      result.SUPPORT = this.formatAnalyticsResult(tickets);
+      result.SUPPORT = this.formatAnalyticsResult(
+        tickets,
+        new Date(filters.startDate),
+        new Date(filters.endDate),
+        filters.timeAggregation,
+      );
     }
 
     return getSuccessResponse(result, HttpResponseMessage.OK);
   }
 
-  private formatAnalyticsResult(data: any[]) {
+  private formatAnalyticsResult(
+    data: any[],
+    start: Date,
+    end: Date,
+    timeAggregation: TimeAggregation,
+  ) {
+    const allPeriods = this.generateAllPeriods(start, end, timeAggregation);
     const timeSeries = {};
     let totalCreated = 0;
     let totalClosed = 0;
+
+    // Initialize all periods with zero values
+    allPeriods.forEach((period) => {
+      timeSeries[period] = { created: 0, closed: 0 };
+    });
 
     data.forEach((item) => {
       const { date } = item._id;
@@ -1538,5 +1564,54 @@ export class LeadService {
         closed: totalClosed,
       },
     };
+  }
+
+  private generateAllPeriods(
+    start: Date,
+    end: Date,
+    timeAggregation: TimeAggregation,
+  ): string[] {
+    const periods: string[] = [];
+    const current = new Date(start);
+
+    while (current <= end) {
+      switch (timeAggregation) {
+        case TimeAggregation.DAILY:
+          periods.push(current.toISOString().split('T')[0]);
+          current.setDate(current.getDate() + 1);
+          break;
+
+        case TimeAggregation.WEEKLY:
+          const weekYear = this.getWeekYear(current);
+          periods.push(weekYear);
+          current.setDate(current.getDate() + 7);
+          break;
+
+        case TimeAggregation.MONTHLY:
+          periods.push(
+            `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, '0')}`,
+          );
+          current.setMonth(current.getMonth() + 1);
+          break;
+
+        case TimeAggregation.YEARLY:
+          periods.push(current.getFullYear().toString());
+          current.setFullYear(current.getFullYear() + 1);
+          break;
+      }
+    }
+    return periods;
+  }
+  private getWeekYear(date: Date): string {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+    const week =
+      Math.floor(
+        (d.getTime() - new Date(d.getFullYear(), 0, 4).getTime()) /
+          86400000 /
+          7,
+      ) + 1;
+    return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
   }
 }

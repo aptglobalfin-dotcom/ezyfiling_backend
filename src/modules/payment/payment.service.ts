@@ -731,6 +731,23 @@ export class PaymentService {
 
     const revenueData = await this.paymentModel.aggregate(pipeline);
 
+    // Generate all time periods and fill missing data
+    const allPeriods = this.generateAllPeriods(
+      start,
+      end,
+      filters.timeAggregation,
+    );
+    const filledRevenueData = allPeriods.map((period) => {
+      const existingData = revenueData.find((data) => data._id === period);
+      return (
+        existingData || {
+          _id: period,
+          services: [],
+          totalRevenue: 0,
+        }
+      );
+    });
+
     const serviceSummaryPipeline: PipelineStage[] = [
       { $match: matchStage },
       {
@@ -804,9 +821,59 @@ export class PaymentService {
     };
 
     return {
-      revenue: revenueData,
+      revenue: filledRevenueData,
       serviceSummary,
       overallSummary,
     };
+  }
+
+  private generateAllPeriods(
+    start: Date,
+    end: Date,
+    aggregation: TimeAggregation,
+  ): string[] {
+    const periods: string[] = [];
+    const current = new Date(start);
+
+    while (current <= end) {
+      switch (aggregation) {
+        case TimeAggregation.DAILY:
+          periods.push(current.toISOString().split('T')[0]);
+          current.setDate(current.getDate() + 1);
+          break;
+
+        case TimeAggregation.WEEKLY:
+          const weekYear = this.getWeekYear(current);
+          periods.push(weekYear);
+          current.setDate(current.getDate() + 7);
+          break;
+
+        case TimeAggregation.MONTHLY:
+          periods.push(
+            `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, '0')}`,
+          );
+          current.setMonth(current.getMonth() + 1);
+          break;
+
+        case TimeAggregation.YEARLY:
+          periods.push(current.getFullYear().toString());
+          current.setFullYear(current.getFullYear() + 1);
+          break;
+      }
+    }
+    return periods;
+  }
+
+  private getWeekYear(date: Date): string {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+    const week =
+      Math.floor(
+        (d.getTime() - new Date(d.getFullYear(), 0, 4).getTime()) /
+          86400000 /
+          7,
+      ) + 1;
+    return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
   }
 }
