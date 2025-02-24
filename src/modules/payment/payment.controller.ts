@@ -16,6 +16,7 @@ import { GeneratePaymentDto } from './dto/generate-payment.dto';
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
+import { query } from 'express';
 
 @Controller({
   path: 'payments',
@@ -33,8 +34,10 @@ export class PaymentController {
   @Post('webhook')
   handleWebhook(
     @Headers('x-razorpay-signature') signature: string,
+    @Query() query: any,
     @Body() webhookData: any,
   ) {
+    console.log('query :>> ', query);
     return this.paymentService.handleWebhook(signature, webhookData);
   }
 

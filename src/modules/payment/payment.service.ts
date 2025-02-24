@@ -92,6 +92,8 @@ export class PaymentService {
   }
 
   async handleWebhook(signature: string, webhookData: any) {
+    console.log('signature :>> ', signature);
+    console.log('webhookData :>> ', JSON.stringify(webhookData));
     this.verifyWebhookSignature(signature, webhookData);
 
     const event = webhookData.event;

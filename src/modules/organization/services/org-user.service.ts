@@ -720,6 +720,7 @@ export class OrganizationUserService {
         .sort({ createdAt: latest ? -1 : 1 })
         .skip((page - 1) * limit)
         .limit(limit)
+        .select('-password -refreshToken')
         .lean(),
       this.orgUserModel.countDocuments(filterQuery),
     ]);

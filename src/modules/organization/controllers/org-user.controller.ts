@@ -36,9 +36,14 @@ export class OrganizationUserController {
     return this.orgUserService.updateUserStatus(id, updateUserStatusDto);
   }
 
-  @Get(':userId')
-  getUser(@Param('userId') userId: string) {
-    return this.orgUserService.getUserById(userId);
+  @Get('tree')
+  getOrganizationTree(@Query() query: GetOrgUsersQueryDto) {
+    return this.orgUserService.getOrganizationTree(query);
+  }
+
+  @Get('team')
+  getUsersWithReportingTeam(@Query() query: GetOrgUsersQueryDto) {
+    return this.orgUserService.getUsersWithReportingTeam(query);
   }
 
   @Get(':id/designation-logs')
@@ -60,6 +65,11 @@ export class OrganizationUserController {
     return this.orgUserService.getUserById(id);
   }
 
+  @Get(':userId')
+  getUser(@Param('userId') userId: string) {
+    return this.orgUserService.getUserById(userId);
+  }
+
   @Get()
   getUsers(@Query() query: GetOrgUsersQueryDto) {
     return this.orgUserService.getUsers(query);
@@ -68,15 +78,5 @@ export class OrganizationUserController {
   @Delete(':id')
   deleteUser(@Param() deleteUserDto: DeleteUserDto) {
     return this.orgUserService.deleteUser(deleteUserDto.id);
-  }
-
-  @Get('tree')
-  getOrganizationTree(@Query() query: GetOrgUsersQueryDto) {
-    return this.orgUserService.getOrganizationTree(query);
-  }
-
-  @Get('team')
-  getUsersWithReportingTeam(@Query() query: GetOrgUsersQueryDto) {
-    return this.orgUserService.getUsersWithReportingTeam(query);
   }
 }
