@@ -13,16 +13,19 @@ export class PaymentAssignment extends Document {
   amount: number;
 
   @Prop()
-  pricePerHour?: number;
+  hourlyRate?: number;
 
   @Prop()
-  pricePerCase?: number;
+  percentageShare?: number;
 
   @Prop()
   comment?: string;
 
   @Prop({ default: false })
   isPaymentDone: boolean;
+
+  @Prop({ type: Types.ObjectId, ref: 'Lead' })
+  lead: Types.ObjectId;
 }
 
 export const PaymentAssignmentSchema =

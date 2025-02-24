@@ -21,11 +21,11 @@ export class GeneratePaymentDto {
 
   @IsOptional()
   @IsNumber()
-  pricePerHour?: number;
+  hourlyRate?: number;
 
   @IsOptional()
   @IsNumber()
-  pricePerCase?: number;
+  percentageShare?: number;
 
   @IsOptional()
   @IsString()

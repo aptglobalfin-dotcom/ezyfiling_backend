@@ -19,6 +19,9 @@ export class Payment extends Document {
   @Prop({ required: true })
   amount: number;
 
+  @Prop({ required: true })
+  amountShare: number;
+
   @Prop({ default: 'INR' })
   currency: string;
 
@@ -45,5 +48,8 @@ export class Payment extends Document {
 
   @Prop({ type: Types.ObjectId, ref: 'PaymentAssignment' })
   assignment?: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId, ref: 'Lead' })
+  lead?: Types.ObjectId;
 }
 export const PaymentSchema = SchemaFactory.createForClass(Payment);

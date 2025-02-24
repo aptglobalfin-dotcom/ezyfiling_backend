@@ -737,4 +737,16 @@ export class OrganizationUserService {
       HttpResponseMessage.OK,
     );
   }
+
+  async getUsersByIds(ids: string[]): Promise<any> {
+    const users = await this.orgUserModel
+      .find({ _id: { $in: ids } })
+      .populate({
+        path: 'role',
+        model: 'Role',
+      })
+      .select('-password -refreshToken')
+      .lean();
+    return users;
+  }
 }

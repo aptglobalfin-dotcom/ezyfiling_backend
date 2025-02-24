@@ -3,6 +3,8 @@ import {
   Injectable,
   UnauthorizedException,
   NotFoundException,
+  forwardRef,
+  Inject,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
@@ -43,6 +45,7 @@ export class PaymentService {
     @InjectModel(PaymentAssignment.name)
     private paymentAssignmentModel: Model<PaymentAssignment>,
     private configService: ConfigService,
+    @Inject(forwardRef(() => LeadService))
     private readonly leadService: LeadService,
     private readonly invoiceGenerator: InvoiceGeneratorService,
     private readonly attachmentService: AttachmentService,
@@ -74,6 +77,7 @@ export class PaymentService {
     await this.paymentModel.create({
       orderId: order.id,
       amount: createOrderDto.amount,
+      amountShare: createOrderDto.amountShare,
       userId: createOrderDto.userId,
       planId: createOrderDto.planId,
       status: PaymentStatus.PENDING,
@@ -131,7 +135,7 @@ export class PaymentService {
     const webhookSecret = this.configService.get('RAZORPAY_WEBHOOK_SECRET');
 
     const rawData = JSON.stringify(data);
-    const isVerified = Razorpay.validateWebahookSignature(
+    const isVerified = Razorpay.validateWebhookSignature(
       rawData,
       signature,
       webhookSecret,
@@ -410,9 +414,11 @@ export class PaymentService {
           {
             orderId: order.id,
             amount: generatePaymentDto.amount,
+            amountShare: generatePaymentDto.amount,
             status: PaymentStatus.PENDING,
             planId: lead.data.plan._id.toString(),
             userId: lead.data.createdBy._id.toString(),
+            lead: new Types.ObjectId(generatePaymentDto.leadId),
           },
         ],
         { session },
@@ -427,9 +433,10 @@ export class PaymentService {
               ? new Types.ObjectId(generatePaymentDto.assigneeId)
               : null,
             amount: generatePaymentDto.amount,
-            pricePerHour: generatePaymentDto.pricePerHour,
-            pricePerCase: generatePaymentDto.pricePerCase,
+            hourlyRate: generatePaymentDto.hourlyRate,
+            percentageShare: generatePaymentDto.percentageShare,
             comment: generatePaymentDto.comment,
+            lead: new Types.ObjectId(generatePaymentDto.leadId),
           },
         ],
         { session },
@@ -825,6 +832,39 @@ export class PaymentService {
       serviceSummary,
       overallSummary,
     };
+  }
+
+  async updatePaymentLeads(paymentId: string, leadId: string) {
+    const payment = await this.paymentModel.findById(paymentId);
+    if (!payment) {
+      throw new NotFoundException('Payment not found');
+    }
+    payment.lead = new Types.ObjectId(leadId);
+    return await payment.save();
+  }
+
+  async getPaymentByLeadIdAndStatus(data: {
+    leadId: string;
+    paymentStatus: PaymentStatus;
+  }) {
+    const payment = await this.paymentModel.find({
+      lead: new Types.ObjectId(data.leadId),
+      status: data.paymentStatus,
+    });
+    if (!payment) {
+      throw new NotFoundException('Payment not found');
+    }
+    return payment;
+  }
+
+  async getLatestAssignmentForPartner(leadId: string, partnerId: string) {
+    return this.paymentAssignmentModel
+      .findOne({
+        lead: new Types.ObjectId(leadId),
+        assigneeId: new Types.ObjectId(partnerId),
+      })
+      .sort({ createdAt: -1 })
+      .exec();
   }
 
   private generateAllPeriods(

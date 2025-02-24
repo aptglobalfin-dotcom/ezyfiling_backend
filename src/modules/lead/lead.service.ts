@@ -51,6 +51,7 @@ import { PlanResponse } from '../../common/interfaces/plan-response.interface';
 import { AnalyticsDto, AnalyticsType } from './dto/analytics.dto';
 import { Ticket } from '../ticket/schemas/ticket.schema';
 import { calculateTat } from 'src/utils/tat';
+import { PaymentService } from '../payment/payment.service';
 
 @Injectable()
 export class LeadService {
@@ -66,6 +67,8 @@ export class LeadService {
     private readonly userService: UserService,
     @Inject(forwardRef(() => ServicePlanService))
     private readonly servicePlanService: ServicePlanService,
+    @Inject(forwardRef(() => PaymentService))
+    private readonly paymentService: PaymentService,
   ) {}
 
   private async generateLeadNo(
@@ -135,6 +138,14 @@ export class LeadService {
       });
 
       await lead.save({ session });
+
+      // Update payment's lead if payment_id exists
+      if (createLeadDto.payment_id) {
+        await this.paymentService.updatePaymentLeads(
+          createLeadDto.payment_id,
+          lead.id,
+        );
+      }
 
       // Create timeline entry
       await this.createTimelineEntry(
@@ -1228,6 +1239,7 @@ export class LeadService {
     // Prepare update payload
     const updatePayload: any = {
       'metadata.paymentStatus': paymentStatus,
+      'metadata.isPaymentDone': true,
     };
 
     if (updateData.action) {
@@ -1261,6 +1273,112 @@ export class LeadService {
     );
   }
 
+  async getLeadPaymentSummary(leadId: string, partnerId?: string) {
+    // Get all timeline entries for the lead with assignment changes
+    const timelineEntries = await this.timelineModel.find({
+      lead: leadId,
+      action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+    });
+
+    // Extract unique partner IDs from timeline metadata
+    const userIds = [
+      ...new Set(
+        timelineEntries
+          .map((entry) => entry.metadata?.newAssignee)
+          .filter((id) => id),
+      ),
+    ];
+
+    // Get all users with partner role
+    const partners = await this.orgUserService.getUsersByIds(userIds);
+    let partnerIds = partners
+      .filter((user: any) => user.role.name === RoleName.PARTNERS)
+      .map((user) => user._id.toString());
+
+    // Filter partners if specific partnerId is provided
+    let specificPartner = null;
+    if (partnerId) {
+      specificPartner = partners.find((p) => p._id.toString() === partnerId);
+      if (!specificPartner) {
+        throw new NotFoundException('Partner not found');
+      }
+      partnerIds = [specificPartner._id.toString()];
+    }
+
+    // Get all payments for the lead
+    const payments = await this.paymentService.getPaymentByLeadIdAndStatus({
+      leadId,
+      paymentStatus: PaymentStatus.COMPLETED,
+    });
+
+    // Calculate total payment amount
+    const totalPayment = payments.reduce(
+      (sum, payment) => sum + payment.amountShare,
+      0,
+    );
+
+    // Create a map of partners for quick lookup
+    const partnerMap = new Map(
+      partners.map((partner) => [partner._id.toString(), partner]),
+    );
+
+    // Calculate partner shares
+    const partnerShares = await Promise.all(
+      partnerIds.map(async (partnerId) => {
+        const partner: any = partnerMap.get(partnerId);
+
+        // Get the latest payment assignment for this partner
+        const latestAssignment =
+          await this.paymentService.getLatestAssignmentForPartner(
+            leadId,
+            partnerId,
+          );
+
+        // Get partner's default rates from their profile
+        const partnerHourlyRate = partner?.hourlyRate;
+        const partnerPercentageShare = partner?.percentageShare;
+
+        // Use assignment rates if available, otherwise fallback to partner's default rates
+        const effectiveHourlyRate =
+          latestAssignment?.hourlyRate || partnerHourlyRate;
+        const effectivePercentageShare =
+          latestAssignment?.percentageShare || partnerPercentageShare;
+
+        return {
+          partnerId: partner._id,
+          partnerName: partner.name,
+          totalShare: Math.ceil(totalPayment * effectivePercentageShare) / 100,
+          hourlyRate: effectiveHourlyRate,
+          percentageShare: effectivePercentageShare,
+        };
+      }),
+    );
+
+    return getSuccessResponse(
+      {
+        leadId,
+        totalPayment,
+        partnerShares,
+        payments: payments.map((payment) => ({
+          paymentId: payment._id,
+          amount: payment.amount,
+          assignment: payment.assignment,
+        })),
+        partnerDetails: specificPartner
+          ? {
+              id: specificPartner._id,
+              name: specificPartner.name,
+              email: specificPartner.email,
+              phone: specificPartner.phone,
+              profileImage: specificPartner.profileImage,
+            }
+          : null,
+      },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  // async getDashboardAnalytics(filters:){
   private getDateGrouping(timeAggregation: TimeAggregation) {
     switch (timeAggregation) {
       case TimeAggregation.DAILY:

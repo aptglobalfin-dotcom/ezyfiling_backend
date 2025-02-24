@@ -27,6 +27,8 @@ import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
 import { ServiceType } from '../service/enums';
 import { LeadAnalyticsDto } from './dto/lead-analytics.dto';
+import { CreateOrderDto } from '../payment/dto/create-order.dto';
+import { LeadPaymentSummaryDto } from './dto/lead-payment-summary.dto';
 import { AnalyticsDto } from './dto/analytics.dto';
 
 @Controller({
@@ -100,8 +102,9 @@ export class LeadController {
         discountAmount = finalAmount * 0.1; // 10% discount
         finalAmount = finalAmount * 0.9;
       }
-      const createOrderDto = {
+      const createOrderDto: CreateOrderDto = {
         amount: finalAmount,
+        amountShare: Math.floor(finalAmount / monthsDiff),
         planId: createLeadDto.planId,
         userId: userId,
         currency: 'INR',
@@ -140,8 +143,9 @@ export class LeadController {
       return await this.leadService.createLead(createLeadDto, userId);
     } else {
       // Create payment order with plan amount
-      const createOrderDto = {
+      const createOrderDto: CreateOrderDto = {
         amount: finalAmount,
+        amountShare: finalAmount,
         planId: createLeadDto.planId,
         userId: userId,
         currency: 'INR',
@@ -244,6 +248,14 @@ export class LeadController {
   @Get('me')
   getMyLeads(@ExtractUserId() userId: string, @Query() userType: GetMyLeadDto) {
     return this.leadService.getMyLeads(userId, userType);
+  }
+
+  @Get('payment-summary')
+  async getLeadPaymentSummary(@Query() query: LeadPaymentSummaryDto) {
+    return this.leadService.getLeadPaymentSummary(
+      query.leadId,
+      query.partnerId,
+    );
   }
 
   // Get lead details by ID

@@ -36,6 +36,11 @@ export class OrganizationUserController {
     return this.orgUserService.updateUserStatus(id, updateUserStatusDto);
   }
 
+  @Get(':userId')
+  getUser(@Param('userId') userId: string) {
+    return this.orgUserService.getUserById(userId);
+  }
+
   @Get(':id/designation-logs')
   getDesignationLogs(@Param('id') id: string) {
     return this.orgUserService.getDesignationLogByUserId(id);

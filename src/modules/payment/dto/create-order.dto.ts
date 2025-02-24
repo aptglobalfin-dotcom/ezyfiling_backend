@@ -11,6 +11,10 @@ export class CreateOrderDto {
   @IsNotEmpty()
   amount: number;
 
+  @IsNumber()
+  @IsNotEmpty()
+  amountShare: number;
+
   @IsMongoId()
   @IsNotEmpty()
   planId: string;
