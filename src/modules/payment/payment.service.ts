@@ -1061,4 +1061,14 @@ export class PaymentService {
       ) + 1;
     return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
   }
+
+  async getPaymentsByLeadIdsAndStatus(data: {
+    leadIds: string[];
+    paymentStatus: PaymentStatus;
+  }) {
+    return this.paymentModel.find({
+      lead: { $in: data.leadIds.map((id) => new Types.ObjectId(id)) },
+      status: data.paymentStatus,
+    });
+  }
 }

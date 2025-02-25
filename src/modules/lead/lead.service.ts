@@ -1273,106 +1273,123 @@ export class LeadService {
     );
   }
 
-  async getLeadPaymentSummary(leadId: string, partnerId?: string) {
-    // Get all timeline entries for the lead with assignment changes
-    const timelineEntries = await this.timelineModel.find({
-      lead: leadId,
-      action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
-    });
+  async getLeadPaymentSummary(leadId?: string, partnerId?: string) {
+    let timelineEntries = [];
+    let payments = [];
+    let leadIds: string[] = [];
 
-    // Extract unique partner IDs from timeline metadata
-    const userIds = [
-      ...new Set(
-        timelineEntries
-          .map((entry) => entry.metadata?.newAssignee)
-          .filter((id) => id),
-      ),
-    ];
-
-    // Get all users with partner role
-    const partners = await this.orgUserService.getUsersByIds(userIds);
-    let partnerIds = partners
-      .filter((user: any) => user.role.name === RoleName.PARTNERS)
-      .map((user) => user._id.toString());
-
-    // Filter partners if specific partnerId is provided
-    let specificPartner = null;
-    if (partnerId) {
-      specificPartner = partners.find((p) => p._id.toString() === partnerId);
-      if (!specificPartner) {
-        throw new NotFoundException('Partner not found');
-      }
-      partnerIds = [specificPartner._id.toString()];
+    // Fetch timeline entries based on leadId or partnerId
+    if (leadId) {
+      // Case 1: Specific lead
+      timelineEntries = await this.timelineModel.find({
+        lead: leadId,
+        action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+      });
+      leadIds = [leadId];
+    } else if (partnerId) {
+      // Case 2: All leads for a specific partner
+      timelineEntries = await this.timelineModel.find({
+        'metadata.newAssignee': partnerId,
+        action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+      });
+      leadIds = [
+        ...new Set(timelineEntries.map((entry) => entry.lead.toString())),
+      ];
+    } else {
+      // Case 3: No specific lead or partner
+      throw new BadRequestException(
+        'Either leadId or partnerId must be provided',
+      );
     }
 
-    // Get all payments for the lead
-    const payments = await this.paymentService.getPaymentByLeadIdAndStatus({
-      leadId,
+    // Fetch all payments for the relevant leads
+    payments = await this.paymentService.getPaymentsByLeadIdsAndStatus({
+      leadIds,
       paymentStatus: PaymentStatus.COMPLETED,
     });
 
-    // Calculate total payment amount
-    const totalPayment = payments.reduce(
-      (sum, payment) => sum + payment.amountShare,
-      0,
-    );
+    // Group payments by lead
+    const paymentsByLead = payments.reduce((acc, payment) => {
+      const leadId = payment.lead.toString();
+      if (!acc[leadId]) {
+        acc[leadId] = [];
+      }
+      acc[leadId].push(payment);
+      return acc;
+    }, {});
 
-    // Create a map of partners for quick lookup
-    const partnerMap = new Map(
-      partners.map((partner) => [partner._id.toString(), partner]),
-    );
+    // Fetch partner details if partnerId is provided
+    let partnerDetails = null;
+    if (partnerId) {
+      const partner = await this.orgUserService.getUserById(partnerId);
+      if (!partner || partner.data.role.name !== RoleName.PARTNERS) {
+        throw new NotFoundException('Partner not found');
+      }
+      partnerDetails = {
+        id: partner.data._id,
+        name: partner.data.name,
+        email: partner.data.email,
+        phone: partner.data.phone,
+        profileImage: partner.data.profileImage,
+        hourlyRate: partner.data.hourlyRate,
+        percentageShare: partner.data.percentageShare,
+      };
+    }
 
-    // Calculate partner shares
-    const partnerShares = await Promise.all(
-      partnerIds.map(async (partnerId) => {
-        const partner: any = partnerMap.get(partnerId);
+    // Calculate total payment and partner shares for each lead
+    const leadSummaries = await Promise.all(
+      leadIds.map(async (leadId) => {
+        const leadPayments = paymentsByLead[leadId] || [];
+        const totalPayment = leadPayments.reduce(
+          (sum, payment) => sum + payment.amountShare,
+          0,
+        );
 
-        // Get the latest payment assignment for this partner
-        const latestAssignment =
-          await this.paymentService.getLatestAssignmentForPartner(
-            leadId,
-            partnerId,
-          );
+        // Calculate partner share for this lead
+        const latestAssignment = partnerId
+          ? await this.paymentService.getLatestAssignmentForPartner(
+              leadId,
+              partnerId,
+            )
+          : null;
 
-        // Get partner's default rates from their profile
-        const partnerHourlyRate = partner?.hourlyRate;
-        const partnerPercentageShare = partner?.percentageShare;
+        // Original partner rates
+        const originalHourlyRate = partnerDetails?.hourlyRate;
+        const originalPercentageShare = partnerDetails?.percentageShare || 0; // Default to 0 if not set
 
-        // Use assignment rates if available, otherwise fallback to partner's default rates
+        // Effective rates (latest assignment or original)
         const effectiveHourlyRate =
-          latestAssignment?.hourlyRate || partnerHourlyRate;
+          latestAssignment?.hourlyRate || originalHourlyRate;
         const effectivePercentageShare =
-          latestAssignment?.percentageShare || partnerPercentageShare;
+          latestAssignment?.percentageShare || originalPercentageShare;
 
-        return {
-          partnerId: partner._id,
-          partnerName: partner.name,
+        const partnerShare = {
+          partnerId: partnerDetails?._id,
+          partnerName: partnerDetails?.name,
           totalShare: Math.ceil(totalPayment * effectivePercentageShare) / 100,
           hourlyRate: effectiveHourlyRate,
           percentageShare: effectivePercentageShare,
+          originalHourlyRate,
+          originalPercentageShare,
+        };
+
+        return {
+          leadId,
+          totalPayment,
+          partnerShare,
+          payments: leadPayments.map((payment) => ({
+            paymentId: payment._id,
+            amount: payment.amount,
+            assignment: payment.assignment,
+          })),
         };
       }),
     );
 
     return getSuccessResponse(
       {
-        leadId,
-        totalPayment,
-        partnerShares,
-        payments: payments.map((payment) => ({
-          paymentId: payment._id,
-          amount: payment.amount,
-          assignment: payment.assignment,
-        })),
-        partnerDetails: specificPartner
-          ? {
-              id: specificPartner._id,
-              name: specificPartner.name,
-              email: specificPartner.email,
-              phone: specificPartner.phone,
-              profileImage: specificPartner.profileImage,
-            }
-          : null,
+        leadSummaries,
+        partnerDetails,
       },
       HttpResponseMessage.OK,
     );
@@ -1398,62 +1415,68 @@ export class LeadService {
     const mainPeriodData = await this.getPeriodData(
       filters.startDate,
       filters.endDate,
-      filters
+      filters,
     );
-  
+
     let comparisonPeriodData = null;
     if (filters.startDate1 && filters.endDate1) {
       comparisonPeriodData = await this.getPeriodData(
         filters.startDate1,
         filters.endDate1,
-        filters
+        filters,
       );
     }
-  
+
     // Update the result structure to include both periods
     const result = {
       mainPeriod: {
         dateRange: {
           startDate: new Date(filters.startDate),
-          endDate: new Date(filters.endDate)
+          endDate: new Date(filters.endDate),
         },
-        ...mainPeriodData
+        ...mainPeriodData,
       },
-      comparisonPeriod: comparisonPeriodData ? {
-        dateRange: {
-          startDate: new Date(filters.startDate1),
-          endDate: new Date(filters.endDate1)
-        },
-        ...comparisonPeriodData
-      } : null,
-      timeAggregation: filters.timeAggregation
+      comparisonPeriod: comparisonPeriodData
+        ? {
+            dateRange: {
+              startDate: new Date(filters.startDate1),
+              endDate: new Date(filters.endDate1),
+            },
+            ...comparisonPeriodData,
+          }
+        : null,
+      timeAggregation: filters.timeAggregation,
     };
-  
+
     return getSuccessResponse(result, HttpResponseMessage.OK);
   }
 
-  private async getPeriodData(startDate: string, endDate: string, filters: AnalyticsDto) {
+  private async getPeriodData(
+    startDate: string,
+    endDate: string,
+    filters: AnalyticsDto,
+  ) {
     const matchStage: any = {};
     const dateRange = {
       $gte: new Date(startDate),
       $lte: new Date(endDate),
     };
     const dateFormat = this.getDateGrouping(filters.timeAggregation);
-  
+
     if (filters.serviceIds?.length) {
       matchStage['plan.service._id'] = {
         $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
       };
     }
-  
+
     if (filters.countryIds?.length) {
       matchStage['assignedToData.countries'] = {
         $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
       };
     }
-  
+
     const result: any = {};
-  
+
     // WIP Lead Analytics
     if (!filters.type || filters.type === AnalyticsType.WIP) {
       const wipLeads = await this.leadModel.aggregate([
@@ -1512,7 +1535,7 @@ export class LeadService {
         },
         { $sort: { '_id.date': 1 } },
       ]);
-  
+
       result.WIP_LEAD = this.formatAnalyticsResult(
         wipLeads,
         new Date(startDate),
@@ -1520,7 +1543,7 @@ export class LeadService {
         filters.timeAggregation,
       );
     }
-  
+
     // NEW Lead Analytics
     if (!filters.type || filters.type === AnalyticsType.NEW) {
       const newLeads = await this.leadModel.aggregate([
@@ -1591,7 +1614,7 @@ export class LeadService {
         { $replaceRoot: { newRoot: '$all' } },
         { $sort: { '_id.date': 1 } },
       ]);
-  
+
       result.NEW_LEAD = this.formatAnalyticsResult(
         newLeads,
         new Date(startDate),
@@ -1599,7 +1622,7 @@ export class LeadService {
         filters.timeAggregation,
       );
     }
-  
+
     // Support Ticket Analytics
     if (!filters.type || filters.type === AnalyticsType.SUPPORT) {
       const tickets = await this.ticketModel.aggregate([
@@ -1657,7 +1680,7 @@ export class LeadService {
         },
         { $sort: { '_id.date': 1 } },
       ]);
-  
+
       result.SUPPORT = this.formatAnalyticsResult(
         tickets,
         new Date(startDate),
@@ -1665,10 +1688,9 @@ export class LeadService {
         filters.timeAggregation,
       );
     }
-  
+
     return result;
   }
-  
 
   private formatAnalyticsResult(
     data: any[],
