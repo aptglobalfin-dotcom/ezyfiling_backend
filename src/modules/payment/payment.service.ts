@@ -32,6 +32,7 @@ import { IPaymentTimelineMetadata } from './interfaces/payment-timeline-metadata
 import { OrganizationUserService } from '../organization/services/org-user.service';
 import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
 import { TimeAggregation } from './enums';
+import { IRazorpayWebhookData } from './interfaces/razorpay-webhook.interface';
 
 @Injectable()
 export class PaymentService {
@@ -91,9 +92,9 @@ export class PaymentService {
     return order;
   }
 
-  async handleWebhook(signature: string, webhookData: any) {
-    console.log('signature :>> ', signature);
-    console.log('webhookData :>> ', JSON.stringify(webhookData));
+  async handleWebhook(signature: string, webhookData: IRazorpayWebhookData) {
+    // console.log('signature :>> ', signature);
+    // console.log('webhookData :>> ', JSON.stringify(webhookData));
     this.verifyWebhookSignature(signature, webhookData);
 
     const event = webhookData.event;
@@ -111,19 +112,161 @@ export class PaymentService {
     return { received: true };
   }
 
-  private async processSuccessfulPayment(paymentData: any) {
-    await this.paymentModel.findOneAndUpdate(
-      { orderId: paymentData.order_id },
-      {
-        status: PaymentStatus.COMPLETED,
-        paymentId: paymentData.id,
-        metadata: paymentData,
-      },
-      { new: true },
-    );
+  private async processSuccessfulPayment(
+    paymentData: IRazorpayWebhookData['payload']['payment']['entity'],
+  ) {
+    try {
+      const payment = await this.paymentModel
+        .findOne({ orderId: paymentData.order_id })
+        .populate({
+          path: 'planId',
+          populate: {
+            path: 'service',
+          },
+        });
+      const userId = payment?.userId.toString();
+
+      if (!payment) {
+        throw new NotFoundException('Payment not found');
+      }
+
+      if (payment.status === PaymentStatus.COMPLETED) {
+        return getSuccessResponse(
+          { verified: true, payment },
+          HttpResponseMessage.OK,
+        );
+      }
+      if (payment.lead != null) {
+        this.updatePaymentStatus({
+          razorpay_order_id: paymentData.order_id,
+          razorpay_payment_id: paymentData.id,
+          razorpay_signature: '',
+        });
+      } else {
+        await this.updatePaymentAndCreateLeads(payment, paymentData, userId);
+      }
+      return {
+        verified: true,
+        payment,
+      };
+    } catch (error) {
+      console.log('error :>> ', error);
+      throw new BadRequestException(error.message);
+    }
   }
 
-  private async processFailedPayment(paymentData: any) {
+  private async updatePaymentAndCreateLeads(
+    payment: any,
+    paymentData: IRazorpayWebhookData['payload']['payment']['entity'],
+    userId: string,
+  ) {
+    const couponId = payment?.coupon;
+    const planMetadata: QuestionAnswerDto[] =
+      payment?.planMetadata as QuestionAnswerDto[];
+
+    // Update payment status immediately
+    const updatedPayment: any = await this.paymentModel
+      .findByIdAndUpdate(
+        payment._id,
+        {
+          status: PaymentStatus.COMPLETED,
+          paymentId: paymentData.id,
+          metadata: paymentData,
+          coupon: couponId,
+        },
+        { new: true },
+      )
+      .populate({
+        path: 'planId',
+        model: 'Plan',
+      });
+
+    if (updatedPayment) {
+      // Create leads for each month in the date range
+      if (
+        (planMetadata &&
+          updatedPayment.planId.name === PlanName.GST_RETURN_NORMAL) ||
+        updatedPayment.planId.name === PlanName.GST_NIL_RETURN
+      ) {
+        const lastMonth = new Date(
+          planMetadata.find((m) => m.key === 'lastMonth')?.value,
+        );
+        const tillMonth = new Date(
+          planMetadata.find((m) => m.key === 'tillMonth')?.value,
+        );
+
+        // Convert to UTC dates
+        const lastMonthUTC = new Date(
+          Date.UTC(
+            lastMonth.getUTCFullYear(),
+            lastMonth.getUTCMonth(),
+            lastMonth.getUTCDate(),
+          ),
+        );
+        const tillMonthUTC = new Date(
+          Date.UTC(
+            tillMonth.getUTCFullYear(),
+            tillMonth.getUTCMonth(),
+            tillMonth.getUTCDate(),
+          ),
+        );
+
+        // Calculate months between dates
+        const monthsDiff =
+          (tillMonthUTC.getUTCFullYear() - lastMonthUTC.getUTCFullYear()) * 12 +
+          (tillMonthUTC.getUTCMonth() - lastMonthUTC.getUTCMonth());
+
+        // Create leads for each month
+        for (let i = 1; i <= monthsDiff; i++) {
+          const startDate = new Date(
+            Date.UTC(
+              lastMonthUTC.getUTCFullYear(),
+              lastMonthUTC.getUTCMonth() + 1 + i,
+              2, // First day of month
+            ),
+          );
+
+          await this.leadService.createLead(
+            {
+              planId: updatedPayment.planId._id.toString(),
+              payment_id: updatedPayment._id.toString(),
+              couponId: couponId,
+              startDate: startDate.toISOString(),
+              questionAnswers: planMetadata.map((metadata) => ({
+                key: metadata.key,
+                value: metadata.value,
+              })),
+            },
+            userId,
+          );
+        }
+      } else {
+        // Create single lead for other plan types
+        await this.leadService.createLead(
+          {
+            planId: updatedPayment.planId._id.toString(),
+            payment_id: updatedPayment._id.toString(),
+            couponId: couponId,
+          },
+          userId,
+        );
+      }
+
+      // Mark the coupon as used
+      if (couponId) {
+        await this.couponService.markCouponAsUsed(couponId);
+      }
+
+      // Handle invoice generation in background with retry logic
+      setImmediate(() => this.generateAndUploadInvoice(updatedPayment));
+    }
+
+    return { verified: true, payment: updatedPayment };
+  }
+
+  private async processFailedPayment(
+    paymentData: IRazorpayWebhookData['payload']['payment']['entity'],
+  ) {
     await this.paymentModel.findOneAndUpdate(
       { orderId: paymentData.order_id },
       {
