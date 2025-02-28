@@ -362,17 +362,21 @@ export class PartnerOnboardingService {
     partner.status = updateStatusDto.status;
     partner.comments = updateStatusDto.comments;
     await partner.save();
-    if (updateStatusDto.status === PartnerStatus.REJECTED) {
+    if (
+      updateStatusDto.status === PartnerStatus.REJECTED ||
+      updateStatusDto.status === PartnerStatus.VERIFIED
+    ) {
       try {
-        await this.mailService.sendRejectionEmail(
+        await this.mailService.sendPartnerStatusEmail(
           partner.email,
           partner.fullName,
-          updateStatusDto.comments,
+          updateStatusDto.status,
         );
       } catch (error) {
         console.log('Failed to send rejection email:', error);
       }
-    } else {
+    }
+    if (updateStatusDto.status === PartnerStatus.VERIFIED) {
       try {
         const partnerRole = await this.roleModel.findOne({
           name: RoleName.PARTNERS,
@@ -432,7 +436,15 @@ export class PartnerOnboardingService {
       submissionDate: new Date(),
       lastUpdated: new Date(),
     };
-
+    // Send welcome email
+    try {
+      await this.mailService.sendPartnerWelcomeEmail(
+        createPartnerDto.email,
+        createPartnerDto.fullName,
+      );
+    } catch (error) {
+      console.log('Failed to send welcome email:', error);
+    }
     const createdPartner = new this.partnerModel(partnerData);
     const savedPartner = await createdPartner.save();
 

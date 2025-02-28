@@ -12,6 +12,7 @@ import {
   OrganizationUser,
   OrganizationUserSchema,
 } from '../organization/schemas/organization-user.schema';
+import { Service, ServiceSchema } from '../service/schemas/service.schema';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import {
       { name: TicketLog.name, schema: TicketLogSchema },
       { name: User.name, schema: UserSchema },
       { name: OrganizationUser.name, schema: OrganizationUserSchema },
+      { name: Service.name, schema: ServiceSchema },
     ]),
     AttachmentModule,
     OrganizationModule,

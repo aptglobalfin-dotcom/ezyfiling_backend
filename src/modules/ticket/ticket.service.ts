@@ -22,6 +22,14 @@ import { UserType } from '../lead/enums';
 import { OrganizationUser } from '../organization/schemas/organization-user.schema';
 import { TicketFilterDto } from './dto/ticket-filter.dto';
 import { TicketStatsFilterDto } from './dto/ticket-stats-filter.dto';
+import { MailService } from '../../services/mail/mail.service';
+import { Service } from '../service/schemas/service.schema';
+interface PopulatedAssignedTo {
+  _id: Types.ObjectId;
+  name: string;
+  email: string;
+  id: string;
+}
 
 @Injectable()
 export class TicketService {
@@ -32,8 +40,10 @@ export class TicketService {
     @InjectModel(User.name) private userModel: Model<User>,
     @InjectModel(OrganizationUser.name)
     private readonly orgUserModel: Model<OrganizationUser>,
+    @InjectModel(Service.name) private readonly serviceModel: Model<Service>,
     private readonly attachmentService: AttachmentService,
     private readonly orgUserService: OrganizationUserService,
+    private readonly mailService: MailService,
   ) {}
 
   private async generateTicketNo(
@@ -80,6 +90,25 @@ export class TicketService {
           [],
       });
       await ticket.save({ session });
+
+      // Send email notification
+      try {
+        const user = await this.userModel.findById(userId);
+        const service = await this.serviceModel.findById(
+          createTicketDto.serviceId,
+        );
+        await this.mailService.sendTicketAssignedEmail(
+          assignedUser.email,
+          assignedUser.name,
+          ticketNo,
+          service.name,
+          user.fullName,
+          'Medium',
+          TicketStatus.OPEN,
+        );
+      } catch (error) {
+        console.log('Failed to send ticket assigned email:', error);
+      }
 
       const chatMessage = new this.chatModel({
         ticketId: new Types.ObjectId(ticket.id),
@@ -437,7 +466,7 @@ export class TicketService {
     remarks: string,
     userId: string,
   ) {
-    const ticket = await this.ticketModel.findById(ticketId).populate([
+    const ticket = (await this.ticketModel.findById(ticketId).populate([
       {
         path: 'assignedTo',
         model: 'OrganizationUser',
@@ -453,7 +482,7 @@ export class TicketService {
         model: 'Service',
         select: 'name',
       },
-    ]);
+    ])) as any;
 
     if (!ticket) {
       throw new NotFoundException('Ticket not found');
@@ -471,6 +500,18 @@ export class TicketService {
     ticket.status = status;
     ticket.remarks = remarks || '';
     await ticket.save();
+
+    // Send email notification
+    try {
+      await this.mailService.sendTicketStatusUpdateEmail(
+        (ticket.assignedTo as PopulatedAssignedTo).email,
+        (ticket.assignedTo as PopulatedAssignedTo).name,
+        ticket.ticketNo,
+        status,
+      );
+    } catch (error) {
+      console.log('Failed to send ticket status update email:', error);
+    }
 
     await this.createTicketLog({
       ticketId: ticket.id,

@@ -136,15 +136,12 @@ export class MailService {
     }
   }
 
-  async sendRejectionEmail(to: string, name: string, comments: string) {
-    const subject = 'Update on Your Partner Application';
-    const htmlContent = await this.renderTemplate('partner-rejection', {
+  async sendPartnerStatusEmail(to: string, name: string, status: string) {
+    const subject = `Your Partner Profile Has Been ${status}`;
+    const htmlContent = await this.renderTemplate('partner-status-update', {
       name,
-      comments,
-      date: new Date().toISOString(),
-      supportEmail: 'ezyfilingtechnology@gmail.com',
-      companyName: 'APT Global',
-      websiteUrl: 'https://aptglobal.com',
+      status,
+      dashboardUrl: 'https://partner.ezyfiling.com/dashboard',
     });
 
     const mail = {
@@ -155,11 +152,99 @@ export class MailService {
     };
 
     try {
-      const result = await SendGrid.send(mail);
-      return result;
+      const transport = await SendGrid.send(mail);
+      return transport;
     } catch (error) {
-      console.error('SendGrid error:', error);
+      this.logger.error('SendGrid Error:', error);
       throw error;
+    }
+  }
+
+  async sendPartnerWelcomeEmail(to: string, name: string) {
+    const subject =
+      'Welcome to ezyfiling.com – Your Partner Account is Under Verification';
+    const htmlContent = await this.renderTemplate('partner-welcome', {
+      name,
+      supportEmail: 'ezyfilingtechnology@gmail.com',
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
+
+  async sendTicketStatusUpdateEmail(
+    to: string,
+    assigneeName: string,
+    ticketId: string,
+    status: string,
+  ) {
+    const subject = `Ticket Status Updated – ${ticketId}`;
+    const htmlContent = await this.renderTemplate('ticket-status-update', {
+      assigneeName,
+      ticketId,
+      status,
+      adminPanelUrl: 'https://admin.ezyfiling.com/tickets',
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
+  async sendTicketAssignedEmail(
+    to: string,
+    assigneeName: string,
+    ticketId: string,
+    serviceName: string,
+    userName: string,
+    priority: string,
+    status: string,
+  ) {
+    const subject = `New Ticket Assigned – ${ticketId}`;
+    const htmlContent = await this.renderTemplate('ticket-assigned', {
+      assigneeName,
+      ticketId,
+      serviceName,
+      userName,
+      priority,
+      status,
+      adminPanelUrl: 'https://admin.ezyfiling.com/tickets',
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      console.log('Failed to send ticket assignment email:', error);
     }
   }
 }
