@@ -54,6 +54,9 @@ export class OrganizationUser extends Document {
 
   @Prop({ type: Number })
   percentageShare: number;
+
+  @Prop({ type: String })
+  refreshToken: string;
 }
 
 export const OrganizationUserSchema =

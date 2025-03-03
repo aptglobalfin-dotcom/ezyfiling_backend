@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
 import { OrgLoginDto } from '../dto/org-login.dto';
@@ -16,6 +16,7 @@ import { TokenType } from '../../../common/enums/token.enum';
 
 @Injectable()
 export class OrganizationAuthService {
+  private readonly logger = new Logger(OrganizationAuthService.name);
   private readonly jwtSecret: string;
   private readonly jwtExpiresIn: string;
   private readonly jwtRefreshSecret: string;
@@ -120,9 +121,19 @@ export class OrganizationAuthService {
       }
 
       const tokens = await this.generateTokens(user.id);
+      tokens.refreshToken = refreshToken;
       return getSuccessResponse(tokens, HttpResponseMessage.OK);
-    } catch {
-      throw new UnauthorizedException('Invalid refresh token');
+    } catch (error) {
+      // Handle token verification errors
+      if (error.name === 'TokenExpiredError') {
+        throw new UnauthorizedException('Refresh token has expired');
+      } else if (error.name === 'JsonWebTokenError') {
+        throw new UnauthorizedException('Invalid refresh token');
+      } else {
+        // Log unexpected errors
+        this.logger.error('Error during token refresh:', error);
+        throw new UnauthorizedException('Failed to refresh token');
+      }
     }
   }
 
@@ -172,7 +183,7 @@ export class OrganizationAuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
     // Update user with new refresh token
-    await this.orgUserModel.findByIdAndUpdate(user._id, {
+    await this.orgUserModel.findByIdAndUpdate(user.id, {
       refreshToken: refreshToken,
     });
   }

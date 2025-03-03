@@ -255,17 +255,35 @@ export class AuthService {
   }
 
   async refreshToken(refreshToken: string) {
-    const user = await this.userService.findByRefreshToken(refreshToken);
-    if (!user) {
-      throw new UnauthorizedException('Invalid refresh token');
+    try {
+      // Verify the refresh token
+      await this.jwtService.verifyAsync(refreshToken, {
+        secret: this.jwtRefreshSecret,
+      });
+
+      const user = await this.userService.findByRefreshToken(refreshToken);
+      if (!user) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      const tokens = await this.generateTokens(user._id.toString(), user.email);
+
+      return getSuccessResponse(
+        { accessToken: tokens.accessToken, refreshToken: refreshToken },
+        HttpResponseMessage.OK,
+      );
+    } catch (error) {
+      // Handle token verification errors
+      if (error.name === 'TokenExpiredError') {
+        throw new UnauthorizedException('Refresh token has expired');
+      } else if (error.name === 'JsonWebTokenError') {
+        throw new UnauthorizedException('Invalid refresh token');
+      } else {
+        // Log unexpected errors
+        this.logger.error('Error during token refresh:', error);
+        throw new UnauthorizedException('Failed to refresh token');
+      }
     }
-
-    const tokens = await this.generateTokens(user._id.toString(), user.email);
-
-    return getSuccessResponse(
-      { accessToken: tokens.accessToken },
-      HttpResponseMessage.OK,
-    );
   }
 
   async forgotPassword(email: string) {
