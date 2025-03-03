@@ -147,7 +147,7 @@ export class MailService {
     const htmlContent = await this.renderTemplate('partner-status-update', {
       name,
       status,
-      dashboardUrl: 'https://partner.ezyfiling.com/dashboard',
+      dashboardUrl: this.configService.get<string>('appUrl'),
     });
 
     const mail = {
@@ -201,7 +201,7 @@ export class MailService {
       assigneeName,
       ticketId,
       status,
-      adminPanelUrl: 'https://admin.ezyfiling.com/tickets',
+      adminPanelUrl: this.configService.get<string>('appAdminUrl'),
     });
 
     const mail = {
@@ -236,7 +236,7 @@ export class MailService {
       userName,
       priority,
       status,
-      adminPanelUrl: 'https://admin.ezyfiling.com/tickets',
+      adminPanelUrl: this.configService.get<string>('appAdminUrl'),
     });
 
     const mail = {

@@ -1506,57 +1506,80 @@ export class LeadService {
         {
           $match: {
             type: LeadType.WIP,
+            // Match based on the date range for either createdAt or updatedAt
             $or: [
-              { createdAt: dateRange },
               {
+                // Match if createdAt falls within the date range
+                createdAt: {
+                  $gte: new Date(startDate),
+                  $lte: new Date(endDate),
+                },
+              },
+              {
+                // Match if status is CLOSED and updatedAt falls within the date range
                 status: WipLeadStatus.CLOSED,
-                updatedAt: dateRange,
+                updatedAt: {
+                  $gte: new Date(startDate),
+                  $lte: new Date(endDate),
+                },
               },
             ],
-            ...matchStage,
+            ...matchStage, // Other match conditions
           },
         },
         {
           $project: {
             dateField: {
-              $switch: {
-                branches: [
-                  {
-                    case: { $eq: ['$status', WipLeadStatus.CLOSED] },
-                    then: '$updatedAt',
-                  },
-                ],
-                default: '$createdAt',
+              $cond: {
+                if: { $eq: ['$status', WipLeadStatus.CLOSED] },
+                then: '$updatedAt', // Use updatedAt if the status is CLOSED
+                else: '$createdAt', // Otherwise, use createdAt for created leads
               },
             },
             type: {
-              $switch: {
-                branches: [
-                  {
-                    case: { $eq: ['$status', WipLeadStatus.CLOSED] },
-                    then: 'closed',
-                  },
-                ],
-                default: 'created',
+              $cond: {
+                if: { $eq: ['$status', WipLeadStatus.CLOSED] },
+                then: 'closed', // If status is CLOSED, mark as 'closed'
+                else: 'created', // Otherwise, mark as 'created'
               },
             },
           },
         },
         {
+          $match: {
+            // Ensure that the createdAt or updatedAt falls within the date range for both cases
+            $or: [
+              {
+                createdAt: {
+                  $gte: new Date(startDate),
+                  $lte: new Date(endDate),
+                },
+              },
+              {
+                status: WipLeadStatus.CLOSED,
+                updatedAt: {
+                  $gte: new Date(startDate),
+                  $lte: new Date(endDate),
+                },
+              },
+            ],
+          },
+        },
+        {
           $group: {
             _id: {
-              type: '$type',
+              type: '$type', // Group by type (created or closed)
               date: {
                 $dateToString: {
-                  format: dateFormat,
-                  date: '$dateField',
+                  format: dateFormat, // Format the date
+                  date: '$dateField', // Use the computed dateField
                 },
               },
             },
-            count: { $sum: 1 },
+            count: { $sum: 1 }, // Count the number of leads in each group
           },
         },
-        { $sort: { '_id.date': 1 } },
+        { $sort: { '_id.date': 1 } }, // Sort by date in ascending order
       ]);
 
       result.WIP_LEAD = this.formatAnalyticsResult(
