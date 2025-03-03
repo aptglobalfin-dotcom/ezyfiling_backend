@@ -13,7 +13,7 @@ import envValidation from '../../config/env/validation/env.validation';
 import configuration from '../../config/env/env.config';
 import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
-import { AuthGuard } from '../auth/guards/auth.guard';
+import { AuthGuard } from '../../common/guards/auth.guard';
 import { RedisModule } from '../../services/redis/redis.module';
 import { MailModule } from '../../services/mail/mail.module';
 // import { EncryptionInterceptor } from '../../common/interceptors/encryption.interceptor';

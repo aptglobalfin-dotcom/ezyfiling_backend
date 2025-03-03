@@ -10,8 +10,9 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { getSuccessResponse } from '../../../utils/response/success.response';
 import { HttpResponseMessage } from '../../../common/enums/http-response-message';
-import { IOrgAuthTokenPayload } from '../interfaces/org-auth-token-payload.interface';
 import { MailService } from '../../../services/mail/mail.service';
+import { IAuthTokenPayload } from '../../../common/interfaces/token.payload.interface';
+import { TokenType } from '../../../common/enums/token.enum';
 
 @Injectable()
 export class OrganizationAuthService {
@@ -106,7 +107,7 @@ export class OrganizationAuthService {
   async refreshToken(refreshToken: string) {
     try {
       // Verify the refresh token
-      const payload: IOrgAuthTokenPayload = await this.jwtService.verifyAsync(
+      const payload: IAuthTokenPayload = await this.jwtService.verifyAsync(
         refreshToken,
         {
           secret: this.jwtRefreshSecret,
@@ -128,20 +129,16 @@ export class OrganizationAuthService {
   private async generateTokens(userId: string) {
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(
-        {
-          sub: userId,
-          type: 'organization',
-        },
+        { sub: userId, tokenType: TokenType.ADMIN } as IAuthTokenPayload,
+
         {
           secret: this.jwtSecret,
           expiresIn: this.jwtExpiresIn,
         },
       ),
       this.jwtService.signAsync(
-        {
-          sub: userId,
-          type: 'organization',
-        },
+        { sub: userId, tokenType: TokenType.ADMIN } as IAuthTokenPayload,
+
         {
           secret: this.jwtRefreshSecret,
           expiresIn: this.jwtRefreshExpiresIn,

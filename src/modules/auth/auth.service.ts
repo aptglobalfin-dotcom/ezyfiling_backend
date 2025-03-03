@@ -23,6 +23,8 @@ import { IVerificationTokenPayload } from './interfaces/verification-token';
 import { LoginLogService } from '../user/services/login-log.service';
 import { CreateLoginLogDto } from './dto/create-login-log.dto';
 import { generateSixDigitOtp } from 'src/utils/otp/otp';
+import { IAuthTokenPayload } from 'src/common/interfaces/token.payload.interface';
+import { TokenType } from '../../common/enums/token.enum';
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -123,14 +125,14 @@ export class AuthService {
     // this.logger.log('this.jwtRefreshExpiresIn:', this.jwtRefreshExpiresIn);
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(
-        { sub: userId, email },
+        { sub: userId, email, tokenType: TokenType.USER } as IAuthTokenPayload,
         {
           secret: this.jwtSecret,
           expiresIn: this.jwtExpiresIn,
         },
       ),
       this.jwtService.signAsync(
-        { sub: userId, email },
+        { sub: userId, email, tokenType: TokenType.USER } as IAuthTokenPayload,
         {
           secret: this.jwtRefreshSecret,
           expiresIn: this.jwtRefreshExpiresIn,
