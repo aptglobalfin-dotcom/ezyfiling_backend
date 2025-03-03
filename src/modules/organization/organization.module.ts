@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import {
   OrganizationUser,
@@ -18,6 +18,7 @@ import {
   DesignationLog,
   DesignationLogSchema,
 } from './schemas/designation-log.schema';
+import { ServiceModule } from '../service/service.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import {
       { name: OrgLoginLog.name, schema: OrgLoginLogSchema },
       { name: DesignationLog.name, schema: DesignationLogSchema },
     ]),
+    forwardRef(() => ServiceModule),
   ],
   controllers: [
     OrganizationController,

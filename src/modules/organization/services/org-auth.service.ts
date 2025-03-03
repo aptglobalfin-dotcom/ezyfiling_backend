@@ -30,11 +30,15 @@ export class OrganizationAuthService {
     private jwtService: JwtService,
     private configService: ConfigService,
   ) {
-    this.jwtSecret = this.configService.get('jwtAccessTokenSecret');
-    this.jwtExpiresIn = this.configService.get('jwtAccessTokenExpiresIn');
-    this.jwtRefreshSecret = this.configService.get('jwtRefreshTokenSecret');
+    this.jwtSecret = this.configService.get('ADMIN_JWT_ACCESS_TOKEN_SECRET');
+    this.jwtExpiresIn = this.configService.get(
+      'ADMIN_JWT_ACCESS_TOKEN_EXPIRES_IN',
+    );
+    this.jwtRefreshSecret = this.configService.get(
+      'ADMIN_JWT_REFRESH_TOKEN_SECRET',
+    );
     this.jwtRefreshExpiresIn = this.configService.get(
-      'jwtRefreshTokenSecretExpiresIn',
+      'ADMIN_JWT_REFRESH_TOKEN_SECRET_EXPIRES_IN',
     );
   }
 

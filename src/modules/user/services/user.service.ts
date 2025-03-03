@@ -1,5 +1,7 @@
 import {
   ConflictException,
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -11,12 +13,17 @@ import { User } from '../schemas/user.schema';
 import { LoginLogService } from './login-log.service';
 import { getSuccessResponse } from '../../../utils/response/success.response';
 import { HttpResponseMessage } from '../../../common/enums/http-response-message';
-
+import { RedisService } from '../../../services/redis/redis.service';
+import { PaymentService } from '../../payment/payment.service';
 @Injectable()
 export class UserService {
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
     private loginLogService: LoginLogService,
+    @Inject(forwardRef(() => RedisService))
+    private readonly redisService: RedisService,
+    @Inject(forwardRef(() => PaymentService))
+    private paymentService: PaymentService,
   ) {}
 
   async findByEmail(email: string): Promise<User | null> {
@@ -66,7 +73,13 @@ export class UserService {
 
   async create(userData: Partial<User>): Promise<User> {
     try {
-      return await this.userModel.create(userData);
+      // Save user in the database
+      const user = await this.userModel.create(userData);
+
+      // Track user creation in Redis
+      await this.redisService.trackUserCreation(user._id.toString());
+
+      return user;
     } catch (error) {
       if (error.code === 11000) {
         throw new ConflictException('Email already exists');
@@ -143,5 +156,11 @@ export class UserService {
     await user.save();
 
     return getSuccessResponse(user, HttpResponseMessage.OK);
+  }
+
+  async hasUserPurchased(userId: string): Promise<boolean> {
+    // Check if the user has any payments in the payment service
+    const payment = await this.paymentService.findPaymentByUserId(userId);
+    return !!payment;
   }
 }

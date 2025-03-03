@@ -23,7 +23,7 @@ import { CouponService } from './services/coupon.service';
       { name: Country.name, schema: CountrySchema },
       { name: Coupon.name, schema: CouponSchema },
     ]),
-    OrganizationModule,
+    forwardRef(() => OrganizationModule),
     forwardRef(() => LeadModule),
   ],
   controllers: [ServiceController, CouponController],

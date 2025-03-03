@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .container {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #4a54f1;
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+        .details {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Discover Our Services – Get Started with ezyfiling.com</h1>
+        </div>
+        <p>Dear <strong><%= name %></strong>,</p>
+        <p>It's been a while since you signed up, but we noticed you haven't tried our services yet.</p>
+        <p>Here's what you can do with ezyfiling.com:</p>
+        <ul>
+            <li>✔ Tax Filing – Hassle-free tax compliance.</li>
+            <li>✔ GST Registration & Returns – Stay compliant effortlessly.</li>
+            <li>✔ FEMA & ROC Services – Ensure smooth regulatory approvals.</li>
+            <li>✔ Business Consultancy – Expert guidance for your business.</li>
+        </ul>
+        <p>🎁 <strong>Exclusive Offer:</strong> Mention any discount or free consultation</p>
+        <div class="details">
+            <p>📌 <strong>Explore Our Services Now:</strong> <a href="<%= servicesLink %>"><%= servicesLink %></a></p>
+        </div>
+        <p>Looking forward to serving you!</p>
+        <div class="footer">
+            <p>Best Regards,<br>ezyfiling.com</p>
+        </div>
+    </div>
+</body>
+</html> 

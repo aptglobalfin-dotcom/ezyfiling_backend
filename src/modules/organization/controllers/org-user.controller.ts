@@ -32,8 +32,13 @@ export class OrganizationUserController {
   updateUserStatus(
     @Param('id') id: string,
     @Body() updateUserStatusDto: UpdateUserStatusDto,
+    @ExtractUserId() userId: string,
   ) {
-    return this.orgUserService.updateUserStatus(id, updateUserStatusDto);
+    return this.orgUserService.updateUserStatus(
+      id,
+      updateUserStatusDto,
+      userId,
+    );
   }
 
   @Get('tree')

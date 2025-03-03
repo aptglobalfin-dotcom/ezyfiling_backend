@@ -5,7 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { model, Model, Types } from 'mongoose';
 
 import { Service } from '../schemas/service.schema';
 import { PlanGroup } from '../schemas/plan-group.schema';
@@ -33,6 +32,7 @@ import { LeadService } from '../../lead/lead.service';
 import { CouponService } from './coupon.service';
 import { GetCountriesDto } from '../dto/get-contries.dto';
 import { RoleName } from '../../organization/enums/role-name.enum';
+import { Model, Types } from 'mongoose';
 
 @Injectable()
 export class ServicePlanService {
@@ -42,6 +42,7 @@ export class ServicePlanService {
     @InjectModel(PlanGroup.name) private planGroupModel: Model<PlanGroup>,
     @InjectModel(Question.name) private questionModel: Model<Question>,
     @InjectModel(Plan.name) private planModel: Model<Plan>,
+    @Inject(forwardRef(() => OrganizationUserService))
     private readonly orgUserService: OrganizationUserService,
     @Inject(forwardRef(() => LeadService))
     private readonly leadService: LeadService,
@@ -837,5 +838,19 @@ export class ServicePlanService {
       }),
     );
     return planIds;
+  }
+
+  async getServicesByIds(serviceIds: Types.ObjectId[]): Promise<any[]> {
+    if (!serviceIds?.length) {
+      return [];
+    }
+
+    const services = await this.serviceModel
+      .find({ _id: { $in: serviceIds } })
+      .select('name')
+      .lean()
+      .exec();
+
+    return services;
   }
 }

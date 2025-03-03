@@ -66,4 +66,55 @@ export class RedisService {
       throw error;
     }
   }
+
+  /**
+   * Track user creation in Redis using a sorted set.
+   * @param userId - The ID of the user.
+   */
+  async trackUserCreation(userId: string): Promise<void> {
+    try {
+      await this.redisClient.zadd('users:created', Date.now(), userId);
+      this.logger.debug(`User ${userId} tracked in Redis`);
+    } catch (error) {
+      this.logger.error(`Error tracking user ${userId}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get users created before a specific timestamp.
+   * @param timestamp - The timestamp to check against.
+   * @returns Array of user IDs.
+   */
+  async getUsersCreatedBefore(timestamp: number): Promise<string[]> {
+    try {
+      const users = await this.redisClient.zrangebyscore(
+        'users:created',
+        0,
+        timestamp,
+      );
+      this.logger.debug(`Retrieved users created before ${timestamp}`);
+      return users;
+    } catch (error) {
+      this.logger.error(
+        `Error retrieving users created before ${timestamp}:`,
+        error,
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Remove a user from the tracking sorted set.
+   * @param userId - The ID of the user.
+   */
+  async removeUserFromTracking(userId: string): Promise<void> {
+    try {
+      await this.redisClient.zrem('users:created', userId);
+      this.logger.debug(`User ${userId} removed from tracking`);
+    } catch (error) {
+      this.logger.error(`Error removing user ${userId} from tracking:`, error);
+      throw error;
+    }
+  }
 }

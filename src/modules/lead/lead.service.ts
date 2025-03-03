@@ -42,7 +42,6 @@ import {
 import { ServicePlanService } from '../service/services/service.service';
 import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
-import { UserService } from '../user/services/user.service';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
 import { PaymentStatus, TimeAggregation } from '../payment/enums';
 import { IPaymentTimelineMetadata } from '../payment/interfaces/payment-timeline-metadata.interface';
@@ -52,7 +51,9 @@ import { AnalyticsDto, AnalyticsType } from './dto/analytics.dto';
 import { Ticket } from '../ticket/schemas/ticket.schema';
 import { calculateTat } from 'src/utils/tat';
 import { PaymentService } from '../payment/payment.service';
-
+import { UserService } from '../user/services/user.service';
+import { MailService } from '../../services/mail/mail.service';
+import { ConfigService } from '@nestjs/config';
 @Injectable()
 export class LeadService {
   private readonly logger: Logger = new Logger(LeadService.name);
@@ -63,12 +64,17 @@ export class LeadService {
     @InjectModel(LeadTimeline.name) private timelineModel: Model<LeadTimeline>,
     @InjectModel(LeadDocument.name)
     private leadDocumentModel: Model<LeadDocument>,
+    @Inject(forwardRef(() => OrganizationUserService))
     private readonly orgUserService: OrganizationUserService,
-    private readonly userService: UserService,
     @Inject(forwardRef(() => ServicePlanService))
     private readonly servicePlanService: ServicePlanService,
     @Inject(forwardRef(() => PaymentService))
     private readonly paymentService: PaymentService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
+    @Inject(forwardRef(() => MailService))
+    private readonly mailService: MailService,
+    private readonly configService: ConfigService,
   ) {}
 
   private async generateLeadNo(
@@ -684,7 +690,7 @@ export class LeadService {
       throw new NotFoundException('Document not found');
     }
 
-    const lead = await this.leadModel.findById(document.leadId);
+    const lead: any = await this.leadModel.findById(document.leadId);
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
@@ -713,6 +719,23 @@ export class LeadService {
         remarks: verifyDocumentDto.remarks,
       },
     });
+
+    // Send rejection email if document is rejected
+    if (!verifyDocumentDto.isVerified) {
+      const user = await this.userService.findById(lead.createdBy.toString());
+      if (user) {
+        await this.mailService.sendDocumentRejectionEmail(
+          user.data.user.email,
+          user.data.user.fullName,
+          {
+            serviceName: lead.plan?.service?.name || 'Service',
+            documentName: document.name,
+            reason: verifyDocumentDto.remarks,
+            uploadLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.plan.toString()}`,
+          },
+        );
+      }
+    }
 
     return updatedDocument;
   }

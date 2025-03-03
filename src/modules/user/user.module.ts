@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { UserService } from './services/user.service';
@@ -6,6 +6,7 @@ import { User, UserSchema } from './schemas/user.schema';
 import { UserController } from './user.controller';
 import { LoginLog, LoginLogSchema } from './schemas/login-log';
 import { LoginLogService } from './services/login-log.service';
+import { PaymentModule } from '../payment/payment.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { LoginLogService } from './services/login-log.service';
     MongooseModule.forFeature([
       { name: LoginLog.name, schema: LoginLogSchema },
     ]),
+    forwardRef(() => PaymentModule),
   ],
   controllers: [UserController],
   providers: [UserService, LoginLogService],

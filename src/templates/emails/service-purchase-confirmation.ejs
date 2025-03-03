@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .container {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #4a54f1;
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+        .details {
+            background-color: #ffffff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .highlight {
+            color: #4a54f1;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        .document-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .document-list p {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Your <%= serviceName %> Order is Confirmed</h1>
+        </div>
+        <p>Dear <strong><%= name %></strong>,</p>
+        <p>Thank you for choosing ezyfiling.com! Your <strong><%= serviceName %></strong> request has been successfully placed.</p>
+        <div class="details">
+            <p>📝 <strong>Order Details:</strong></p>
+            <p>✔ <strong>Service:</strong> <%= serviceName %></p>
+            <p>✔ <strong>Order ID:</strong> <%= orderId %></p>
+            <p>✔ <strong>Amount Paid:</strong> ₹<%= amount %></p>
+        </div>
+        <p>📌 <strong>Next Steps:</strong></p>
+        <ul>
+            <li>Our experts will review your request and begin processing.</li>
+            <li>You can track the progress in your <a href="<%= dashboardLink %>">dashboard</a>.</li>
+            <% if (requiredDocuments && requiredDocuments.length > 0) { %>
+                <li>If any documents are required, you'll receive a separate notification.</li>
+            <% } %>
+        </ul>
+        <% if (requiredDocuments && requiredDocuments.length > 0) { %>
+            <p>📄 <strong>Required Documents:</strong></p>
+            <div class="document-list">
+                <% requiredDocuments.forEach((document, index) => { %>
+                    <p>🔹 <%= document %></p>
+                <% }); %>
+            </div>
+        <% } %>
+        <p>Need help? Contact our support team at <a href="mailto:support@ezyfiling.com">support@ezyfiling.com</a>.</p>
+        <div class="footer">
+            <p>Best Regards,<br>ezyfiling.com</p>
+        </div>
+    </div>
+</body>
+</html> 

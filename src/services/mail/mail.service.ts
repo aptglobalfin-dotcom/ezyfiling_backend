@@ -112,12 +112,18 @@ export class MailService {
     name: string,
     email: string,
     password: string,
+    appUrl: string,
+    services?: string[],
   ) {
-    const subject = 'Your Login Credentials';
+    const subject =
+      'Welcome to ezyfiling.com - Your Account is Successfully Created!';
     const htmlContent = await this.renderTemplate('org-user-credentials', {
       name,
       email,
       password,
+      loginLink: appUrl,
+      services: services || [],
+      supportEmail: 'support@ezyfiling.com',
     });
 
     const mail = {
@@ -245,6 +251,182 @@ export class MailService {
       return transport;
     } catch (error) {
       console.log('Failed to send ticket assignment email:', error);
+    }
+  }
+
+  async sendDocumentRejectionEmail(
+    to: string,
+    name: string,
+    details: {
+      serviceName: string;
+      documentName: string;
+      reason: string;
+      uploadLink: string;
+    },
+  ) {
+    const subject = `Action Required: Document Rejected for ${details.serviceName}`;
+    const htmlContent = await this.renderTemplate('document-rejection', {
+      name,
+      ...details,
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
+  async sendEmail({
+    to,
+    subject,
+    html,
+  }: {
+    to: string | string[];
+    subject: string;
+    html: string;
+  }) {
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
+
+  async sendServicePurchaseConfirmation(
+    to: string,
+    name: string,
+    details: {
+      serviceName: string;
+      orderId: string;
+      amount: number;
+      dashboardLink: string;
+      requiredDocuments?: string[];
+    },
+  ) {
+    const subject = `Your ${details.serviceName} Order is Confirmed – ${details.orderId}`;
+    const htmlContent = await this.renderTemplate(
+      'service-purchase-confirmation',
+      {
+        name,
+        ...details,
+      },
+    );
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
+  async sendPaymentLinkEmail(
+    to: string,
+    name: string,
+    details: {
+      serviceName: string;
+      orderId: string;
+      amount: number;
+      paymentLink: string;
+    },
+  ) {
+    const subject = `Payment Link for Your ${details.serviceName} Request ${details.orderId}`;
+    const htmlContent = await this.renderTemplate('payment-link', {
+      name,
+      ...details,
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
+
+  async sendPaymentLinkAdminNotification(
+    to: string,
+    details: {
+      ticketId: string;
+      amount: number;
+      userName: string;
+      adminPanelLink: string;
+    },
+  ) {
+    const subject = `Payment Link Generated for Ticket ${details.ticketId}`;
+    const htmlContent = await this.renderTemplate('payment-link-admin', {
+      ...details,
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
+    }
+  }
+
+  async sendReminderEmail(to: string, name: string, servicesLink: string) {
+    const subject = 'Discover Our Services – Get Started with ezyfiling.com';
+    const htmlContent = await this.renderTemplate('reminder', {
+      name,
+      servicesLink,
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+      throw error;
     }
   }
 }

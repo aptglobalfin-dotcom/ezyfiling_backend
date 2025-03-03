@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import * as Joi from 'joi';
+import { ScheduleModule } from '@nestjs/schedule';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -25,6 +26,7 @@ import { OrganizationModule } from '../organization/organization.module';
 import { LeadModule } from '../lead/lead.module';
 import { PartnerOnboardingModule } from '../partner-onboarding/partner-onboarding.module';
 import { PaymentModule } from '../payment/payment.module';
+import { ReminderJob } from '../../services/cron/reminder.job';
 
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
@@ -56,6 +58,7 @@ import { PaymentModule } from '../payment/payment.module';
     LeadModule,
     PartnerOnboardingModule,
     PaymentModule,
+    ScheduleModule.forRoot(),
   ],
   controllers: [AppController],
   providers: [
@@ -72,6 +75,7 @@ import { PaymentModule } from '../payment/payment.module';
     //   useClass: EncryptionExceptionFilter,
     // },
     AppService,
+    ReminderJob,
   ],
 })
 export class AppModule {}

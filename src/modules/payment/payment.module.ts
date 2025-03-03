@@ -13,6 +13,7 @@ import {
   PaymentAssignmentSchema,
 } from './schemas/payment-assignment.schema';
 import { OrganizationModule } from '../organization/organization.module';
+import { UserModule } from '../user/user.module';
 @Module({
   imports: [
     ConfigModule,
@@ -24,6 +25,7 @@ import { OrganizationModule } from '../organization/organization.module';
     forwardRef(() => ServiceModule),
     AttachmentModule,
     forwardRef(() => OrganizationModule),
+    forwardRef(() => UserModule),
   ],
   controllers: [PaymentController],
   providers: [PaymentService, InvoiceGeneratorService],

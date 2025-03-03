@@ -33,6 +33,10 @@ import { OrganizationUserService } from '../organization/services/org-user.servi
 import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
 import { TimeAggregation } from './enums';
 import { IRazorpayWebhookData } from './interfaces/razorpay-webhook.interface';
+import { MailService } from '../../services/mail/mail.service';
+import { UserService } from '../user/services/user.service';
+import { formatPlanName } from '../../utils/format/format.plan.name';
+import { RedisService } from '../../services/redis/redis.service';
 
 @Injectable()
 export class PaymentService {
@@ -51,7 +55,12 @@ export class PaymentService {
     private readonly invoiceGenerator: InvoiceGeneratorService,
     private readonly attachmentService: AttachmentService,
     private readonly couponService: CouponService,
+    @Inject(forwardRef(() => OrganizationUserService))
     private readonly orgUserService: OrganizationUserService,
+    private readonly mailService: MailService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
+    private readonly redisService: RedisService,
   ) {
     this.razorPayKeyId = this.configService.get<string>('razorPayKeyId');
     this.razorPayKeySecret =
@@ -255,6 +264,25 @@ export class PaymentService {
       // Mark the coupon as used
       if (couponId) {
         await this.couponService.markCouponAsUsed(couponId);
+      }
+
+      const requiredDocuments = updatedPayment?.planId?.requiredDocuments?.map(
+        (document: any) => document?.name,
+      );
+      // Send confirmation email
+      const user = await this.userService.findById(userId);
+      if (user) {
+        await this.mailService.sendServicePurchaseConfirmation(
+          user?.data?.user?.email,
+          user?.data?.user?.fullName,
+          {
+            serviceName: formatPlanName(updatedPayment.planId.name),
+            orderId: updatedPayment.orderId,
+            amount: updatedPayment.amount,
+            dashboardLink: `${this.configService.get('APP_URL')}/dashboard`,
+            requiredDocuments,
+          },
+        );
       }
 
       // Handle invoice generation in background with retry logic
@@ -639,6 +667,38 @@ export class PaymentService {
         });
       }
 
+      // Send email to user
+      const user = await this.userService.findById(
+        lead.data.createdBy._id.toString(),
+      );
+      if (user) {
+        await this.mailService.sendPaymentLinkEmail(
+          user.data.user.email,
+          user.data.user.fullName,
+          {
+            serviceName: lead.data.plan.service.name,
+            orderId: order.id,
+            amount: generatePaymentDto.amount,
+            paymentLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.data._id}`,
+          },
+        );
+      }
+
+      // Send email to super admin
+      const superAdminEmail =
+        this.configService.get<string>('SUPER_ADMIN_EMAIL');
+      if (superAdminEmail) {
+        await this.mailService.sendPaymentLinkAdminNotification(
+          superAdminEmail,
+          {
+            ticketId: lead.data._id.toString(),
+            amount: generatePaymentDto.amount,
+            userName: user?.data?.user?.fullName || 'User',
+            adminPanelLink: `${this.configService.get('APP_ADMIN_URL')}/ticket-detail/${lead.data._id}`,
+          },
+        );
+      }
+
       await session.commitTransaction();
 
       return {
@@ -715,6 +775,9 @@ export class PaymentService {
       );
 
       setImmediate(() => this.generateAndUploadInvoice(payment));
+
+      // Remove the user from Redis tracking
+      await this.redisService.removeUserFromTracking(payment.userId.toString());
 
       await session.commitTransaction();
       return { payment };
@@ -1070,5 +1133,9 @@ export class PaymentService {
       lead: { $in: data.leadIds.map((id) => new Types.ObjectId(id)) },
       status: data.paymentStatus,
     });
+  }
+
+  async findPaymentByUserId(userId: string): Promise<Payment | null> {
+    return this.paymentModel.findOne({ userId }).exec();
   }
 }

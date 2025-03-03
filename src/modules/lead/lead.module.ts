@@ -15,6 +15,7 @@ import { ServiceModule } from '../service/service.module';
 import { UserModule } from '../user/user.module';
 import { PaymentModule } from '../payment/payment.module';
 import { Ticket, TicketSchema } from '../ticket/schemas/ticket.schema';
+
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -24,11 +25,11 @@ import { Ticket, TicketSchema } from '../ticket/schemas/ticket.schema';
       { name: LeadDocument.name, schema: LeadDocumentSchema },
       { name: Ticket.name, schema: TicketSchema },
     ]),
-    UserModule,
+    forwardRef(() => UserModule),
     AttachmentModule,
-    OrganizationModule,
     forwardRef(() => PaymentModule),
     forwardRef(() => ServiceModule),
+    forwardRef(() => OrganizationModule),
   ],
   controllers: [LeadController],
   providers: [LeadService],

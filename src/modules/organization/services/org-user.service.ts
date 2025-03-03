@@ -1,5 +1,7 @@
 import {
   ConflictException,
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -21,8 +23,11 @@ import { DesignationLog } from '../schemas/designation-log.schema';
 import { RoleName } from '../enums/role-name.enum';
 import { generateStrongPassword } from '../../../utils/password/generate-password';
 import { MailService } from '../../../services/mail/mail.service';
+import { ConfigService } from '@nestjs/config';
+import { ServicePlanService } from '../../../modules/service/services/service.service';
 @Injectable()
 export class OrganizationUserService {
+  private readonly hrEmails: string[];
   constructor(
     @InjectModel(OrganizationUser.name)
     private readonly orgUserModel: Model<OrganizationUser>,
@@ -32,9 +37,13 @@ export class OrganizationUserService {
     private readonly designationModel: Model<Designation>,
     @InjectModel(DesignationLog.name)
     private readonly designationLogModel: Model<DesignationLog>,
-
     private readonly mailService: MailService,
-  ) {}
+    private readonly configService: ConfigService,
+    @Inject(forwardRef(() => ServicePlanService))
+    private readonly servicePlanService: ServicePlanService,
+  ) {
+    this.hrEmails = this.configService.get<string>('HR_EMAILS')?.split(',');
+  }
 
   async createUser(createOrgUserDto: CreateOrgUserDto) {
     try {
@@ -60,6 +69,17 @@ export class OrganizationUserService {
         if (!manager) {
           throw new NotFoundException('Reporting manager not found');
         }
+      }
+
+      // Get service names if serviceIds are provided
+      let serviceNames: string[] = [];
+      if (createOrgUserDto.serviceIds?.length > 0) {
+        const services = await this.servicePlanService.getServicesByIds(
+          createOrgUserDto.serviceIds.map(
+            (serviceId) => new Types.ObjectId(serviceId),
+          ),
+        );
+        serviceNames = services.map((service) => service.name);
       }
 
       const user = await this.orgUserModel.create({
@@ -107,12 +127,14 @@ export class OrganizationUserService {
         );
       }
 
-      // Send credentials email
+      // Send credentials email with service names and app URL
       await this.mailService.sendUserCredentials(
         user.email,
         user.name,
         user.email,
         password,
+        `${this.configService.get('APP_URL')}/login`, // web app login URL
+        serviceNames,
       );
 
       const userObj = user.toObject();
@@ -139,6 +161,65 @@ export class OrganizationUserService {
         throw new NotFoundException('User not found');
       }
 
+      // Track changes
+      const changes: string[] = [];
+
+      // Check for changes in specific fields
+      if (
+        updateUserDto.profileImageId &&
+        user.profileImage?.toString() !== updateUserDto.profileImageId
+      ) {
+        changes.push(`Profile Image: Updated`);
+      }
+      if (
+        updateUserDto.reportingManagerId &&
+        user.reportingManager?.toString() !== updateUserDto.reportingManagerId
+      ) {
+        const oldManager = await this.orgUserModel
+          .findById(user.reportingManager)
+          .select('name')
+          .exec();
+        const newManager = await this.orgUserModel
+          .findById(updateUserDto.reportingManagerId)
+          .select('name')
+          .exec();
+        changes.push(
+          `Reporting Manager: Changed from ${oldManager?.name || 'None'} to ${newManager?.name}`,
+        );
+      }
+      if (
+        updateUserDto.roleId &&
+        user.role?.toString() !== updateUserDto.roleId
+      ) {
+        const oldRole = await this.roleModel
+          .findById(user.role)
+          .select('name')
+          .exec();
+        const newRole = await this.roleModel
+          .findById(updateUserDto.roleId)
+          .select('name')
+          .exec();
+        changes.push(
+          `Role: Changed from ${oldRole?.name || 'None'} to ${newRole?.name}`,
+        );
+      }
+      if (
+        updateUserDto.designationId &&
+        user.designation?.toString() !== updateUserDto.designationId
+      ) {
+        const oldDesignation = await this.designationModel
+          .findById(user.designation)
+          .select('name')
+          .exec();
+        const newDesignation = await this.designationModel
+          .findById(updateUserDto.designationId)
+          .select('name')
+          .exec();
+        changes.push(
+          `Designation: Changed from ${oldDesignation?.name || 'None'} to ${newDesignation?.name}`,
+        );
+      }
+
       const updatedUser = await this.orgUserModel.findByIdAndUpdate(
         id,
         {
@@ -163,6 +244,7 @@ export class OrganizationUserService {
           new: true,
         },
       );
+
       // If designation is being updated, create job history entry
       if (
         updateUserDto.designationId &&
@@ -176,6 +258,81 @@ export class OrganizationUserService {
           updatedBy: new Types.ObjectId(updatedBy),
         });
       }
+
+      // Fetch the user who is performing the update
+      const updatedByUser = await this.orgUserModel
+        .findById(updatedBy)
+        .select('name email')
+        .exec();
+
+      // Check if any additional details are present
+      const additionalDetails = [
+        updateUserDto.phone ? `<li>Phone: ${updateUserDto.phone}</li>` : '',
+        updateUserDto.location
+          ? `<li>Location: ${updateUserDto.location}</li>`
+          : '',
+        updateUserDto.hourlyRate
+          ? `<li>Hourly Rate: ${updateUserDto.hourlyRate}</li>`
+          : '',
+        updateUserDto.percentageShare
+          ? `<li>Percentage Share: ${updateUserDto.percentageShare}</li>`
+          : '',
+      ].filter(Boolean); // Remove empty strings
+
+      const emailBody = `
+        <p>Dear HR/Reporting Manager,</p>
+        <p>The following changes have been made to the profile of ${user.name} by ${updatedByUser?.name || 'an administrator'} (${updatedByUser?.email || 'unknown'}):</p>
+        <ul>
+          ${changes.map((change) => `<li>${change}</li>`).join('')}
+        </ul>
+        ${
+          additionalDetails.length > 0
+            ? `
+          <p>Additional Details:</p>
+          <ul>
+            ${additionalDetails.join('')}
+          </ul>
+        `
+            : ''
+        }
+        <p>Best regards,<br>Your Organization</p>
+      `;
+
+      // Fetch HR emails from environment
+      const hrEmails = this.hrEmails;
+
+      // Fetch reporting manager email
+      const reportingManager = await this.orgUserModel
+        .findById(updatedUser.reportingManager)
+        .select('email')
+        .exec();
+      const reportingManagerEmail = reportingManager?.email;
+
+      // Send emails asynchronously
+      const emailPromises = [];
+      if (hrEmails.length > 0) {
+        emailPromises.push(
+          this.mailService.sendEmail({
+            to: hrEmails,
+            subject: 'User Profile Updated',
+            html: emailBody,
+          }),
+        );
+      }
+      if (reportingManagerEmail) {
+        emailPromises.push(
+          this.mailService.sendEmail({
+            to: reportingManagerEmail,
+            subject: 'User Profile Updated',
+            html: emailBody,
+          }),
+        );
+      }
+
+      // Run email sending in the background
+      Promise.all(emailPromises).catch((error) => {
+        console.error('Failed to send update emails:', error);
+      });
 
       return getSuccessResponse(updatedUser, HttpResponseMessage.OK);
     } catch (error) {
@@ -197,8 +354,15 @@ export class OrganizationUserService {
     return getSuccessResponse(history, HttpResponseMessage.OK);
   }
 
-  async updateUserStatus(id: string, { isActive }: UpdateUserStatusDto) {
-    const user = await this.orgUserModel.findById(id).populate('role');
+  async updateUserStatus(
+    id: string,
+    { isActive }: UpdateUserStatusDto,
+    updatedBy: string,
+  ) {
+    const user = await this.orgUserModel.findById(id).populate({
+      path: 'role',
+      select: 'name',
+    });
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -210,6 +374,61 @@ export class OrganizationUserService {
       { isActive },
       { new: true },
     );
+
+    // Track changes
+    const changes = [`Status: Changed to ${isActive ? 'Active' : 'Inactive'}`];
+
+    // Fetch the user who is performing the update
+    const updatedByUser = await this.orgUserModel
+      .findById(updatedBy)
+      .select('name email')
+      .exec();
+
+    const emailBody = `
+      <p>Dear HR/Reporting Manager,</p>
+      <p>The following changes have been made to the profile of ${user.name} by ${updatedByUser?.name || 'an administrator'} (${updatedByUser?.email || 'unknown'}):</p>
+      <ul>
+        ${changes.map((change) => `<li>${change}</li>`).join('')}
+      </ul>
+      <p>Best regards,<br>Your Organization</p>
+    `;
+
+    // Fetch HR emails from environment
+    const hrEmails = this.hrEmails;
+
+    // Fetch reporting manager email
+    const reportingManager = await this.orgUserModel
+      .findById(user.reportingManager)
+      .select('email')
+      .exec();
+    const reportingManagerEmail = reportingManager?.email;
+
+    // Send emails asynchronously
+    const emailPromises = [];
+    if (hrEmails.length > 0) {
+      emailPromises.push(
+        this.mailService.sendEmail({
+          to: hrEmails,
+          subject: 'User Profile Updated',
+          html: emailBody,
+        }),
+      );
+    }
+    if (reportingManagerEmail) {
+      emailPromises.push(
+        this.mailService.sendEmail({
+          to: reportingManagerEmail,
+          subject: 'User Profile Updated',
+          html: emailBody,
+        }),
+      );
+    }
+
+    // Run email sending in the background
+    Promise.all(emailPromises).catch((error) => {
+      console.error('Failed to send update emails:', error);
+    });
+
     return getSuccessResponse(updatedUser, HttpResponseMessage.OK);
   }
 
@@ -405,30 +624,6 @@ export class OrganizationUserService {
 
     return getSuccessResponse(user, HttpResponseMessage.OK);
   }
-
-  // async getUsersByRole(roleId: string) {
-  //   const users = await this.orgUserModel
-  //     .find({ role: roleId })
-  //     .populate('role')
-  //     .populate('designation')
-  //     .populate('reportingManager')
-  //     .select('-password -refreshToken')
-  //     .lean();
-
-  //   return getSuccessResponse(users, HttpResponseMessage.OK);
-  // }
-
-  // async getUsersByDesignation(designationId: string) {
-  //   const users = await this.orgUserModel
-  //     .find({ designation: designationId })
-  //     .populate('role')
-  //     .populate('designation')
-  //     .populate('reportingManager')
-  //     .select('-password -refreshToken')
-  //     .lean();
-
-  //   return getSuccessResponse(users, HttpResponseMessage.OK);
-  // }
 
   async deleteUser(id: string) {
     const user = await this.orgUserModel.findByIdAndDelete(
