@@ -54,6 +54,7 @@ import { PaymentService } from '../payment/payment.service';
 import { UserService } from '../user/services/user.service';
 import { MailService } from '../../services/mail/mail.service';
 import { ConfigService } from '@nestjs/config';
+import { TicketStatus } from '../../common/enums/ticket.enum';
 @Injectable()
 export class LeadService {
   private readonly logger: Logger = new Logger(LeadService.name);
@@ -1418,7 +1419,7 @@ export class LeadService {
     );
   }
 
-  // async getDashboardAnalytics(filters:){
+
   private getDateGrouping(timeAggregation: TimeAggregation) {
     switch (timeAggregation) {
       case TimeAggregation.DAILY:
@@ -1474,269 +1475,241 @@ export class LeadService {
     return getSuccessResponse(result, HttpResponseMessage.OK);
   }
 
-  private async getPeriodData(
-    startDate: string,
-    endDate: string,
-    filters: AnalyticsDto,
-  ) {
+  private async getPeriodData(startDate: string, endDate: string, filters: AnalyticsDto) {
     const matchStage: any = {};
     const dateRange = {
       $gte: new Date(startDate),
-      $lte: new Date(endDate),
+      $lte: new Date(endDate)
     };
     const dateFormat = this.getDateGrouping(filters.timeAggregation);
-
+  
     if (filters.serviceIds?.length) {
       matchStage['plan.service._id'] = {
-        $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+        $in: filters.serviceIds.map(id => new Types.ObjectId(id))
       };
     }
-
+  
     if (filters.countryIds?.length) {
       matchStage['assignedToData.countries'] = {
-        $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+        $in: filters.countryIds.map(id => new Types.ObjectId(id))
       };
     }
-
+  
     const result: any = {};
-
-    // WIP Lead Analytics
+  
     if (!filters.type || filters.type === AnalyticsType.WIP) {
       const wipLeads = await this.leadModel.aggregate([
         {
           $match: {
             type: LeadType.WIP,
-            // Match based on the date range for either createdAt or updatedAt
             $or: [
-              {
-                // Match if createdAt falls within the date range
-                createdAt: {
-                  $gte: new Date(startDate),
-                  $lte: new Date(endDate),
-                },
-              },
-              {
-                // Match if status is CLOSED and updatedAt falls within the date range
+              { createdAt: dateRange },
+              { 
                 status: WipLeadStatus.CLOSED,
-                updatedAt: {
-                  $gte: new Date(startDate),
-                  $lte: new Date(endDate),
-                },
-              },
+                updatedAt: dateRange 
+              }
             ],
-            ...matchStage, // Other match conditions
-          },
+            ...matchStage
+          }
         },
         {
           $project: {
-            dateField: {
-              $cond: {
-                if: { $eq: ['$status', WipLeadStatus.CLOSED] },
-                then: '$updatedAt', // Use updatedAt if the status is CLOSED
-                else: '$createdAt', // Otherwise, use createdAt for created leads
-              },
+            isCreatedInRange: { 
+              $and: [
+                { $gte: ["$createdAt", new Date(startDate)] },
+                { $lte: ["$createdAt", new Date(endDate)] }
+              ]
             },
-            type: {
-              $cond: {
-                if: { $eq: ['$status', WipLeadStatus.CLOSED] },
-                then: 'closed', // If status is CLOSED, mark as 'closed'
-                else: 'created', // Otherwise, mark as 'created'
-              },
+            isClosedInRange: {
+              $and: [
+                { $eq: ["$status", WipLeadStatus.CLOSED] },
+                { $gte: ["$updatedAt", new Date(startDate)] },
+                { $lte: ["$updatedAt", new Date(endDate)] }
+              ]
             },
-          },
+            createdAt: 1,
+            updatedAt: 1
+          }
         },
-        {
-          $match: {
-            // Ensure that the createdAt or updatedAt falls within the date range for both cases
-            $or: [
-              {
-                createdAt: {
-                  $gte: new Date(startDate),
-                  $lte: new Date(endDate),
-                },
-              },
-              {
-                status: WipLeadStatus.CLOSED,
-                updatedAt: {
-                  $gte: new Date(startDate),
-                  $lte: new Date(endDate),
-                },
-              },
-            ],
-          },
-        },
-        {
-          $group: {
-            _id: {
-              type: '$type', // Group by type (created or closed)
-              date: {
-                $dateToString: {
-                  format: dateFormat, // Format the date
-                  date: '$dateField', // Use the computed dateField
-                },
-              },
-            },
-            count: { $sum: 1 }, // Count the number of leads in each group
-          },
-        },
-        { $sort: { '_id.date': 1 } }, // Sort by date in ascending order
-      ]);
-
-      result.WIP_LEAD = this.formatAnalyticsResult(
-        wipLeads,
-        new Date(startDate),
-        new Date(endDate),
-        filters.timeAggregation,
-      );
-    }
-
-    // NEW Lead Analytics
-    if (!filters.type || filters.type === AnalyticsType.NEW) {
-      const newLeads = await this.leadModel.aggregate([
         {
           $facet: {
             created: [
-              {
-                $match: {
-                  type: LeadType.NEW,
-                  createdAt: dateRange,
-                },
-              },
+              { $match: { isCreatedInRange: true } },
               {
                 $group: {
                   _id: {
                     type: 'created',
-                    date: {
-                      $dateToString: {
-                        format: dateFormat,
-                        date: '$createdAt',
-                      },
-                    },
+                    date: { $dateToString: { format: dateFormat, date: '$createdAt' } }
                   },
-                  count: { $sum: 1 },
-                },
-              },
+                  count: { $sum: 1 }
+                }
+              }
             ],
             closed: [
-              {
-                $match: {
-                  type: LeadType.WIP,
-                  converted: true,
-                },
-              },
-              {
-                $addFields: {
-                  convertedDate: { $toDate: '$convertedAt' },
-                },
-              },
-              {
-                $match: {
-                  convertedDate: dateRange,
-                },
-              },
+              { $match: { isClosedInRange: true } },
               {
                 $group: {
                   _id: {
                     type: 'closed',
-                    date: {
-                      $dateToString: {
-                        format: dateFormat,
-                        date: '$convertedDate',
-                      },
-                    },
+                    date: { $dateToString: { format: dateFormat, date: '$updatedAt' } }
                   },
-                  count: { $sum: 1 },
-                },
-              },
+                  count: { $sum: 1 }
+                }
+              }
+            ]
+          }
+        },
+        { $project: { all: { $concatArrays: ['$created', '$closed'] } } },
+        { $unwind: '$all' },
+        { $replaceRoot: { newRoot: '$all' } },
+        { $sort: { '_id.date': 1 } }
+      ]);
+  
+      result.WIP_LEAD = this.formatAnalyticsResult(wipLeads, new Date(startDate), new Date(endDate), filters.timeAggregation);
+    }
+  
+    if (!filters.type || filters.type === AnalyticsType.NEW) {
+      const newLeads = await this.leadModel.aggregate([
+        {
+          $match: {
+            $or: [
+              { type: LeadType.NEW, createdAt: dateRange },
+              { 
+                type: LeadType.WIP, 
+                converted: true,
+                convertedAt: dateRange 
+              }
             ],
-          },
+            ...matchStage
+          }
         },
         {
           $project: {
-            all: { $concatArrays: ['$created', '$closed'] },
-          },
+            isCreatedInRange: {
+              $and: [
+                { $eq: ["$type", LeadType.NEW] },
+                { $gte: ["$createdAt", new Date(startDate)] },
+                { $lte: ["$createdAt", new Date(endDate)] }
+              ]
+            },
+            isConvertedInRange: {
+              $and: [
+                { $eq: ["$converted", true] },
+                { $gte: ["$convertedAt", new Date(startDate)] },
+                { $lte: ["$convertedAt", new Date(endDate)] }
+              ]
+            },
+            createdAt: 1,
+            convertedAt: 1
+          }
         },
+        {
+          $facet: {
+            created: [
+              { $match: { isCreatedInRange: true } },
+              {
+                $group: {
+                  _id: {
+                    type: 'created',
+                    date: { $dateToString: { format: dateFormat, date: '$createdAt' } }
+                  },
+                  count: { $sum: 1 }
+                }
+              }
+            ],
+            closed: [
+              { $match: { isConvertedInRange: true } },
+              {
+                $group: {
+                  _id: {
+                    type: 'closed',
+                    date: { $dateToString: { format: dateFormat, date: '$convertedAt' } }
+                  },
+                  count: { $sum: 1 }
+                }
+              }
+            ]
+          }
+        },
+        { $project: { all: { $concatArrays: ['$created', '$closed'] } } },
         { $unwind: '$all' },
         { $replaceRoot: { newRoot: '$all' } },
-        { $sort: { '_id.date': 1 } },
+        { $sort: { '_id.date': 1 } }
       ]);
-
-      result.NEW_LEAD = this.formatAnalyticsResult(
-        newLeads,
-        new Date(startDate),
-        new Date(endDate),
-        filters.timeAggregation,
-      );
+  
+      result.NEW_LEAD = this.formatAnalyticsResult(newLeads, new Date(startDate), new Date(endDate), filters.timeAggregation);
     }
-
-    // Support Ticket Analytics
+  
     if (!filters.type || filters.type === AnalyticsType.SUPPORT) {
       const tickets = await this.ticketModel.aggregate([
         {
           $match: {
             $or: [
               { createdAt: dateRange },
-              {
-                status: 'CLOSED',
-                updatedAt: dateRange,
-              },
+              { status: TicketStatus.CLOSED, updatedAt: dateRange }
             ],
-            ...matchStage,
-          },
+            ...matchStage
+          }
         },
         {
           $project: {
-            dateField: {
-              $switch: {
-                branches: [
-                  {
-                    case: { $eq: ['$status', 'CLOSED'] },
-                    then: '$updatedAt',
-                  },
-                ],
-                default: '$createdAt',
-              },
+            isCreatedInRange: {
+              $and: [
+                { $gte: ["$createdAt", new Date(startDate)] },
+                { $lte: ["$createdAt", new Date(endDate)] }
+              ]
             },
-            type: {
-              $switch: {
-                branches: [
-                  {
-                    case: { $eq: ['$status', 'CLOSED'] },
-                    then: 'closed',
-                  },
-                ],
-                default: 'created',
-              },
+            isClosedInRange: {
+              $and: [
+                { $eq: ["$status", TicketStatus.CLOSED] },
+                { $gte: ["$updatedAt", new Date(startDate)] },
+                { $lte: ["$updatedAt", new Date(endDate)] }
+              ]
             },
-          },
+            createdAt: 1,
+            updatedAt: 1
+          }
         },
         {
-          $group: {
-            _id: {
-              type: '$type',
-              date: {
-                $dateToString: {
-                  format: dateFormat,
-                  date: '$dateField',
-                },
-              },
-            },
-            count: { $sum: 1 },
-          },
+          $facet: {
+            created: [
+              { $match: { isCreatedInRange: true } },
+              {
+                $group: {
+                  _id: {
+                    type: 'created',
+                    date: { $dateToString: { format: dateFormat, date: '$createdAt' } }
+                  },
+                  count: { $sum: 1 }
+                }
+              }
+            ],
+            closed: [
+              { $match: { isClosedInRange: true } },
+              {
+                $group: {
+                  _id: {
+                    type: 'closed',
+                    date: { $dateToString: { format: dateFormat, date: '$updatedAt' } }
+                  },
+                  count: { $sum: 1 }
+                }
+              }
+            ]
+          }
         },
-        { $sort: { '_id.date': 1 } },
+        { $project: { all: { $concatArrays: ['$created', '$closed'] } } },
+        { $unwind: '$all' },
+        { $replaceRoot: { newRoot: '$all' } },
+        { $sort: { '_id.date': 1 } }
       ]);
-
-      result.SUPPORT = this.formatAnalyticsResult(
-        tickets,
-        new Date(startDate),
-        new Date(endDate),
-        filters.timeAggregation,
-      );
+  
+      result.SUPPORT = this.formatAnalyticsResult(tickets, new Date(startDate), new Date(endDate), filters.timeAggregation);
     }
-
+  
     return result;
   }
+  
 
   private formatAnalyticsResult(
     data: any[],

@@ -270,10 +270,6 @@ export class LeadController {
     return this.leadService.getLeads(filters);
   }
 
-  // @Get('analytics/dashboard')
-  // getDashboardAnalytics(@Query() filters:AnalyticsFilterDto) {
-  //   return  this.leadService.getDashboardAnalytics(filters)
-  // }
   @Get('analytics/tickets')
   getAnalytics(@Query() filters: AnalyticsDto) {
     return this.leadService.getAnalytics(filters);
