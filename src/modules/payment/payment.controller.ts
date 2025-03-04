@@ -42,7 +42,7 @@ export class PaymentController {
   @Get('history')
   getPaymentHistory(
     @ExtractUserId() userId: string,
-    @Query() filters: GetPaymentHistoryDto
+    @Query() filters: GetPaymentHistoryDto,
   ) {
     return this.paymentService.getPaymentHistory(userId, filters);
   }

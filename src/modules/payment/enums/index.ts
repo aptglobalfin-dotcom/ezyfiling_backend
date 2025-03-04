@@ -15,5 +15,5 @@ export enum TimeAggregation {
 
 export enum PaymentSort {
   LATEST = 'latest',
-  OLDEST = 'oldest'
+  OLDEST = 'oldest',
 }

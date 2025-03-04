@@ -319,10 +319,7 @@ export class PaymentService {
     }
   }
 
-  async getPaymentHistory(
-    userId: string,
-    filters: GetPaymentHistoryDto
-  ) {
+  async getPaymentHistory(userId: string, filters: GetPaymentHistoryDto) {
     const query: any = { userId };
 
     if (filters.status) {

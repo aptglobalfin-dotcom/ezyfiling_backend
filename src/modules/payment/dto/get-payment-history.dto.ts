@@ -1,5 +1,5 @@
 import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { PaymentStatus,PaymentSort } from '../enums';
+import { PaymentStatus, PaymentSort } from '../enums';
 
 export class GetPaymentHistoryDto {
   @IsOptional()
