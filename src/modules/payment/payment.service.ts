@@ -24,7 +24,7 @@ import { QuestionAnswerDto } from '../lead/dto/create-lead.dto';
 import { PaymentAssignment } from './schemas/payment-assignment.schema';
 import { LeadTimelineAction, UserType } from '../lead/enums';
 import { GeneratePaymentDto } from './dto/generate-payment.dto';
-import { PaymentStatus } from './enums';
+import { PaymentSort, PaymentStatus } from './enums';
 import { ILeadResponseWrapper } from '../../common/interfaces/lead-response.interface';
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
@@ -37,6 +37,7 @@ import { MailService } from '../../services/mail/mail.service';
 import { UserService } from '../user/services/user.service';
 import { formatPlanName } from '../../utils/format/format.plan.name';
 import { RedisService } from '../../services/redis/redis.service';
+import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
 
 @Injectable()
 export class PaymentService {
@@ -320,11 +321,7 @@ export class PaymentService {
 
   async getPaymentHistory(
     userId: string,
-    filters: {
-      status?: string;
-      sort?: 'latest' | 'oldest';
-      serviceId?: string;
-    },
+    filters: GetPaymentHistoryDto
   ) {
     const query: any = { userId };
 
@@ -358,7 +355,7 @@ export class PaymentService {
     }
 
     if (filters.sort) {
-      const sortOrder = filters.sort === 'latest' ? -1 : 1;
+      const sortOrder = filters.sort === PaymentSort.LATEST ? -1 : 1;
       paymentQuery = paymentQuery.sort({ createdAt: sortOrder });
     } else {
       paymentQuery.sort({ createdAt: -1 });

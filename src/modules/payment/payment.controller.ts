@@ -16,6 +16,7 @@ import { GeneratePaymentDto } from './dto/generate-payment.dto';
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
+import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
 
 @Controller({
   path: 'payments',
@@ -41,15 +42,9 @@ export class PaymentController {
   @Get('history')
   getPaymentHistory(
     @ExtractUserId() userId: string,
-    @Query('status') status?: string,
-    @Query('sort') sort?: 'latest' | 'oldest',
-    @Query('serviceId') serviceId?: string,
+    @Query() filters: GetPaymentHistoryDto
   ) {
-    return this.paymentService.getPaymentHistory(userId, {
-      status,
-      sort,
-      serviceId,
-    });
+    return this.paymentService.getPaymentHistory(userId, filters);
   }
 
   @Post('verify')

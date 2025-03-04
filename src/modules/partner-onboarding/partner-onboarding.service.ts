@@ -44,7 +44,7 @@ export class PartnerOnboardingService {
     private readonly designationModel: Model<Designation>,
   ) {}
   private readonly serviceRequirements = {
-    [`${ServiceType.TAX_FILING} Partners`]: {
+    [`${ServiceType.ITR_SERVICE} Partners`]: {
       certificate: [
         {
           name: CertificateTypes.AADHAR,
@@ -268,7 +268,57 @@ export class PartnerOnboardingService {
         },
       ],
     },
-    [`${ServiceType.BUSINESS_ADVISORY} Partners`]: {
+    [`${ServiceType.BUSINESS_SETUP} Partners`]: {
+      certificate: [
+        {
+          name: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
+          type: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
+          description: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,
+          inputType: inputType.TEXT,
+        },
+        {
+          name: CertificateTypes.BUSINESS_REGISTRATION,
+          type: CertificateTypes.BUSINESS_REGISTRATION,
+          description: CertificateTypes.BUSINESS_REGISTRATION,
+          inputType: inputType.TEXT,
+        },
+        {
+          name: CertificateTypes.PAN_CARD,
+          type: CertificateTypes.PAN_CARD,
+          description: CertificateTypes.PAN_CARD,
+          inputType: inputType.TEXT,
+        },
+      ],
+      experience: [
+        {
+          name: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
+          type: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
+          description: ExperienceTypes.BUSINESS_ADVISORY_EXPERIENCE,
+          inputType: inputType.TEXT,
+        },
+        {
+          name: ExperienceTypes.CASE_STUDIES,
+          type: ExperienceTypes.CASE_STUDIES,
+          description: ExperienceTypes.CASE_STUDIES,
+          inputType: inputType.DOC,
+        },
+      ],
+      legal: [
+        {
+          name: LegalTypes.ID_PROOF,
+          type: LegalTypes.ID_PROOF,
+          description: 'File format should be PDF and should not exceed 5MB.',
+          inputType: inputType.DOC,
+        },
+        {
+          name: LegalTypes.NDA,
+          type: LegalTypes.NDA,
+          description: 'File format should be PDF and should not exceed 5MB.',
+          inputType: inputType.DOC,
+        },
+      ],
+    },
+    [`${ServiceType.BUSINESS_CONSULTING_SERVICES} Partners`]: {
       certificate: [
         {
           name: CertificateTypes.FINANCIAL_CONSULTING_CERTIFICATION,

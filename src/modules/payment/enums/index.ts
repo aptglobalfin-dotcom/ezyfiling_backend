@@ -12,3 +12,8 @@ export enum TimeAggregation {
   MONTHLY = 'monthly',
   YEARLY = 'yearly',
 }
+
+export enum PaymentSort {
+  LATEST = 'latest',
+  OLDEST = 'oldest'
+}
