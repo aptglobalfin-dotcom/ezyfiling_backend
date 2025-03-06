@@ -188,7 +188,7 @@ export class PaymentService {
       )
       .populate({
         path: 'planId',
-        select: 'description sacCode'
+        select: 'description sacCode',
       });
 
     if (updatedPayment) {
@@ -520,21 +520,20 @@ export class PaymentService {
     payment: any,
     maxRetries = 3,
 
-
     attempt = 0,
   ): Promise<void> {
     try {
       const user = await this.userService.findById(payment.userId.toString());
-    
-    const customerDetails = {
-      name: user.data.user.fullName,
-      phone: user.data.user.phone || '',
-      email: user.data.user.email
-    };
+
+      const customerDetails = {
+        name: user.data.user.fullName,
+        phone: user.data.user.phone || '',
+        email: user.data.user.email,
+      };
       const invoicePdf = await this.invoiceGenerator.generateInvoice({
         payment,
         serviceDetails: payment.planId,
-        customerDetails
+        customerDetails,
       });
       const invoiceFile = {
         buffer: invoicePdf,
@@ -730,7 +729,7 @@ export class PaymentService {
       })
       .populate({
         path: 'planId',
-        select: 'description sacCode'
+        select: 'description sacCode',
       });
     if (!payment) {
       throw new NotFoundException('Payment not found');
@@ -1156,26 +1155,23 @@ export class PaymentService {
         select: 'name description service sacCode descriptionOfCode',
         populate: {
           path: 'service',
-          select: 'name'
+          select: 'name',
         },
-      }).lean();
-  
+      })
+      .lean();
+
     if (!payment) {
       throw new NotFoundException('Payment not found');
     }
-  
+
     await this.generateAndUploadInvoice(payment);
-  
+
     const updatedPayment = await this.paymentModel.findById(paymentId);
-  
+
     return {
       message: 'Invoice generated successfully',
       invoiceUrl: updatedPayment.invoiceUrl,
-      paymentId: updatedPayment._id
+      paymentId: updatedPayment._id,
     };
   }
-  
-  
-  
-
 }

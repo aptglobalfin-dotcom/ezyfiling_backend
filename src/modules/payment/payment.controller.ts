@@ -81,6 +81,4 @@ export class PaymentController {
   async regenerateInvoice(@Param('paymentId') paymentId: string) {
     return this.paymentService.regenerateInvoice(paymentId);
   }
-  
-
 }

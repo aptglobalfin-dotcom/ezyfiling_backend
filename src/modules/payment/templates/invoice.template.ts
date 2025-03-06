@@ -13,46 +13,46 @@
 //           margin: 0 auto;
 //           padding: 20px;
 //         }
-        
+
 //         .header {
 //           text-align: center;
 //           margin-bottom: 30px;
 //         }
-        
+
 //         .company-name {
 //           font-size: 24px;
 //           font-weight: bold;
 //           margin-bottom: 10px;
 //         }
-        
+
 //         .service-name {
 //           font-size: 18px;
 //           color: #444;
 //           margin-bottom: 15px;
 //         }
-        
+
 //         .registration-numbers {
 //           display: flex;
 //           justify-content: space-between;
 //           margin-bottom: 20px;
 //           font-size: 14px;
 //         }
-        
+
 //         .payment-details {
 //           margin-bottom: 30px;
 //         }
-        
+
 //         .payment-row {
 //           display: flex;
 //           justify-content: space-between;
 //           margin-bottom: 10px;
 //         }
-        
+
 //         .amount-section {
 //           border-top: 1px solid #ddd;
 //           padding-top: 20px;
 //         }
-        
+
 //         .amount-row {
 //           display: flex;
 //           justify-content: space-between;
@@ -103,10 +103,9 @@
 // };
 export const generateInvoiceHTML = (data: {
   payment: any;
-  serviceDetails:any;
+  serviceDetails: any;
   customerDetails: any;
 }) => {
-   
   const subTotal = data.payment.amount;
   const sgst = subTotal * 0.09;
   const cgst = subTotal * 0.09;
