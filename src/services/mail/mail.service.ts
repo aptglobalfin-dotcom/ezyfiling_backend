@@ -49,7 +49,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -70,7 +69,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -103,7 +101,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -138,7 +135,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -162,7 +158,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -186,7 +181,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -216,7 +210,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
   async sendTicketAssignedEmail(
@@ -282,7 +275,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
   async sendEmail({
@@ -306,7 +298,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -342,7 +333,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
   async sendPaymentLinkEmail(
@@ -373,7 +363,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -403,7 +392,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 
@@ -426,7 +414,6 @@ export class MailService {
       return transport;
     } catch (error) {
       this.logger.error('SendGrid Error:', error);
-      throw error;
     }
   }
 }
