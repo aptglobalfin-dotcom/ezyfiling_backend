@@ -97,10 +97,11 @@ export class PaymentService {
         amountShare,
         finalPrice,
       } = createOrderDto;
+      const orderAmount = finalPrice * 100;
 
       // Create Razorpay order
       const order = await this.razorpay.orders.create({
-        amount: finalPrice * 100, // Convert to smallest currency unit
+        amount: parseFloat(orderAmount.toFixed(2)), // Convert to smallest currency unit
         currency: currency || 'INR',
       });
 
