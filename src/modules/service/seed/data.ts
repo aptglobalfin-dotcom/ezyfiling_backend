@@ -124,6 +124,9 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Premium NRI Tax Filing Service',
                   price: 4999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
@@ -139,6 +142,9 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Business Regular Filing',
                   price: 4999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     ' Computation of Income will be provided',
@@ -155,6 +161,9 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Business Basic Filing',
                   price: 2999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
@@ -170,6 +179,9 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Complex ITR Filing with Foreign Income',
                   price: 3499,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
@@ -187,6 +199,9 @@ export const seedData = {
                   description:
                     'Complex ITR Filing (Salary, House Property, Other Income, Capital Gains)',
                   price: 2499,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
@@ -202,6 +217,9 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Basic ITR Filing',
                   price: 999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
@@ -217,6 +235,9 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Premium ITR Filing',
                   price: 1999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
@@ -323,6 +344,9 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Premium NRI Tax Filing Service',
                   price: 4999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Computation of Income will be provided',
@@ -361,6 +385,9 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Basic Advance Tax Calculation',
                   price: 999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Periodic reminder for Advance Tax Payable',
@@ -391,6 +418,9 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Advanced Advance Tax Calculation',
                   price: 4999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Suitable for Business and NRI People',
@@ -441,6 +471,9 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Basic TDS Return Filing',
                   price: 1999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Expert assisted TDS / TCS Return filing',
@@ -456,6 +489,9 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Advanced TDS Return Filing',
                   price: 3499,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Expert assisted TDS / TCS Return filing',
@@ -494,6 +530,9 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Basic Tax Planning',
                   price: 999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Source of Income from Salary, House Property and Other Sources',
@@ -523,6 +562,9 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Advanced Tax Planning',
                   price: 4999,
+                  sacCode: '998232',
+                  descriptionOfCode:
+                    'Individual Tax Preparation And Planning Services',
                   priceType: PriceType.FIXED,
                   features: [
                     'Covering All the Sources of Income',
@@ -564,6 +606,9 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'Basic Reply to Notice',
                   price: 999,
+                  sacCode: '998212',
+                  descriptionOfCode:
+                    'Legal Advisory And Representation Services Concerning Other Fields Of Law.',
                   priceType: PriceType.FIXED,
                   features: [
                     'Simple response with Cross checking with ITR',
@@ -600,6 +645,9 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Advanced Reply to Notice',
                   price: 1999,
+                  sacCode: '998212',
+                  descriptionOfCode:
+                    'Legal Advisory And Representation Services Concerning Other Fields Of Law.',
                   priceType: PriceType.FIXED,
                   features: [
                     'Transaction Notice',
@@ -633,6 +681,9 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Scrutiny Assessment Reply to Notice',
                   price: 24999,
+                  sacCode: '998212',
+                  descriptionOfCode:
+                    'Legal Advisory And Representation Services Concerning Other Fields Of Law.',
                   priceType: PriceType.FIXED,
                   features: [
                     'Evaluation by Subject Matter Expert',
@@ -670,6 +721,9 @@ export const seedData = {
                   name: PlanName.APPEAL_CIT_A,
                   type: PlanType.COMPLEX,
                   price: 34999,
+                  sacCode: '998212',
+                  descriptionOfCode:
+                    'Legal Advisory And Representation Services Concerning Other Fields Of Law.',
                   priceType: PriceType.FIXED,
                   description: 'Appeal in Form 35 (CIT-A)',
                   features: [
@@ -701,6 +755,9 @@ export const seedData = {
                   name: PlanName.APPEAL_ITAT,
                   type: PlanType.COMPLEX,
                   price: 44999,
+                  sacCode: '998212',
+                  descriptionOfCode:
+                    'Legal Advisory And Representation Services Concerning Other Fields Of Law.',
                   priceType: PriceType.FIXED,
                   description: 'Appeal in Form 36 (ITAT)',
                   features: [
@@ -742,6 +799,8 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Foreign Remittance (Form 15CA/15CB)',
                   price: 2999,
+                  sacCode: '998216',
+                  descriptionOfCode: 'Other Legal Services N.E.C.',
                   priceType: PriceType.FIXED,
                   features: [
                     'Expert assisted filing of Form 15CB and Form 15CA',
@@ -773,6 +832,8 @@ export const seedData = {
                   type: PlanType.SIMPLE,
                   description: 'TDS on Immovable Property FOR 26QB',
                   price: 1999,
+                  sacCode: '998216',
+                  descriptionOfCode: 'Other Legal Services N.E.C.',
                   priceType: PriceType.FIXED,
                   features: [
                     'Expert assisted filing of Form 26QB',
@@ -801,6 +862,8 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Lower Tax Deduction Certificate',
                   price: 14999,
+                  sacCode: '998216',
+                  descriptionOfCode: 'Other Legal Services N.E.C.',
                   priceType: PriceType.LUMPSUM,
                   features: [
                     'Expert Consultation for obtaining lower tax deduction certificate',
@@ -828,6 +891,8 @@ export const seedData = {
                   type: PlanType.COMPLEX,
                   description: 'Tax Audit',
                   price: 24999,
+                  sacCode: '998221',
+                  descriptionOfCode: 'Financial Auditing Services',
                   priceType: PriceType.LUMPSUM,
                   features: [
                     'Evaluation by Expert Chartered Accountants',
@@ -862,6 +927,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST Registration',
           price: 5999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C',
           priceType: PriceType.FIXED,
           features: [
             'Application for GST Registration',
@@ -875,6 +942,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'GST Cancellation',
           price: 4999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C',
           priceType: PriceType.FIXED,
           features: [
             'Application in respective form',
@@ -891,6 +960,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST Modification',
           price: 1499,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C',
           priceType: PriceType.FIXED,
           countries: [CountryIdentifier.INDIA],
           features: [
@@ -908,6 +979,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST NIL Return',
           price: 499,
+          sacCode: '998232',
+          descriptionOfCode: 'Individual Tax Preparation And Planning Services',
           priceType: PriceType.FIXED,
           planDuration: 1,
           features: [
@@ -944,6 +1017,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST Return (Normal Dealer)',
           price: 2499,
+          sacCode: '998232',
+          descriptionOfCode: 'Individual Tax Preparation And Planning Services',
           priceType: PriceType.FIXED,
           planDuration: 1,
           features: [
@@ -982,6 +1057,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'GSTR-9 & 9C Annual Return (Normal Dealer)',
           price: 20999,
+          sacCode: '998232',
+          descriptionOfCode: 'Individual Tax Preparation And Planning Services',
           priceType: PriceType.FIXED,
           features: [
             'Reconciliation of GST Liability on Sales with Books',
@@ -998,6 +1075,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST Return (Composite Dealer)',
           price: 2499,
+          sacCode: '998232',
+          descriptionOfCode: 'Individual Tax Preparation And Planning Services',
           priceType: PriceType.FIXED,
           features: [
             'CMP-08 Filing',
@@ -1014,6 +1093,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST Annual Returns (Composition Dealer)',
           price: 5999,
+          sacCode: '998232',
+          descriptionOfCode: 'Individual Tax Preparation And Planning Services',
           priceType: PriceType.FIXED,
           features: [
             'GSTR-4 Filing',
@@ -1030,6 +1111,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'GST LUT',
           price: 2499,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Export Goods and Services without Payment of Tax',
@@ -1045,6 +1128,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'GST Refund',
           price: 24999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Application in respective form',
@@ -1061,6 +1146,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'GST Appeal',
           price: 24999,
+          sacCode: '998212',
+          descriptionOfCode:
+            'Legal Advisory And Representation Services Concerning Other Fields Of Law.',
           priceType: PriceType.FIXED,
           features: [
             'Application in respective form',
@@ -1090,6 +1178,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'Basic FEMA Compliance',
           price: 15999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Overseas Direct Investment',
@@ -1105,6 +1195,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'Basic FEMA Compliance',
           price: 15999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Foreign Direct Investment',
@@ -1120,6 +1212,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Advanced FEMA Compliance',
           price: 35999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'RBI Filing for Inward / Outward Remittances',
@@ -1136,6 +1230,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Advanced FEMA Compliance',
           price: 10999,
+          sacCode: '9983',
+          descriptionOfCode:
+            'Other Professional, Technical And Business Services',
           per_hour: true,
           priceType: PriceType.FIXED,
           features: [
@@ -1164,6 +1261,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'Annual Filing Company',
           price: 4999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Company - Financial Statement Filing (AOC-4)',
@@ -1180,6 +1279,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'Annual Filing 11 LLP',
           price: 1499,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Form 11 - The Annual Return',
@@ -1194,6 +1295,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'Annual Filing 8 LLP',
           price: 1499,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Form 8 - The Statement of Account & Solvency',
@@ -1208,6 +1311,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'Others Forms Filing(Regular)',
           price: 1499,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Director KYC (DIR-3)',
@@ -1228,6 +1333,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Winding Up',
           price: 14999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.LUMPSUM,
           features: [
             'Winding Up procedure for closure of company',
@@ -1243,6 +1350,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Any Legal Consulting for ROC',
           price: 7999,
+          sacCode: '9983',
+          descriptionOfCode:
+            'Other Professional, Technical And Business Services',
           per_hour: true,
           priceType: PriceType.FIXED,
           features: [
@@ -1270,6 +1380,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'Company Formation',
           price: 12999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Name Application ROC Spice+Part A',
@@ -1299,6 +1411,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'Limited Liability Partnership (LLP) Formation',
           price: 9999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Run LLP and Form FiLLiP',
@@ -1326,6 +1440,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Start-Up India Registration',
           price: 11999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Complete Expert Assisted Registration',
@@ -1341,6 +1457,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'PTRC / PTEC Registration',
           price: 2499,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Complete Expert Assisted Registration',
@@ -1356,6 +1474,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Partnership Firm Registration (ROF)',
           price: 5999,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Complete Expert Assisted Registration',
@@ -1371,6 +1491,8 @@ export const seedData = {
           type: PlanType.SIMPLE,
           description: 'MSME Udyam Registration',
           price: 1499,
+          sacCode: '998216',
+          descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
           features: [
             'Complete Expert Assisted Registration',
@@ -1402,6 +1524,9 @@ export const seedData = {
           description:
             'Setting-Up of Project Office, Liaison Office and Branch Office',
           priceType: PriceType.NON_FIXED,
+          sacCode: '9983',
+          descriptionOfCode:
+            'Other Professional, Technical And Business Services',
           features: [
             'Complete Expert Assisted Registration',
             'Registration Certificate issued from the Respective Authority',
@@ -1422,6 +1547,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'GIFT City Structuring',
           priceType: PriceType.NON_FIXED,
+          sacCode: '9983',
+          descriptionOfCode:
+            'Other Professional, Technical And Business Services',
           features: ['GIFT City Setup', 'Tax Benefits'],
           icon: 'gift-city-icon.svg',
           logic: '',
@@ -1438,6 +1566,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Professional Consultation through Online Mode',
           price: 7999,
+          sacCode: '9983',
+          descriptionOfCode:
+            'Other Professional, Technical And Business Services',
           per_hour: true,
           priceType: PriceType.LUMPSUM,
           features: ['Expert Consultation', 'Online Support'],
@@ -1466,6 +1597,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Startup Plan',
           price: 6999,
+          sacCode: '998222',
+          descriptionOfCode: 'Accounting And Bookkeeping Services',
           planDuration: 3,
           priceType: PriceType.FIXED,
           features: [
@@ -1490,6 +1623,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Basic Plan',
           price: 19999,
+          sacCode: '998222',
+          descriptionOfCode: 'Accounting And Bookkeeping Services',
           planDuration: 12,
           priceType: PriceType.FIXED,
           features: [
@@ -1514,6 +1649,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Advance Plan',
           price: 24999,
+          sacCode: '998222',
+          descriptionOfCode: 'Accounting And Bookkeeping Services',
           planDuration: 12,
           priceType: PriceType.FIXED,
           features: [
@@ -1538,6 +1675,8 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Super Premium Plan',
           price: 29999,
+          sacCode: '998222',
+          descriptionOfCode: 'Accounting And Bookkeeping Services',
           planDuration: 12,
           priceType: PriceType.FIXED,
           features: [
@@ -1562,6 +1701,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Virtual CFO Plan',
           priceType: PriceType.NON_FIXED,
+          sacCode: '998311',
+          descriptionOfCode:
+            'Management Consulting And Management Services Including Financial, Strategic, Human Resources, Marketing, Operations And Supply Chain Management.',
           features: [
             'Tailored Financial Strategy',
             'Cash Flow & Working Capital Management',
@@ -1580,6 +1722,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'M&A and Fundraising Plan',
           priceType: PriceType.NON_FIXED,
+          sacCode: '998311',
+          descriptionOfCode:
+            'Management Consulting And Management Services Including Financial, Strategic, Human Resources, Marketing, Operations And Supply Chain Management.',
           features: [
             'Strategic Deal Evaluation',
             'Financial & Business Valuation',
@@ -1598,6 +1743,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Business Growth Planning and Strategies Plan',
           priceType: PriceType.NON_FIXED,
+          sacCode: '998311',
+          descriptionOfCode:
+            'Management Consulting And Management Services Including Financial, Strategic, Human Resources, Marketing, Operations And Supply Chain Management.',
           features: [
             'Comprehensive Business Evaluation',
             'Market & Industry Research',
@@ -1616,6 +1764,9 @@ export const seedData = {
           type: PlanType.COMPLEX,
           description: 'Professional Consultation Plan',
           price: 7999,
+          sacCode: '9983',
+          descriptionOfCode:
+            'Other Professional, Technical And Business Services.',
           per_hour: true,
           priceType: PriceType.FIXED,
           features: [

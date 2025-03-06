@@ -23,6 +23,8 @@ export interface IPlanData {
   type: PlanType;
   description: string;
   price: number;
+  sacCode: string;
+  descriptionOfCode: string;
   lumpsum?: boolean;
   priceType: PriceType;
   features: string[];

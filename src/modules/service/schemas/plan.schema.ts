@@ -23,6 +23,12 @@ export class Plan extends Document {
   @Prop({ required: true, type: Number })
   price: number;
 
+  @Prop({ required: true })
+  sacCode: string;
+
+  @Prop({ required: true })
+  descriptionOfCode: string;
+
   @Prop({ type: String, enum: PriceType, required: true })
   priceType: PriceType;
 
