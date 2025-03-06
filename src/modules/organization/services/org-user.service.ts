@@ -128,7 +128,7 @@ export class OrganizationUserService {
       }
 
       // Send credentials email with service names and app URL
-      await this.mailService.sendUserCredentials(
+      this.mailService.sendUserCredentials(
         user.email,
         user.name,
         user.email,

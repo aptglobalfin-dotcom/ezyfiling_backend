@@ -307,7 +307,7 @@ export class PaymentService {
       // Send confirmation email
       const user = await this.userService.findById(userId);
       if (user) {
-        await this.mailService.sendServicePurchaseConfirmation(
+        this.mailService.sendServicePurchaseConfirmation(
           user?.data?.user?.email,
           user?.data?.user?.fullName,
           {
@@ -747,7 +747,7 @@ export class PaymentService {
         lead.data.createdBy._id.toString(),
       );
       if (user) {
-        await this.mailService.sendPaymentLinkEmail(
+        this.mailService.sendPaymentLinkEmail(
           user.data.user.email,
           user.data.user.fullName,
           {
@@ -763,15 +763,12 @@ export class PaymentService {
       const superAdminEmail =
         this.configService.get<string>('SUPER_ADMIN_EMAIL');
       if (superAdminEmail) {
-        await this.mailService.sendPaymentLinkAdminNotification(
-          superAdminEmail,
-          {
-            ticketId: lead.data._id.toString(),
-            amount: priceBreakdown.finalPrice, // Send final amount including tax
-            userName: user?.data?.user?.fullName || 'User',
-            adminPanelLink: `${this.configService.get('APP_ADMIN_URL')}/ticket-detail/${lead.data._id}`,
-          },
-        );
+        this.mailService.sendPaymentLinkAdminNotification(superAdminEmail, {
+          ticketId: lead.data._id.toString(),
+          amount: priceBreakdown.finalPrice, // Send final amount including tax
+          userName: user?.data?.user?.fullName || 'User',
+          adminPanelLink: `${this.configService.get('APP_ADMIN_URL')}/ticket-detail/${lead.data._id}`,
+        });
       }
 
       await session.commitTransaction();

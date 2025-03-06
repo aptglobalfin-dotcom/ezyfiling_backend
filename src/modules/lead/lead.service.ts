@@ -724,7 +724,7 @@ export class LeadService {
     if (!verifyDocumentDto.isVerified) {
       const user = await this.userService.findById(lead.createdBy.toString());
       if (user) {
-        await this.mailService.sendDocumentRejectionEmail(
+        this.mailService.sendDocumentRejectionEmail(
           user.data.user.email,
           user.data.user.fullName,
           {

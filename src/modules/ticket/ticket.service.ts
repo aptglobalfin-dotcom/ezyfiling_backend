@@ -97,7 +97,7 @@ export class TicketService {
         const service = await this.serviceModel.findById(
           createTicketDto.serviceId,
         );
-        await this.mailService.sendTicketAssignedEmail(
+        this.mailService.sendTicketAssignedEmail(
           assignedUser.email,
           assignedUser.name,
           ticketNo,
@@ -503,7 +503,7 @@ export class TicketService {
 
     // Send email notification
     try {
-      await this.mailService.sendTicketStatusUpdateEmail(
+      this.mailService.sendTicketStatusUpdateEmail(
         (ticket.assignedTo as PopulatedAssignedTo).email,
         (ticket.assignedTo as PopulatedAssignedTo).name,
         ticket.ticketNo,
