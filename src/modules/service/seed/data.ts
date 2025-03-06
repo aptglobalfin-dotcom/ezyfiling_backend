@@ -14,6 +14,56 @@ import {
 
 import { PLAN_DOCUMENTS } from './plan-documents';
 
+export const countryTaxConfig = {
+  [CountryIdentifier.INDIA]: {
+    taxConfig: [
+      {
+        name: 'GST',
+        percentage: 18,
+        isActive: true,
+        isRequired: true,
+        validationRegex:
+          '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$',
+        metadata: {
+          description: 'Goods and Services Tax',
+          components: {
+            CGST: 9,
+            SGST: 9,
+          },
+        },
+      },
+    ],
+  },
+  [CountryIdentifier.UAE]: {
+    taxConfig: [
+      {
+        name: 'VAT',
+        percentage: 5,
+        isActive: true,
+        isRequired: true,
+        validationRegex: '^[0-9]{15}$',
+        metadata: {
+          description: 'Value Added Tax',
+        },
+      },
+    ],
+  },
+  [CountryIdentifier.SINGAPORE]: {
+    taxConfig: [
+      {
+        name: 'GST',
+        percentage: 8,
+        isActive: true,
+        isRequired: true,
+        validationRegex: '^[A-Z]{1}[0-9]{8}[A-Z]{1}$',
+        metadata: {
+          description: 'Goods and Services Tax',
+        },
+      },
+    ],
+  },
+};
+
 export const seedData = {
   services: [
     {

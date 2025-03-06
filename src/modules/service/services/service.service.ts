@@ -18,7 +18,7 @@ import {
   CountryIdentifier,
   AnswerOption,
 } from '../enums';
-import { seedData } from '../seed/data';
+import { countryTaxConfig, seedData } from '../seed/data';
 import { Question } from '../schemas/question.schema';
 // import { IPlanGroupResponse } from './interfaces/service.interface';
 import { IServiceResponse } from '../interfaces/service.interface';
@@ -33,6 +33,7 @@ import { CouponService } from './coupon.service';
 import { GetCountriesDto } from '../dto/get-contries.dto';
 import { RoleName } from '../../organization/enums/role-name.enum';
 import { Model, Types } from 'mongoose';
+import { TaxService } from '../../payment/services/tax.service';
 
 @Injectable()
 export class ServicePlanService {
@@ -47,6 +48,8 @@ export class ServicePlanService {
     @Inject(forwardRef(() => LeadService))
     private readonly leadService: LeadService,
     private readonly couponService: CouponService,
+    @Inject(forwardRef(() => TaxService))
+    private readonly taxService: TaxService,
   ) {}
 
   async getServiceDetails(serviceType: ServiceType): Promise<IServiceResponse> {
@@ -55,11 +58,20 @@ export class ServicePlanService {
       .populate({
         path: 'countries',
         model: 'Country',
-        select: 'name code identifier',
+        select: 'name code identifier taxConfig isActive',
       })
       .populate({
         path: 'plans',
         model: 'Plan',
+        populate: {
+          path: 'service',
+          model: 'Service',
+          populate: {
+            path: 'countries',
+            model: 'Country',
+            select: 'name code identifier taxConfig isActive',
+          },
+        },
       })
       .populate({
         path: 'planGroups',
@@ -89,6 +101,11 @@ export class ServicePlanService {
     if (!service) {
       throw new NotFoundException('Service not found');
     }
+
+    // Filter out inactive countries and their tax configs
+    service.countries = service.countries.filter(
+      (country: any) => country.isActive,
+    );
 
     return getSuccessResponse(
       this.transformServiceResponse(service),
@@ -141,6 +158,7 @@ export class ServicePlanService {
               requiredDocuments: plan.requiredDocuments,
               questions: plan.questions,
               per_hour: plan.per_hour,
+              service: plan.service,
             })) || []
           : [],
       planGroups:
@@ -208,6 +226,7 @@ export class ServicePlanService {
       // Find or create countries first
       const countryIds = await Promise.all(
         (serviceData.countries || []).map(async (countryId) => {
+          const countryTax = countryTaxConfig[countryId] || { taxConfig: [] };
           const country = await this.countryModel.findOneAndUpdate(
             { identifier: countryId },
             {
@@ -215,6 +234,7 @@ export class ServicePlanService {
               name: CountryName[countryId],
               code: CountryCode[countryId],
               isActive: true,
+              taxConfig: countryTax.taxConfig,
             },
             { upsert: true, new: true },
           );
@@ -437,7 +457,11 @@ export class ServicePlanService {
         populate: {
           path: 'service',
           model: 'Service',
-          select: 'name',
+          populate: {
+            path: 'countries',
+            model: 'Country',
+            select: 'name code identifier taxConfig isActive',
+          },
         },
       })
       .populate({
@@ -453,21 +477,42 @@ export class ServicePlanService {
 
     const plans = planGroup.plans as unknown as Plan[];
 
+    // Transform plans to include tax information
+    const transformedPlans = plans.map((plan: any) => {
+      // Filter active countries and their tax configs
+      const activeCountries = plan.service?.countries
+        ?.filter((country: any) => country.isActive)
+        .map((country: any) => ({
+          id: country._id,
+          name: country.name,
+          code: country.code,
+          identifier: country.identifier,
+          taxConfig:
+            country.taxConfig?.filter((tax: any) => tax.isActive) || [],
+        }));
+
+      return {
+        ...plan.toObject(),
+        serviceName: plan.service?.name,
+        countries: activeCountries || [],
+      };
+    });
+
     // Special handling for INCOME_BUSINESS
     if (answers[QuestionId.INCOME_BUSINESS] === AnswerOption.YES) {
-      const businessPlans = plans
+      const businessPlans = transformedPlans
         .filter((plan) => this.evaluatePlanLogic(plan.logic, answers))
         .slice(0, 2);
       return getSuccessResponse(businessPlans, HttpResponseMessage.OK);
     }
 
     // Find first matching plan
-    const matchingPlan = plans.find((plan) =>
+    const matchingPlan = transformedPlans.find((plan) =>
       this.evaluatePlanLogic(plan.logic, answers),
     );
 
     // Return first matching plan if found, otherwise return all plans
-    const resultPlans = matchingPlan ? [matchingPlan] : plans;
+    const resultPlans = matchingPlan ? [matchingPlan] : transformedPlans;
 
     return getSuccessResponse(resultPlans, HttpResponseMessage.OK);
   }
@@ -478,11 +523,20 @@ export class ServicePlanService {
       .populate({
         path: 'countries',
         model: 'Country',
-        select: 'name code identifier',
+        select: 'name code identifier taxConfig isActive',
       })
       .populate({
         path: 'plans',
         model: 'Plan',
+        populate: {
+          path: 'service',
+          model: 'Service',
+          populate: {
+            path: 'countries',
+            model: 'Country',
+            select: 'name code identifier taxConfig isActive',
+          },
+        },
       })
       .populate({
         path: 'planGroups',
@@ -544,22 +598,6 @@ export class ServicePlanService {
     return getSuccessResponse(hierarchicalQuestions, HttpResponseMessage.OK);
   }
 
-  async getPlanGroupPlans(groupId: string) {
-    const planGroup = await this.planGroupModel
-      .findById(groupId)
-      .populate({
-        path: 'plans',
-        model: 'Plan',
-      })
-      .exec();
-
-    if (!planGroup) {
-      throw new NotFoundException('Plan group not found');
-    }
-
-    return getSuccessResponse(planGroup.plans, HttpResponseMessage.OK);
-  }
-
   async getPlanGroupDetails(groupId: string) {
     const planGroup = await this.planGroupModel
       .findById(groupId)
@@ -573,7 +611,12 @@ export class ServicePlanService {
           model: 'Plan',
           populate: {
             path: 'service',
-            select: 'name',
+            model: 'Service',
+            populate: {
+              path: 'countries',
+              model: 'Country',
+              select: 'name code identifier taxConfig isActive',
+            },
           },
         },
         {
@@ -589,7 +632,12 @@ export class ServicePlanService {
               model: 'Plan',
               populate: {
                 path: 'service',
-                select: 'name',
+                model: 'Service',
+                populate: {
+                  path: 'countries',
+                  model: 'Country',
+                  select: 'name code identifier taxConfig isActive',
+                },
               },
             },
           ],
@@ -616,7 +664,7 @@ export class ServicePlanService {
       return question;
     });
 
-    // Transform subgroup questions
+    // Transform subgroup questions and add tax information
     const transformedSubGroups = planGroup.subGroups?.map((subGroup: any) => {
       const subGroupQuestions = subGroup.questions.filter((q) => !q.groupId);
       const transformedSubGroupQuestions = subGroupQuestions.map(
@@ -633,7 +681,7 @@ export class ServicePlanService {
         },
       );
 
-      // Add serviceName to each plan in subgroup
+      // Add serviceName and tax information to each plan in subgroup
       const plansWithServiceName =
         subGroup.plans?.map((plan: any) => ({
           ...plan,
@@ -652,12 +700,27 @@ export class ServicePlanService {
       };
     });
 
-    // Add serviceName to each plan in main group
+    // Add serviceName and tax information to each plan in main group
     const mainPlansWithServiceName =
-      planGroup.plans?.map((plan: any) => ({
-        ...plan,
-        serviceName: plan.service?.name,
-      })) || [];
+      planGroup.plans?.map((plan: any) => {
+        // Filter active countries and their tax configs
+        const activeCountries = plan.service?.countries
+          ?.filter((country: any) => country.isActive)
+          .map((country: any) => ({
+            id: country._id,
+            name: country.name,
+            code: country.code,
+            identifier: country.identifier,
+            taxConfig:
+              country.taxConfig?.filter((tax: any) => tax.isActive) || [],
+          }));
+
+        return {
+          ...plan,
+          serviceName: plan.service?.name,
+          countries: activeCountries || [],
+        };
+      }) || [];
 
     return getSuccessResponse(
       {
@@ -793,7 +856,43 @@ export class ServicePlanService {
   }
 
   async getDiscountedPlanPrice(planId: string, couponCode: string) {
-    return this.couponService.validateAndCalculateDiscount(planId, couponCode);
+    // Get the discount calculation from coupon service
+    const discountResult =
+      await this.couponService.validateAndCalculateDiscount(planId, couponCode);
+
+    // Get plan details to access the country information
+    const plan = await this.planModel
+      .findById(planId)
+      .populate({
+        path: 'service',
+        populate: {
+          path: 'countries',
+          model: 'Country',
+        },
+      })
+      .lean();
+
+    if (!plan) {
+      throw new NotFoundException('Plan not found');
+    }
+
+    const service = plan.service as any;
+    const country = service.countries[0]; // Assuming first country for now
+
+    // Calculate taxes based on the discounted price
+    const priceBreakdown = await this.taxService.calculateTaxes(
+      discountResult.finalPrice,
+      country.identifier,
+      'INR',
+    );
+
+    // Return combined discount and tax information
+    return {
+      ...discountResult,
+      taxBreakdown: priceBreakdown.taxBreakdown,
+      totalTaxAmount: priceBreakdown.totalTaxAmount,
+      finalPriceWithTax: priceBreakdown.finalPrice,
+    };
   }
 
   async processPlans(

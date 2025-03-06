@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   ValidateNested,
+  IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { Types } from 'mongoose';
@@ -15,6 +16,24 @@ export class QuestionAnswerDto {
 
   @IsString()
   value: string;
+}
+
+export class TaxDetailsDto {
+  @IsString()
+  @IsNotEmpty()
+  taxNumber: string;
+
+  @IsString()
+  @IsNotEmpty()
+  companyName: string;
+
+  @IsOptional()
+  @IsString()
+  companyAddress?: string;
+
+  @IsOptional()
+  @IsObject()
+  additionalDetails?: Record<string, any>;
 }
 
 export class CreateLeadDto {
@@ -37,6 +56,11 @@ export class CreateLeadDto {
   @IsOptional()
   @IsString()
   startDate?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaxDetailsDto)
+  taxDetails?: TaxDetailsDto;
 
   @IsOptional()
   @IsArray()

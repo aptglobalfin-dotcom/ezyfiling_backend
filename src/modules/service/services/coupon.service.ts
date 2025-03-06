@@ -96,9 +96,10 @@ export class CouponService {
     if (coupon.type === CouponType.PERCENTAGE) {
       discountAmount = (plan.price * coupon.value) / 100;
     } else if (coupon.type === CouponType.FLAT) {
-      if (coupon.value > plan.price) {
-        throw new BadRequestException('Coupon value cannot exceed plan price');
-      }
+      // we are checking at controller level
+      // if (coupon.value > plan.price) {
+      //   throw new BadRequestException('Coupon value cannot exceed plan price');
+      // }
       discountAmount = coupon.value;
     }
 

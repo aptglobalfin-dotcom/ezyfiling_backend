@@ -14,12 +14,15 @@ import {
 } from './schemas/payment-assignment.schema';
 import { OrganizationModule } from '../organization/organization.module';
 import { UserModule } from '../user/user.module';
+import { TaxService } from './services/tax.service';
+import { Country, CountrySchema } from '../service/schemas/country.schema';
 @Module({
   imports: [
     ConfigModule,
-    MongooseModule.forFeature([{ name: Payment.name, schema: PaymentSchema }]),
     MongooseModule.forFeature([
+      { name: Payment.name, schema: PaymentSchema },
       { name: PaymentAssignment.name, schema: PaymentAssignmentSchema },
+      { name: Country.name, schema: CountrySchema },
     ]),
     forwardRef(() => LeadModule),
     forwardRef(() => ServiceModule),
@@ -28,7 +31,7 @@ import { UserModule } from '../user/user.module';
     forwardRef(() => UserModule),
   ],
   controllers: [PaymentController],
-  providers: [PaymentService, InvoiceGeneratorService],
-  exports: [PaymentService],
+  providers: [PaymentService, InvoiceGeneratorService, TaxService],
+  exports: [PaymentService, InvoiceGeneratorService, TaxService],
 })
 export class PaymentModule {}

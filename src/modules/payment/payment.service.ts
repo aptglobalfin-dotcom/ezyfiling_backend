@@ -5,6 +5,8 @@ import {
   NotFoundException,
   forwardRef,
   Inject,
+  InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
@@ -38,9 +40,11 @@ import { UserService } from '../user/services/user.service';
 import { formatPlanName } from '../../utils/format/format.plan.name';
 import { RedisService } from '../../services/redis/redis.service';
 import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
+import { TaxService } from './services/tax.service';
 
 @Injectable()
 export class PaymentService {
+  private readonly logger: Logger = new Logger(PaymentService.name);
   private readonly razorpay: any;
   private readonly razorPayWebhookSecret: string;
   private readonly razorPayKeyId: string;
@@ -62,6 +66,7 @@ export class PaymentService {
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     private readonly redisService: RedisService,
+    private readonly taxService: TaxService,
   ) {
     this.razorPayKeyId = this.configService.get<string>('razorPayKeyId');
     this.razorPayKeySecret =
@@ -77,29 +82,57 @@ export class PaymentService {
   }
 
   async createOrder(createOrderDto: CreateOrderDto) {
-    const options = {
-      amount: createOrderDto.amount * 100,
-      currency: 'INR',
-      receipt: `receipt_${Date.now()}`,
-    };
+    try {
+      const {
+        amount,
+        planId,
+        userId,
+        currency,
+        couponId,
+        discountAmount,
+        taxBreakdown,
+        totalTaxAmount,
+        taxDetails,
+        planMetadata,
+        amountShare,
+        finalPrice,
+      } = createOrderDto;
 
-    const order = await this.razorpay.orders.create(options);
+      // Create Razorpay order
+      const order = await this.razorpay.orders.create({
+        amount: finalPrice * 100, // Convert to smallest currency unit
+        currency: currency || 'INR',
+      });
 
-    await this.paymentModel.create({
-      orderId: order.id,
-      amount: createOrderDto.amount,
-      amountShare: createOrderDto.amountShare,
-      userId: createOrderDto.userId,
-      planId: createOrderDto.planId,
-      status: PaymentStatus.PENDING,
-      discountAmount: createOrderDto.discountAmount,
-      coupon: createOrderDto.couponId
-        ? new Types.ObjectId(createOrderDto.couponId)
-        : null,
-      planMetadata: createOrderDto?.planMetadata || {},
-    });
+      // Create payment record
+      await this.paymentModel.create({
+        orderId: order.id,
+        amount,
+        amountShare,
+        currency: currency || 'INR',
+        planId,
+        userId,
+        coupon: couponId,
+        discountAmount: discountAmount || 0,
+        taxBreakdown,
+        totalTaxAmount,
+        taxDetails,
+        planMetadata,
+        status: PaymentStatus.PENDING,
+      });
 
-    return order;
+      return {
+        id: order.id,
+        amount,
+        currency: currency || 'INR',
+        discountAmount: discountAmount || 0,
+        taxBreakdown,
+        totalTaxAmount,
+      };
+    } catch (error) {
+      this.logger.error('Error creating order:', error);
+      throw new InternalServerErrorException('Failed to create order');
+    }
   }
 
   async handleWebhook(signature: string, webhookData: IRazorpayWebhookData) {
@@ -146,6 +179,7 @@ export class PaymentService {
           HttpResponseMessage.OK,
         );
       }
+      // for generating payment flow
       if (payment.lead != null) {
         this.updatePaymentStatus({
           razorpay_order_id: paymentData.order_id,
@@ -581,24 +615,51 @@ export class PaymentService {
     session.startTransaction();
 
     try {
+      // Get the country from the lead's plan
+      const country = lead.data.plan.service.countries[0];
+
+      // Validate tax details if provided
+      if (generatePaymentDto.taxDetails?.taxNumber) {
+        const isValid = await this.taxService.validateTaxDetails(
+          generatePaymentDto.taxDetails.taxNumber,
+          country.identifier,
+        );
+        if (!isValid) {
+          throw new BadRequestException('Invalid tax number format');
+        }
+      }
+
+      // Calculate taxes using TaxService
+      const priceBreakdown = await this.taxService.calculateTaxes(
+        generatePaymentDto.amount,
+        country.identifier,
+        'INR',
+      );
+
+      // Create Razorpay order with the final amount (including taxes)
       const options = {
-        amount: generatePaymentDto.amount * 100,
+        amount: priceBreakdown.finalPrice * 100, // Convert to smallest currency unit
         currency: 'INR',
         receipt: `receipt_${Date.now()}`,
       };
 
       const order = await this.razorpay.orders.create(options);
-      // Create payment record
+
+      // Create payment record with tax information
       const payment = await this.paymentModel.create(
         [
           {
             orderId: order.id,
-            amount: generatePaymentDto.amount,
+            amount: priceBreakdown.originalPrice,
             amountShare: generatePaymentDto.amount,
             status: PaymentStatus.PENDING,
             planId: lead.data.plan._id.toString(),
             userId: lead.data.createdBy._id.toString(),
             lead: new Types.ObjectId(generatePaymentDto.leadId),
+            taxBreakdown: priceBreakdown.taxBreakdown,
+            totalTaxAmount: priceBreakdown.totalTaxAmount,
+            taxDetails: generatePaymentDto.taxDetails, // Include tax details
+            finalPrice: priceBreakdown.finalPrice,
           },
         ],
         { session },
@@ -612,7 +673,7 @@ export class PaymentService {
             assigneeId: generatePaymentDto.assigneeId
               ? new Types.ObjectId(generatePaymentDto.assigneeId)
               : null,
-            amount: generatePaymentDto.amount,
+            amount: generatePaymentDto.amount, // This is the base amount before tax
             hourlyRate: generatePaymentDto.hourlyRate,
             percentageShare: generatePaymentDto.percentageShare,
             comment: generatePaymentDto.comment,
@@ -630,7 +691,7 @@ export class PaymentService {
         );
       }
 
-      // Create timeline entry for payment generation
+      // Create timeline entry for payment generation with tax information
       const timelineEntry = await this.leadService.createTimelineEntry(
         {
           lead: lead.data._id.toString(),
@@ -642,7 +703,10 @@ export class PaymentService {
           metadata: {
             paymentId: payment[0]._id,
             paymentAssignment: paymentAssignment[0],
-            amount: generatePaymentDto.amount,
+            amount: priceBreakdown.finalPrice, // Final amount including tax
+            baseAmount: generatePaymentDto.amount, // Base amount before tax
+            taxBreakdown: priceBreakdown.taxBreakdown,
+            totalTaxAmount: priceBreakdown.totalTaxAmount,
             assignee: assigneeData,
             paymentStatus: PaymentStatus.PENDING,
             orderId: order.id,
@@ -653,6 +717,7 @@ export class PaymentService {
         session,
       );
 
+      // Create payment assigned timeline entry if needed
       if (generatePaymentDto.assigneeId) {
         await this.leadService.createTimelineEntry({
           lead: lead.data._id.toString(),
@@ -664,7 +729,10 @@ export class PaymentService {
           metadata: {
             paymentId: payment[0]._id,
             paymentAssignment: paymentAssignment[0],
-            amount: generatePaymentDto.amount,
+            amount: priceBreakdown.finalPrice, // Final amount including tax
+            baseAmount: generatePaymentDto.amount, // Base amount before tax
+            taxBreakdown: priceBreakdown.taxBreakdown,
+            totalTaxAmount: priceBreakdown.totalTaxAmount,
             assignee: assigneeData?.data,
             paymentStatus: PaymentStatus.PENDING,
             orderId: order.id,
@@ -674,7 +742,7 @@ export class PaymentService {
         });
       }
 
-      // Send email to user
+      // Send email to user with updated amount including taxes
       const user = await this.userService.findById(
         lead.data.createdBy._id.toString(),
       );
@@ -685,7 +753,7 @@ export class PaymentService {
           {
             serviceName: lead.data.plan.service.name,
             orderId: order.id,
-            amount: generatePaymentDto.amount,
+            amount: priceBreakdown.finalPrice, // Send final amount including tax
             paymentLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.data._id}`,
           },
         );
@@ -699,7 +767,7 @@ export class PaymentService {
           superAdminEmail,
           {
             ticketId: lead.data._id.toString(),
-            amount: generatePaymentDto.amount,
+            amount: priceBreakdown.finalPrice, // Send final amount including tax
             userName: user?.data?.user?.fullName || 'User',
             adminPanelLink: `${this.configService.get('APP_ADMIN_URL')}/ticket-detail/${lead.data._id}`,
           },

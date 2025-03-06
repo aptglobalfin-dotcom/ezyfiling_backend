@@ -37,9 +37,6 @@ export class Payment extends Document {
   @Prop({ type: Object })
   metadata: Record<string, any>;
 
-  @Prop({ type: Object })
-  planMetadata: Record<string, any>;
-
   @Prop({ type: Types.ObjectId, ref: 'Coupon' })
   coupon?: Types.ObjectId;
 
@@ -51,5 +48,55 @@ export class Payment extends Document {
 
   @Prop({ type: Types.ObjectId, ref: 'Lead' })
   lead?: Types.ObjectId;
+
+  @Prop({
+    type: [
+      {
+        name: { type: String, required: true },
+        percentage: { type: Number, required: true },
+        amount: { type: Number, required: true },
+        isApplied: { type: Boolean, default: true },
+        metadata: { type: Object },
+      },
+    ],
+  })
+  taxBreakdown: {
+    name: string;
+    percentage: number;
+    amount: number;
+    isApplied: boolean;
+    metadata?: Record<string, any>;
+  }[];
+
+  @Prop({ type: Number, default: 0 })
+  totalTaxAmount: number;
+
+  @Prop({
+    type: {
+      taxNumber: { type: String },
+      companyName: { type: String },
+      companyAddress: { type: String },
+      additionalDetails: { type: Object },
+    },
+  })
+  taxDetails?: {
+    taxNumber: string;
+    companyName: string;
+    companyAddress?: string;
+    additionalDetails?: Record<string, any>;
+  };
+
+  @Prop({ type: Number })
+  finalPrice: number;
+
+  @Prop({ type: Object })
+  planMetadata?: Record<string, any>;
+
+  @Prop({ type: Date })
+  createdAt: Date;
+
+  @Prop({ type: Date })
+  updatedAt: Date;
 }
+
 export const PaymentSchema = SchemaFactory.createForClass(Payment);

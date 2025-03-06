@@ -12,6 +12,7 @@ import { LeadModule } from '../lead/lead.module';
 import { Coupon, CouponSchema } from './schemas/coupon.schema';
 import { CouponController } from './controllers/coupon.controller';
 import { CouponService } from './services/coupon.service';
+import { PaymentModule } from '../payment/payment.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { CouponService } from './services/coupon.service';
     ]),
     forwardRef(() => OrganizationModule),
     forwardRef(() => LeadModule),
+    forwardRef(() => PaymentModule),
   ],
   controllers: [ServiceController, CouponController],
   providers: [ServicePlanService, CouponService],
