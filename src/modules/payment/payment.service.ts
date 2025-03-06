@@ -97,10 +97,11 @@ export class PaymentService {
         amountShare,
         finalPrice,
       } = createOrderDto;
+      const orderAmount = finalPrice * 100;
 
       // Create Razorpay order
       const order = await this.razorpay.orders.create({
-        amount: finalPrice * 100, // Convert to smallest currency unit
+        amount: parseFloat(orderAmount.toFixed(2)), // Convert to smallest currency unit
         currency: currency || 'INR',
       });
 
@@ -908,11 +909,15 @@ export class PaymentService {
   ) {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    end.setHours(23, 59, 59, 999);
+    // Add 24 hours to the end date to include the full day
+    end.setUTCHours(end.getUTCHours() + 24);
 
     const matchStage: any = {
       status: PaymentStatus.COMPLETED,
-      updatedAt: { $gte: start, $lte: end },
+      updatedAt: {
+        $gte: start,
+        $lte: end,
+      },
     };
 
     const dateFormat = {
@@ -927,6 +932,14 @@ export class PaymentService {
       {
         $addFields: {
           planIdObj: { $toObjectId: '$planId' },
+          // Convert updatedAt to UTC string for grouping
+          utcDate: {
+            $dateToString: {
+              format: dateFormat[filters.timeAggregation],
+              date: '$updatedAt',
+              timezone: 'UTC',
+            },
+          },
         },
       },
       {
@@ -990,6 +1003,7 @@ export class PaymentService {
               $dateToString: {
                 format: dateFormat[filters.timeAggregation],
                 date: '$updatedAt',
+                timezone: 'UTC',
               },
             },
             serviceId: '$service._id',
@@ -1018,7 +1032,7 @@ export class PaymentService {
 
     const revenueData = await this.paymentModel.aggregate(pipeline);
 
-    // Generate all time periods and fill missing data
+    // Generate all periods in UTC
     const allPeriods = this.generateAllPeriods(
       start,
       end,
@@ -1158,26 +1172,28 @@ export class PaymentService {
     while (current <= end) {
       switch (aggregation) {
         case TimeAggregation.DAILY:
-          periods.push(current.toISOString().split('T')[0]);
-          current.setDate(current.getDate() + 1);
+          periods.push(
+            current.toISOString().split('T')[0], // UTC date
+          );
+          current.setUTCDate(current.getUTCDate() + 1);
           break;
 
         case TimeAggregation.WEEKLY:
           const weekYear = this.getWeekYear(current);
           periods.push(weekYear);
-          current.setDate(current.getDate() + 7);
+          current.setUTCDate(current.getUTCDate() + 7);
           break;
 
         case TimeAggregation.MONTHLY:
           periods.push(
-            `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, '0')}`,
+            `${current.getUTCFullYear()}-${String(current.getUTCMonth() + 1).padStart(2, '0')}`,
           );
-          current.setMonth(current.getMonth() + 1);
+          current.setUTCMonth(current.getUTCMonth() + 1);
           break;
 
         case TimeAggregation.YEARLY:
-          periods.push(current.getFullYear().toString());
-          current.setFullYear(current.getFullYear() + 1);
+          periods.push(current.getUTCFullYear().toString());
+          current.setUTCFullYear(current.getUTCFullYear() + 1);
           break;
       }
     }
