@@ -188,7 +188,7 @@ export class PaymentService {
       )
       .populate({
         path: 'planId',
-        model: 'Plan',
+        select: 'description sacCode'
       });
 
     if (updatedPayment) {
@@ -386,6 +386,7 @@ export class PaymentService {
         .findOne({ orderId: razorpay_order_id })
         .populate({
           path: 'planId',
+          select: 'name description service sacCode descriptionOfCode',
           populate: {
             path: 'service',
           },
@@ -518,10 +519,23 @@ export class PaymentService {
   private async generateAndUploadInvoice(
     payment: any,
     maxRetries = 3,
+
+
     attempt = 0,
   ): Promise<void> {
     try {
-      const invoicePdf = await this.invoiceGenerator.generateInvoice(payment);
+      const user = await this.userService.findById(payment.userId.toString());
+    
+    const customerDetails = {
+      name: user.data.user.fullName,
+      phone: user.data.user.phone || '',
+      email: user.data.user.email
+    };
+      const invoicePdf = await this.invoiceGenerator.generateInvoice({
+        payment,
+        serviceDetails: payment.planId,
+        customerDetails
+      });
       const invoiceFile = {
         buffer: invoicePdf,
         originalname: `APT_Global_Invoice_${payment._id}.pdf`,
@@ -716,7 +730,7 @@ export class PaymentService {
       })
       .populate({
         path: 'planId',
-        model: 'Plan',
+        select: 'description sacCode'
       });
     if (!payment) {
       throw new NotFoundException('Payment not found');
@@ -1132,4 +1146,36 @@ export class PaymentService {
   async findPaymentByUserId(userId: string): Promise<Payment | null> {
     return this.paymentModel.findOne({ userId }).exec();
   }
+
+  //generateInvoiceByPaymentId
+  async regenerateInvoice(paymentId: string) {
+    const payment = await this.paymentModel
+      .findById(paymentId)
+      .populate({
+        path: 'planId',
+        select: 'name description service sacCode descriptionOfCode',
+        populate: {
+          path: 'service',
+          select: 'name'
+        },
+      }).lean();
+  
+    if (!payment) {
+      throw new NotFoundException('Payment not found');
+    }
+  
+    await this.generateAndUploadInvoice(payment);
+  
+    const updatedPayment = await this.paymentModel.findById(paymentId);
+  
+    return {
+      message: 'Invoice generated successfully',
+      invoiceUrl: updatedPayment.invoiceUrl,
+      paymentId: updatedPayment._id
+    };
+  }
+  
+  
+  
+
 }

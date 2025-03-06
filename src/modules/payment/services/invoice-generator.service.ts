@@ -1,14 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import puppeteer from 'puppeteer';
 import { generateInvoiceHTML } from '../templates/invoice.template';
+import { IPayment } from '../interfaces/payment.interface';
 
 @Injectable()
 export class InvoiceGeneratorService {
-  async generateInvoice(payment: any): Promise<Buffer> {
-    const html = generateInvoiceHTML({
-      payment,
-      serviceDetails: payment.planId.service,
-    });
+  async generateInvoice(data: {
+    payment: IPayment;
+    serviceDetails:any;
+    customerDetails: {
+      name: string;
+      phone: string;
+      email: string;
+    };
+  }): Promise<Buffer> {
+    const html = generateInvoiceHTML(data);
 
     const browser = await puppeteer.launch({
       headless: true,

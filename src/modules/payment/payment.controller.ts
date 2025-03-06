@@ -6,6 +6,7 @@ import {
   Headers,
   Query,
   Patch,
+  Param,
 } from '@nestjs/common';
 import { PaymentService } from './payment.service';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -73,4 +74,13 @@ export class PaymentController {
   getRevenueAnalytics(@Query() filters: RevenueAnalyticsDto) {
     return this.paymentService.getRevenueAnalytics(filters);
   }
+
+  //get inovice by Payment Id
+  @Public()
+  @Get(':paymentId/generate-invoice')
+  async regenerateInvoice(@Param('paymentId') paymentId: string) {
+    return this.paymentService.regenerateInvoice(paymentId);
+  }
+  
+
 }
