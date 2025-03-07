@@ -1847,4 +1847,24 @@ export class LeadService {
       ) + 1;
     return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
   }
+
+  async getTimelineEntryById(timelineEntryId: string) {
+    return this.timelineModel.findById(timelineEntryId);
+  }
+
+  async updateTimelineEntry(
+    timelineEntryId: string,
+    updateData: {
+      metadata?: Record<string, any>;
+    },
+    session?: ClientSession,
+  ) {
+    const options = session ? { session, new: true } : { new: true };
+
+    return this.timelineModel.findByIdAndUpdate(
+      timelineEntryId,
+      { $set: updateData },
+      options,
+    );
+  }
 }

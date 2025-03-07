@@ -7,7 +7,7 @@ import { IPayment } from '../interfaces/payment.interface';
 export class InvoiceGeneratorService {
   async generateInvoice(data: {
     payment: IPayment;
-    serviceDetails: any;
+    serviceDetails: IPayment['planId'];
     customerDetails: {
       name: string;
       phone: string;

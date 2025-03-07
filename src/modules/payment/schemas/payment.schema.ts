@@ -49,6 +49,9 @@ export class Payment extends Document {
   @Prop({ type: Types.ObjectId, ref: 'Lead' })
   lead?: Types.ObjectId;
 
+  @Prop({ type: String })
+  sacCode?: string;
+
   @Prop({
     type: [
       {

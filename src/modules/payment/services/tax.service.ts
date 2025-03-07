@@ -66,7 +66,7 @@ export class TaxService {
 
   async validateTaxDetails(
     taxNumber: string,
-    countryIdentifier: CountryIdentifier,
+    countryIdentifier: CountryIdentifier = CountryIdentifier.INDIA,
   ): Promise<boolean> {
     const country = await this.countryModel.findOne({
       identifier: countryIdentifier,

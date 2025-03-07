@@ -1,3 +1,4 @@
+import { TaxDetailsDto } from '../../../modules/lead/dto/create-lead.dto';
 import { LeadResponse } from '../../../common/interfaces/lead-response.interface';
 import { PaymentStatus } from '../enums';
 import { Types } from 'mongoose';
@@ -12,4 +13,20 @@ export interface IPaymentTimelineMetadata {
   orderId?: string;
   serviceName?: string;
   leadData: LeadResponse;
+  taxDetails?: TaxDetailsDto;
+}
+
+export interface ITaxUpdateTimelineMetadata extends IPaymentTimelineMetadata {
+  previousTaxDetails?: {
+    taxNumber?: string;
+    companyName?: string;
+    companyAddress?: string;
+    additionalDetails?: Record<string, any>;
+  };
+  updatedTaxDetails: {
+    taxNumber: string;
+    companyName: string;
+    companyAddress?: string;
+    additionalDetails?: Record<string, any>;
+  };
 }

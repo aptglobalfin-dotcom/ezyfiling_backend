@@ -1,29 +1,69 @@
 import { Types } from 'mongoose';
 import { PaymentStatus } from '../enums';
+import { IPaymentTimelineMetadata } from './payment-timeline-metadata.interface';
 
 export interface IPayment {
-  _id: Types.ObjectId;
-  orderId: string;
-  amount: number;
-  amountShare: number;
-  status: PaymentStatus;
+  _id?: Types.ObjectId;
+  orderId?: string;
   paymentId?: string;
-  metadata?: Record<string, any>;
-  coupon?: Types.ObjectId;
-  userId: Types.ObjectId;
-  planId: {
-    _id: Types.ObjectId;
-    name: string;
-    description: string;
-    service: {
-      name: string;
-      _id: Types.ObjectId;
-    };
-    requiredDocuments?: Array<{
-      name: string;
-    }>;
-  };
-  lead?: Types.ObjectId;
   invoiceUrl?: string;
-  createdAt: Date;
+  paymentMethod?: string;
+  amount?: number;
+  amountShare?: number;
+  currency?: string;
+  status?: PaymentStatus;
+  userId?: Types.ObjectId;
+  planId?: {
+    _id?: Types.ObjectId;
+    name?: string;
+    planGroupId?: null;
+    __v?: number;
+    createdAt?: Date;
+    description?: string;
+    sacCode?: string;
+    features?: string[];
+    icon?: string;
+    notes?: any[];
+    per_hour?: boolean;
+    price?: number;
+    priceType?: string;
+    questions?: any[];
+    requiredDocuments?: Array<{
+      inputType?: string;
+      name?: string;
+      description?: string;
+      _id?: Types.ObjectId;
+    }>;
+    service?: string;
+    type?: string;
+    updatedAt?: Date;
+  };
+  metadata?: IPaymentTimelineMetadata;
+  coupon?: Types.ObjectId;
+  discountAmount?: number;
+  assignment?: Types.ObjectId;
+  lead?: Types.ObjectId;
+  taxBreakdown?: Array<{
+    name?: string;
+    percentage?: number;
+    amount?: number;
+    isApplied?: boolean;
+    metadata?: {
+      description?: string;
+      components?: Record<string, number>;
+    };
+    _id?: Types.ObjectId;
+  }>;
+  totalTaxAmount?: number;
+  taxDetails?: {
+    taxNumber: string;
+    companyName: string;
+    companyAddress?: string;
+    additionalDetails?: Record<string, any>;
+  };
+  finalPrice?: number;
+  planMetadata?: Record<string, any>;
+  createdAt?: Date;
+  updatedAt?: Date;
+  __v?: number;
 }

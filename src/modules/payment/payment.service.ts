@@ -41,6 +41,8 @@ import { formatPlanName } from '../../utils/format/format.plan.name';
 import { RedisService } from '../../services/redis/redis.service';
 import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
 import { TaxService } from './services/tax.service';
+import { UpdateTaxDetailsDto } from './dto/update-tax-details.dto';
+import { IPayment } from './interfaces/payment.interface';
 
 @Injectable()
 export class PaymentService {
@@ -223,7 +225,7 @@ export class PaymentService {
       )
       .populate({
         path: 'planId',
-        select: 'description sacCode',
+        model: 'Plan',
       });
 
     if (updatedPayment) {
@@ -552,9 +554,8 @@ export class PaymentService {
   }
 
   private async generateAndUploadInvoice(
-    payment: any,
+    payment: IPayment,
     maxRetries = 3,
-
     attempt = 0,
   ): Promise<void> {
     try {
@@ -604,7 +605,10 @@ export class PaymentService {
     }
   }
 
-  async generatePayment(generatePaymentDto: GeneratePaymentDto) {
+  async generatePayment(
+    userId: string,
+    generatePaymentDto: GeneratePaymentDto,
+  ) {
     const lead: ILeadResponseWrapper = await this.leadService.getLeadById(
       generatePaymentDto.leadId,
     );
@@ -638,8 +642,9 @@ export class PaymentService {
       );
 
       // Create Razorpay order with the final amount (including taxes)
+      const orderPrice = parseInt(priceBreakdown.originalPrice.toFixed(2));
       const options = {
-        amount: priceBreakdown.finalPrice * 100, // Convert to smallest currency unit
+        amount: orderPrice, // Convert to smallest currency unit
         currency: 'INR',
         receipt: `receipt_${Date.now()}`,
       };
@@ -659,7 +664,7 @@ export class PaymentService {
             lead: new Types.ObjectId(generatePaymentDto.leadId),
             taxBreakdown: priceBreakdown.taxBreakdown,
             totalTaxAmount: priceBreakdown.totalTaxAmount,
-            taxDetails: generatePaymentDto.taxDetails, // Include tax details
+            // taxDetails: generatePaymentDto.taxDetails, // Include tax details
             finalPrice: priceBreakdown.finalPrice,
           },
         ],
@@ -698,8 +703,8 @@ export class PaymentService {
           lead: lead.data._id.toString(),
           leadType: lead.data.type,
           action: LeadTimelineAction.PAYMENT_GENERATED,
-          performedBy: lead.data?.assignedTo?._id.toString() || null,
-          performedByType: UserType.SYSTEM,
+          performedBy: new Types.ObjectId(userId) || null,
+          performedByType: UserType.ORGANIZATION_USER,
           userVisible: true,
           metadata: {
             paymentId: payment[0]._id,
@@ -724,8 +729,8 @@ export class PaymentService {
           lead: lead.data._id.toString(),
           leadType: lead.data.type,
           action: LeadTimelineAction.PAYMENT_ASSIGNED,
-          performedBy: lead.data?.assignedTo?._id.toString() || null,
-          performedByType: UserType.SYSTEM,
+          performedBy: new Types.ObjectId(userId) || null,
+          performedByType: UserType.ORGANIZATION_USER,
           userVisible: false,
           metadata: {
             paymentId: payment[0]._id,
@@ -795,13 +800,13 @@ export class PaymentService {
       })
       .populate({
         path: 'planId',
-        select: 'description sacCode',
+        model: 'Plan',
       });
     if (!payment) {
       throw new NotFoundException('Payment not found');
     }
     if (payment.status === PaymentStatus.COMPLETED) {
-      throw new BadRequestException('Payment already completed');
+      return payment;
     }
 
     const session = await this.paymentModel.startSession();
@@ -847,7 +852,7 @@ export class PaymentService {
         session,
       );
 
-      setImmediate(() => this.generateAndUploadInvoice(payment));
+      setImmediate(() => this.generateAndUploadInvoice(payment as any));
 
       // Remove the user from Redis tracking
       await this.redisService.removeUserFromTracking(payment.userId.toString());
@@ -1230,7 +1235,7 @@ export class PaymentService {
       throw new NotFoundException('Payment not found');
     }
 
-    await this.generateAndUploadInvoice(payment);
+    await this.generateAndUploadInvoice(payment as any);
 
     const updatedPayment = await this.paymentModel.findById(paymentId);
 
@@ -1239,5 +1244,100 @@ export class PaymentService {
       invoiceUrl: updatedPayment.invoiceUrl,
       paymentId: updatedPayment._id,
     };
+  }
+
+  async updateTaxDetails(updateTaxDetailsDto: UpdateTaxDetailsDto) {
+    const session = await this.paymentModel.startSession();
+    session.startTransaction();
+
+    try {
+      // Get the timeline entry
+      const timelineEntry = await this.leadService.getTimelineEntryById(
+        updateTaxDetailsDto.timelineEntryId,
+      );
+
+      if (!timelineEntry) {
+        throw new NotFoundException('Timeline entry not found');
+      }
+
+      // Case 1: If taxDetails are not provided, return the timeline entry
+      if (!updateTaxDetailsDto.taxDetails) {
+        await session.commitTransaction();
+        return {
+          timelineEntry,
+          payment: null, // Maintain response structure
+        };
+      }
+
+      // Case 2: If taxDetails are provided, proceed with update
+      const paymentId = timelineEntry.metadata.paymentId;
+      if (!paymentId) {
+        throw new NotFoundException(
+          'Payment ID not found in timeline metadata',
+        );
+      }
+
+      // Find the payment
+      const payment: any = await this.paymentModel
+        .findById(paymentId)
+        .populate({
+          path: 'planId',
+          model: 'Plan',
+          populate: {
+            path: 'service',
+            model: 'Service',
+          },
+        })
+        .session(session);
+
+      if (!payment) {
+        throw new NotFoundException('Payment not found');
+      }
+
+      // Validate tax details
+      const country = payment.planId.service.countries[0];
+      const isValid = await this.taxService.validateTaxDetails(
+        updateTaxDetailsDto.taxDetails.taxNumber,
+        country.identifier,
+      );
+
+      if (!isValid) {
+        throw new BadRequestException('Invalid tax number format');
+      }
+
+      // Update payment with new tax details
+      payment.taxDetails = {
+        taxNumber: updateTaxDetailsDto.taxDetails.taxNumber,
+        companyName: updateTaxDetailsDto.taxDetails.companyName,
+        companyAddress: updateTaxDetailsDto.taxDetails.companyAddress,
+        additionalDetails: updateTaxDetailsDto.taxDetails.additionalDetails,
+      };
+
+      const updatedPayment = await payment.save({ session });
+
+      // Update timeline entry with new tax details
+      const updatedTimelineEntry = await this.leadService.updateTimelineEntry(
+        updateTaxDetailsDto.timelineEntryId,
+        {
+          metadata: {
+            ...timelineEntry.metadata,
+            taxDetails: updateTaxDetailsDto.taxDetails,
+          },
+        },
+        session,
+      );
+
+      await session.commitTransaction();
+
+      return {
+        payment: updatedPayment,
+        timelineEntry: updatedTimelineEntry,
+      };
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
   }
 }
