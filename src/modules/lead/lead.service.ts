@@ -1424,7 +1424,7 @@ export class LeadService {
       case TimeAggregation.DAILY:
         return '%Y-%m-%d';
       case TimeAggregation.WEEKLY:
-        return '%Y-W%U';
+        return '%Y-%m-%d';
       case TimeAggregation.MONTHLY:
         return '%Y-%m';
       case TimeAggregation.YEARLY:
@@ -1754,20 +1754,35 @@ export class LeadService {
     let totalCreated = 0;
     let totalClosed = 0;
 
-    // Initialize all periods with zero values
+    // Initialize periods with UTC timestamp
     allPeriods.forEach((period) => {
-      timeSeries[period] = { created: 0, closed: 0 };
-    });
+      const date = new Date(period);
+      const inputStartDate = start;
+      date.setUTCHours(
+          inputStartDate.getUTCHours(),
+          inputStartDate.getUTCMinutes(),
+          0,
+          0
+      );
+      timeSeries[date.toISOString()] = { created: 0, closed: 0 };
+  });
 
-    data.forEach((item) => {
-      const { date } = item._id;
-      const type = item._id.type;
+     data.forEach((item) => {
+        const date = new Date(item._id.date);
+        date.setUTCHours(
+            start.getUTCHours(),
+            start.getUTCMinutes(),
+            0,
+            0
+        );
+        const isoDate = date.toISOString();
+        const type = item._id.type;
 
-      if (!timeSeries[date]) {
-        timeSeries[date] = { created: 0, closed: 0 };
-      }
+        if (!timeSeries[isoDate]) {
+            timeSeries[isoDate] = { created: 0, closed: 0 };
+        }
 
-      timeSeries[date][type] = item.count;
+        timeSeries[isoDate][type] = item.count;
 
       if (type === 'created') {
         totalCreated += item.count;
