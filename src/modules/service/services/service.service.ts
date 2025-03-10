@@ -876,22 +876,8 @@ export class ServicePlanService {
       throw new NotFoundException('Plan not found');
     }
 
-    const service = plan.service as any;
-    const country = service.countries[0]; // Assuming first country for now
-
-    // Calculate taxes based on the discounted price
-    const priceBreakdown = await this.taxService.calculateTaxes(
-      discountResult.finalPrice,
-      country.identifier,
-      'INR',
-    );
-
-    // Return combined discount and tax information
     return {
       ...discountResult,
-      taxBreakdown: priceBreakdown.taxBreakdown,
-      totalTaxAmount: priceBreakdown.totalTaxAmount,
-      finalPriceWithTax: priceBreakdown.finalPrice,
     };
   }
 

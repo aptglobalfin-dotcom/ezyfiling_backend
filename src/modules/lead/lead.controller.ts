@@ -21,7 +21,7 @@ import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
 import { PaymentService } from '../payment/payment.service';
 import { ServicePlanService } from '../service/services/service.service';
-import { PlanName, PriceType } from '../service/enums';
+import { CouponType, PlanName, PriceType } from '../service/enums';
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
@@ -106,11 +106,17 @@ export class LeadController {
           createLeadDto.couponCode,
         );
         // Apply coupon discount directly to total amount
-        discountAmount = discount.discountAmount * monthsDiff; // as we calculate the discount for one plan
+        if (discount.coupon.type === CouponType.PERCENTAGE) {
+          discountAmount = parseInt(
+            (totalBaseAmount * (discount.coupon.value / 100)).toFixed(2),
+          );
+        } else {
+          discountAmount = parseInt(discount.coupon.value.toFixed(2)); // as we calculate the discount for one plan
+        }
         finalAmount = totalBaseAmount - discountAmount;
 
         // Ensure final amount is not negative for GST filing plans
-        if (finalAmount < 0 || finalAmount < discountAmount) {
+        if (finalAmount < 0) {
           throw new BadRequestException(
             'Discount amount cannot exceed total plan price',
           );
@@ -163,7 +169,7 @@ export class LeadController {
       finalAmount = discount.finalPrice;
 
       // Ensure final amount is not negative
-      if (finalAmount < 0 || finalAmount < discountAmount) {
+      if (finalAmount < 0) {
         throw new BadRequestException(
           'Discount amount cannot exceed plan price',
         );
@@ -278,17 +284,23 @@ export class LeadController {
           createLeadDto.couponCode,
         );
         // Apply coupon discount directly to total amount
-        discountAmount = discount.discountAmount * monthsDiff;
+        if (discount.coupon.type === CouponType.PERCENTAGE) {
+          discountAmount = parseInt(
+            (totalBaseAmount * (discount.coupon.value / 100)).toFixed(2),
+          );
+        } else {
+          discountAmount = parseInt(discount.coupon.value.toFixed(2)); // as we calculate the discount for one plan
+        }
         finalAmount = totalBaseAmount - discountAmount;
 
         // Ensure final amount is not negative for GST filing plans
-        if (finalAmount < 0 || finalAmount < discountAmount) {
+        if (finalAmount < 0) {
           throw new BadRequestException(
             'Discount amount cannot exceed total plan price',
           );
         }
 
-        couponId = discount.coupon._id;
+        couponId = discount.coupon.id;
       }
 
       // Calculate tax on the final discounted amount
@@ -344,7 +356,7 @@ export class LeadController {
         finalAmount = discount.finalPrice;
 
         // Ensure final amount is not negative
-        if (finalAmount < 0 || finalAmount < discountAmount) {
+        if (finalAmount < 0) {
           throw new BadRequestException(
             'Discount amount cannot exceed plan price',
           );
