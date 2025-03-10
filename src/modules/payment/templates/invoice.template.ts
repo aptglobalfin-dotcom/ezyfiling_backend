@@ -11,7 +11,7 @@ export const generateInvoiceHTML = (data: {
   };
 }) => {
   const subTotal = data.payment.amount || 0;
-  const taxNumber = data.payment.metadata?.taxDetails?.taxNumber;
+  const taxNumber = data.payment?.taxDetails?.taxNumber;
 
   // Check if GSTIN starts with 27 (Maharashtra)
   const isMaharashtra = taxNumber?.startsWith('27');
@@ -22,21 +22,21 @@ export const generateInvoiceHTML = (data: {
 
   if (isMaharashtra) {
     // For Maharashtra, show CGST and SGST
-    cgst = parseInt((subTotal * 0.09).toFixed(2));
-    sgst = parseInt((subTotal * 0.09).toFixed(2));
+    cgst = parseInt((data.payment.totalTaxAmount / 2).toFixed(4));
+    sgst = parseInt((data.payment.totalTaxAmount / 2).toFixed(4));
   } else {
     // For other states, show IGST
-    igst = parseInt((subTotal * 0.18).toFixed(2));
+    igst = parseInt(data.payment.totalTaxAmount.toFixed(2));
   }
 
-  const total = parseInt((subTotal + igst + cgst + sgst).toFixed(2));
+  const total = data.payment.finalPrice;
 
   // Extract plan details
   const plan = data.serviceDetails;
   const planName = plan?.name || 'Service Plan';
   const planPrice = plan?.price || subTotal;
   const sacCode = plan?.sacCode || 'N/A';
-  const description = plan?.description || 'Service Description';
+  // const description = plan?.description || 'Service Description';
   const features = plan?.features || [];
 
   return `
@@ -130,12 +130,6 @@ export const generateInvoiceHTML = (data: {
         <div>GSTIN: ${taxNumber || 'N/A'}</div>
         <div>Phone: ${data.customerDetails.phone}</div>
         <div>Email: ${data.customerDetails.email}</div>
-      </div>
-
-      <div class="plan-details">
-        <h3>Plan Details</h3>
-        <p>${description}</p>
-       
       </div>
 
       <table class="invoice-table">

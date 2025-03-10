@@ -11,8 +11,6 @@ import { Model, Types, ClientSession, PipelineStage } from 'mongoose';
 import { Lead } from './schemas/lead.schema';
 import { LeadChat } from './schemas/lead-chat.schema';
 import { LeadTimeline } from './schemas/lead-timeline.schema';
-// import { OrganizationUser } from '../organization/schemas/organization-user.schema';
-// import { AttachmentService } from '../attachment/attachment.service';
 import {
   DocumentStatus,
   WipLeadStatus,
@@ -55,6 +53,7 @@ import { UserService } from '../user/services/user.service';
 import { MailService } from '../../services/mail/mail.service';
 import { ConfigService } from '@nestjs/config';
 import { TicketStatus } from '../../common/enums/ticket.enum';
+import { formatPlanName } from '../../utils/format/format.plan.name';
 @Injectable()
 export class LeadService {
   private readonly logger: Logger = new Logger(LeadService.name);
@@ -690,7 +689,9 @@ export class LeadService {
       throw new NotFoundException('Document not found');
     }
 
-    const lead: any = await this.leadModel.findById(document.leadId);
+    const lead: any = await this.leadModel
+      .findById(document.leadId)
+      .populate({ path: 'plan', model: 'Plan' });
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
@@ -728,10 +729,10 @@ export class LeadService {
           user.data.user.email,
           user.data.user.fullName,
           {
-            serviceName: lead.plan?.service?.name || 'Service',
+            serviceName: formatPlanName(lead.plan?.name) || 'Service',
             documentName: document.name,
             reason: verifyDocumentDto.remarks,
-            uploadLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.plan.toString()}`,
+            uploadLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.id.toString()}`,
           },
         );
       }
@@ -741,7 +742,11 @@ export class LeadService {
   }
 
   async updateLeadStatus(leadId: string, updateStatusDto: UpdateLeadStatusDto) {
-    const lead = await this.leadModel.findById(leadId);
+    const lead: any = await this.leadModel
+      .findById(leadId)
+      .populate('assignedTo', 'name email')
+      .exec();
+
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
@@ -787,6 +792,20 @@ export class LeadService {
         lead.createdAt.toISOString(),
         lead.convertedAt,
       );
+    }
+    // Send email notification
+    if (lead.assignedTo?.email) {
+      try {
+        this.mailService.sendLeadStatusUpdateEmail(
+          lead.assignedTo.email,
+          lead.assignedTo.name,
+          lead.leadNo,
+          formatPlanName(updateStatusDto.status),
+          this.configService.get<string>('appAdminUrl'),
+        );
+      } catch (error) {
+        console.error('Failed to send lead status update email:', error);
+      }
     }
 
     await lead.save();
@@ -835,21 +854,42 @@ export class LeadService {
   }
 
   async reassignLead(leadId: string, reassignDto: ReassignLeadDto) {
-    const lead = await this.leadModel.findById(leadId);
+    const lead: any = await this.leadModel
+      .findById(leadId)
+      .populate('assignedTo', 'name email')
+      .populate('createdBy', 'fullName')
+      .populate('plan', 'name')
+      .exec();
+
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
 
     const previousAssignee = lead.assignedTo;
     lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
-    // Set appropriate status based on lead type
-    // if (lead.type === LeadType.WIP) {
-    //   lead.status = WipLeadStatus.ON_GOING;
-    // } else {
-    //   lead.status = NewLeadStatus.CONNECTED;
-    // }
-
     await lead.save();
+
+    // Get new assignee details
+    const newAssignee = await this.orgUserService.getUserById(
+      reassignDto.newAssigneeId,
+    );
+
+    // Send email notification
+    if (newAssignee?.data?.email) {
+      try {
+        this.mailService.sendLeadReassignmentEmail(
+          newAssignee?.data?.email,
+          newAssignee?.data?.name,
+          lead.leadNo,
+          formatPlanName(lead.plan?.name) || 'Service',
+          lead.createdBy?.fullName || 'User',
+          formatPlanName(lead.status),
+          this.configService.get<string>('appAdminUrl'),
+        );
+      } catch (error) {
+        console.error('Failed to send lead reassignment email:', error);
+      }
+    }
 
     await this.createTimelineEntry({
       lead: lead.id,

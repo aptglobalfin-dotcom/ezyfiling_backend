@@ -946,4 +946,15 @@ export class ServicePlanService {
 
     return services;
   }
+  async getCountriesByIds(countryIds: Types.ObjectId[]): Promise<any[]> {
+    if (!countryIds?.length) {
+      return [];
+    }
+
+    return this.countryModel
+      .find({ _id: { $in: countryIds } })
+      .select('name')
+      .lean()
+      .exec();
+  }
 }

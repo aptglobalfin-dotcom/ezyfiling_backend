@@ -420,7 +420,9 @@ export class PartnerOnboardingService {
         this.mailService.sendPartnerStatusEmail(
           partner.email,
           partner.fullName,
-          updateStatusDto.status,
+          updateStatusDto.status === PartnerStatus.VERIFIED
+            ? 'Approved'
+            : 'Rejected',
         );
       } catch (error) {
         console.log('Failed to send rejection email:', error);

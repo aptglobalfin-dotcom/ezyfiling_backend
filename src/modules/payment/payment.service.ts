@@ -122,6 +122,7 @@ export class PaymentService {
         taxDetails,
         planMetadata,
         status: PaymentStatus.PENDING,
+        finalPrice,
       });
 
       return {
@@ -139,8 +140,6 @@ export class PaymentService {
   }
 
   async handleWebhook(signature: string, webhookData: IRazorpayWebhookData) {
-    // console.log('signature :>> ', signature);
-    // console.log('webhookData :>> ', JSON.stringify(webhookData));
     this.verifyWebhookSignature(signature, webhookData);
 
     const event = webhookData.event;
@@ -316,7 +315,7 @@ export class PaymentService {
           {
             serviceName: formatPlanName(updatedPayment.planId.name),
             orderId: updatedPayment.orderId,
-            amount: updatedPayment.amount,
+            amount: updatedPayment.finalAmount || updatedPayment.amount,
             dashboardLink: `${this.configService.get('APP_URL')}/dashboard`,
             requiredDocuments,
           },
@@ -642,7 +641,7 @@ export class PaymentService {
       );
 
       // Create Razorpay order with the final amount (including taxes)
-      const orderPrice = parseInt(priceBreakdown.originalPrice.toFixed(2));
+      const orderPrice = parseInt((priceBreakdown.finalPrice * 100).toFixed(2));
       const options = {
         amount: orderPrice, // Convert to smallest currency unit
         currency: 'INR',
@@ -757,8 +756,8 @@ export class PaymentService {
           user.data.user.email,
           user.data.user.fullName,
           {
-            serviceName: lead.data.plan.service.name,
-            orderId: order.id,
+            serviceName: formatPlanName(lead.data.plan.service.name),
+            orderId: lead.data.leadNo || order.id,
             amount: priceBreakdown.finalPrice, // Send final amount including tax
             paymentLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.data._id}`,
           },
@@ -771,6 +770,7 @@ export class PaymentService {
       if (superAdminEmail) {
         this.mailService.sendPaymentLinkAdminNotification(superAdminEmail, {
           ticketId: lead.data._id.toString(),
+          ticketNo: lead.data.leadNo || order.id,
           amount: priceBreakdown.finalPrice, // Send final amount including tax
           userName: user?.data?.user?.fullName || 'User',
           adminPanelLink: `${this.configService.get('APP_ADMIN_URL')}/ticket-detail/${lead.data._id}`,

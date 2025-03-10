@@ -579,7 +579,7 @@ export const seedData = {
                   name: PlanName.TAX_PLANNING_BASIC,
                   type: PlanType.SIMPLE,
                   description: 'Basic Tax Planning',
-                  price: 999,
+                  price: 4999,
                   sacCode: '998232',
                   descriptionOfCode:
                     'Individual Tax Preparation And Planning Services',
@@ -605,13 +605,13 @@ export const seedData = {
                 'Expert assisted Tax planning',
                 'Suitable for Business and NRI People',
               ],
-              price: 4999,
+              price: 9999,
               plans: [
                 {
                   name: PlanName.TAX_PLANNING_ADVANCED,
                   type: PlanType.COMPLEX,
                   description: 'Advanced Tax Planning',
-                  price: 4999,
+                  price: 9999,
                   sacCode: '998232',
                   descriptionOfCode:
                     'Individual Tax Preparation And Planning Services',
