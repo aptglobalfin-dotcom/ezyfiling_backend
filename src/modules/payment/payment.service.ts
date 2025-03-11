@@ -224,7 +224,7 @@ export class PaymentService {
       )
       .populate({
         path: 'planId',
-        select: 'description sacCode',
+        model: 'Plan',
       });
 
     if (updatedPayment) {
@@ -801,7 +801,7 @@ export class PaymentService {
       })
       .populate({
         path: 'planId',
-        select: 'description sacCode',
+        model: 'Plan',
       });
     if (!payment) {
       throw new NotFoundException('Payment not found');

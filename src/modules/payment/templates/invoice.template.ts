@@ -44,51 +44,11 @@ export const generateInvoiceHTML = (data: {
     <html>
     <head>
       <style>
-        * {
-          box-sizing: border-box;
-        }
-        
-        html, body {
-          margin: 0;
-          padding: 0;
-          min-height: 100vh;
-        }
-
         body {
           font-family: Arial, sans-serif;
           max-width: 800px;
           margin: 0 auto;
-          padding: 40px;
-          background-image: url(data:image/png;base64,${background});
-          background-size: cover;
-          background-repeat: no-repeat;
-          background-position: center;
-          position: relative;
-          display: flex;
-          flex-direction: column;
-        }
-
-        body::before {
-          content: '';
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(255, 255, 255, 0.95);
-          z-index: 1;
-        }
-
-        .content-wrapper {
-          position: relative;
-          z-index: 2;
-          flex: 1;
-        }
-
-        .header {
-          display: flex;
-          justify-content: space-between;
-          margin-bottom: 30px;
+          padding: 20px;
         }
         .header {
           display: flex;
