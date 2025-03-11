@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { font-size: 18px; font-weight: bold; margin-bottom: 20px; }
+    .details { margin-top: 20px; }
+    .footer { margin-top: 30px; font-size: 14px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <p>Dear HR & Manager,</p>
+    <p>A new user, <strong><%= userName %></strong>, has been created.</p>
+    <div class="details">
+      <p>📌 Details:</p>
+      <p>✔ Email: <%= userEmail %></p>
+      <p>✔ Role: <%= roleName %></p>
+    </div>
+    <div class="footer">
+      Best Regards,<br>
+      ezyfiling.com
+    </div>
+  </div>
+</body>
+</html>

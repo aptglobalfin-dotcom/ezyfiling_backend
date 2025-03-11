@@ -417,10 +417,12 @@ export class PartnerOnboardingService {
       updateStatusDto.status === PartnerStatus.VERIFIED
     ) {
       try {
-        await this.mailService.sendPartnerStatusEmail(
+        this.mailService.sendPartnerStatusEmail(
           partner.email,
           partner.fullName,
-          updateStatusDto.status,
+          updateStatusDto.status === PartnerStatus.VERIFIED
+            ? 'Approved'
+            : 'Rejected',
         );
       } catch (error) {
         console.log('Failed to send rejection email:', error);
@@ -488,7 +490,7 @@ export class PartnerOnboardingService {
     };
     // Send welcome email
     try {
-      await this.mailService.sendPartnerWelcomeEmail(
+      this.mailService.sendPartnerWelcomeEmail(
         createPartnerDto.email,
         createPartnerDto.fullName,
       );

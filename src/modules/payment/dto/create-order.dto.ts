@@ -4,8 +4,14 @@ import {
   IsMongoId,
   IsString,
   IsOptional,
+  IsArray,
+  ValidateNested,
   IsObject,
 } from 'class-validator';
+import { Type } from 'class-transformer';
+import { ITaxBreakdown } from '../interfaces/tax-calculation.interface';
+import { TaxDetailsDto } from '../../lead/dto/create-lead.dto';
+
 export class CreateOrderDto {
   @IsNumber()
   @IsNotEmpty()
@@ -34,6 +40,25 @@ export class CreateOrderDto {
   @IsNumber()
   @IsOptional()
   discountAmount?: number;
+
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => Object)
+  taxBreakdown?: ITaxBreakdown[];
+
+  @IsNumber()
+  @IsOptional()
+  totalTaxAmount?: number;
+
+  @IsNumber()
+  @IsOptional()
+  finalPrice: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaxDetailsDto)
+  taxDetails?: TaxDetailsDto;
 
   @IsOptional()
   @IsObject()

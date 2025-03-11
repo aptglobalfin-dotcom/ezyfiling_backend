@@ -25,6 +25,7 @@ import { generateStrongPassword } from '../../../utils/password/generate-passwor
 import { MailService } from '../../../services/mail/mail.service';
 import { ConfigService } from '@nestjs/config';
 import { ServicePlanService } from '../../../modules/service/services/service.service';
+import { formatPlanName } from 'src/utils/format/format.plan.name';
 @Injectable()
 export class OrganizationUserService {
   private readonly hrEmails: string[];
@@ -104,7 +105,7 @@ export class OrganizationUserService {
       });
 
       // Update reporting manager's reporting team
-      await this.orgUserModel.findByIdAndUpdate(
+      const reportingManager = await this.orgUserModel.findByIdAndUpdate(
         createOrgUserDto.reportingManagerId,
         {
           $push: {
@@ -127,8 +128,56 @@ export class OrganizationUserService {
         );
       }
 
+      // Add this after the user creation and before sending credentials email
+      const roleName = role.name;
+      const emailPromises = [];
+
+      // Send notification to HR emails
+      if (this.hrEmails.length > 0) {
+        emailPromises.push(
+          this.mailService.sendUserCreationNotification(
+            this.hrEmails,
+            user.name,
+            user.email,
+            roleName,
+          ),
+        );
+        // Send notification to reporting manager if exists
+        emailPromises.push(
+          this.mailService.sendUserCreationNotification(
+            reportingManager.email,
+            user.name,
+            user.email,
+            roleName,
+          ),
+        );
+      }
+
+      // Send notification to reporting manager if exists
+      if (createOrgUserDto.reportingManagerId) {
+        const manager = await this.orgUserModel
+          .findById(createOrgUserDto.reportingManagerId)
+          .select('email')
+          .exec();
+        if (manager?.email) {
+          emailPromises.push(
+            this.mailService.sendUserCreationNotification(
+              manager.email,
+              user.name,
+              user.email,
+              roleName,
+            ),
+          );
+        }
+      }
+
+      // Run email sending in background
+      Promise.all(emailPromises).catch((error) => {
+        console.error('Failed to send user creation notifications:', error);
+      });
+
       // Send credentials email with service names and app URL
-      await this.mailService.sendUserCredentials(
+      this.mailService.sendUserCredentials(
         user.email,
         user.name,
         user.email,
@@ -164,13 +213,43 @@ export class OrganizationUserService {
       // Track changes
       const changes: string[] = [];
 
-      // Check for changes in specific fields
+      // Fetch HR emails and reporting manager email
+      const hrEmails = this.hrEmails;
+
+      // Prepare recipients
+      const recipients = [...hrEmails];
+
+      // Helper function to track changes
+      const trackChange = (field: string, oldValue: any, newValue: any) => {
+        if (!newValue) return;
+        if (oldValue !== newValue) {
+          changes.push(
+            `${field}: Changed from ${oldValue || 'None'} to ${newValue}`,
+          );
+        }
+      };
+
+      // Track all schema fields
+      trackChange('Name', user.name, updateUserDto.name);
+      trackChange('Email', user.email, updateUserDto.email);
+      trackChange('Phone', user.phone, updateUserDto.phone);
+      trackChange('State', user.state, updateUserDto.state);
+      trackChange('Location', user.location, updateUserDto.location);
+      trackChange('Hourly Rate', user.hourlyRate, updateUserDto.hourlyRate);
+      trackChange(
+        'Percentage Share',
+        user.percentageShare,
+        updateUserDto.percentageShare,
+      );
+
+      // Track complex fields
       if (
         updateUserDto.profileImageId &&
         user.profileImage?.toString() !== updateUserDto.profileImageId
       ) {
-        changes.push(`Profile Image: Updated`);
+        changes.push('Profile Image: Updated');
       }
+
       if (
         updateUserDto.reportingManagerId &&
         user.reportingManager?.toString() !== updateUserDto.reportingManagerId
@@ -183,10 +262,9 @@ export class OrganizationUserService {
           .findById(updateUserDto.reportingManagerId)
           .select('name')
           .exec();
-        changes.push(
-          `Reporting Manager: Changed from ${oldManager?.name || 'None'} to ${newManager?.name}`,
-        );
+        trackChange('Reporting Manager', oldManager?.name, newManager?.name);
       }
+
       if (
         updateUserDto.roleId &&
         user.role?.toString() !== updateUserDto.roleId
@@ -199,10 +277,9 @@ export class OrganizationUserService {
           .findById(updateUserDto.roleId)
           .select('name')
           .exec();
-        changes.push(
-          `Role: Changed from ${oldRole?.name || 'None'} to ${newRole?.name}`,
-        );
+        trackChange('Role', oldRole?.name, newRole?.name);
       }
+
       if (
         updateUserDto.designationId &&
         user.designation?.toString() !== updateUserDto.designationId
@@ -215,8 +292,51 @@ export class OrganizationUserService {
           .findById(updateUserDto.designationId)
           .select('name')
           .exec();
-        changes.push(
-          `Designation: Changed from ${oldDesignation?.name || 'None'} to ${newDesignation?.name}`,
+        trackChange('Designation', oldDesignation?.name, newDesignation?.name);
+      }
+
+      // Track array fields
+      if (updateUserDto.countryIds) {
+        const oldCountries = await this.servicePlanService.getCountriesByIds(
+          user.countries,
+        );
+        const newCountries = await this.servicePlanService.getCountriesByIds(
+          updateUserDto.countryIds.map((id) => new Types.ObjectId(id)),
+        );
+        trackChange(
+          'Countries',
+          oldCountries.map((c) => c.name).join(', '),
+          newCountries.map((c) => c.name).join(', '),
+        );
+      }
+
+      if (updateUserDto.reportingTeamIds) {
+        const oldTeam = await this.orgUserModel
+          .find({ _id: { $in: user.reportingTeam } })
+          .select('name')
+          .exec();
+        const newTeam = await this.orgUserModel
+          .find({ _id: { $in: updateUserDto.reportingTeamIds } })
+          .select('name')
+          .exec();
+        trackChange(
+          'Reporting Team',
+          oldTeam.map((m) => m.name).join(', '),
+          newTeam.map((m) => m.name).join(', '),
+        );
+      }
+
+      if (updateUserDto.serviceIds) {
+        const oldServices = await this.servicePlanService.getServicesByIds(
+          user.service,
+        );
+        const newServices = await this.servicePlanService.getServicesByIds(
+          updateUserDto.serviceIds.map((id) => new Types.ObjectId(id)),
+        );
+        trackChange(
+          'Services',
+          oldServices.map((s) => formatPlanName(s.name)).join(', '),
+          newServices.map((s) => formatPlanName(s.name)).join(', '),
         );
       }
 
@@ -265,74 +385,42 @@ export class OrganizationUserService {
         .select('name email')
         .exec();
 
-      // Check if any additional details are present
+      // Prepare additional details
       const additionalDetails = [
-        updateUserDto.phone ? `<li>Phone: ${updateUserDto.phone}</li>` : '',
-        updateUserDto.location
-          ? `<li>Location: ${updateUserDto.location}</li>`
-          : '',
+        updateUserDto.phone ? `Phone: ${updateUserDto.phone}` : '',
+        updateUserDto.location ? `Location: ${updateUserDto.location}` : '',
         updateUserDto.hourlyRate
-          ? `<li>Hourly Rate: ${updateUserDto.hourlyRate}</li>`
+          ? `Hourly Rate: ${updateUserDto.hourlyRate}`
           : '',
         updateUserDto.percentageShare
-          ? `<li>Percentage Share: ${updateUserDto.percentageShare}</li>`
+          ? `Percentage Share: ${updateUserDto.percentageShare}`
           : '',
-      ].filter(Boolean); // Remove empty strings
+      ].filter(Boolean);
 
-      const emailBody = `
-        <p>Dear HR/Reporting Manager,</p>
-        <p>The following changes have been made to the profile of ${user.name} by ${updatedByUser?.name || 'an administrator'} (${updatedByUser?.email || 'unknown'}):</p>
-        <ul>
-          ${changes.map((change) => `<li>${change}</li>`).join('')}
-        </ul>
-        ${
-          additionalDetails.length > 0
-            ? `
-          <p>Additional Details:</p>
-          <ul>
-            ${additionalDetails.join('')}
-          </ul>
-        `
-            : ''
-        }
-        <p>Best regards,<br>Your Organization</p>
-      `;
-
-      // Fetch HR emails from environment
-      const hrEmails = this.hrEmails;
-
-      // Fetch reporting manager email
-      const reportingManager = await this.orgUserModel
-        .findById(updatedUser.reportingManager)
-        .select('email')
-        .exec();
+      const reportingManager = await this.orgUserModel.findById(
+        user.reportingManager,
+      );
       const reportingManagerEmail = reportingManager?.email;
 
-      // Send emails asynchronously
-      const emailPromises = [];
-      if (hrEmails.length > 0) {
-        emailPromises.push(
-          this.mailService.sendEmail({
-            to: hrEmails,
-            subject: 'User Profile Updated',
-            html: emailBody,
-          }),
-        );
-      }
       if (reportingManagerEmail) {
-        emailPromises.push(
-          this.mailService.sendEmail({
-            to: reportingManagerEmail,
-            subject: 'User Profile Updated',
-            html: emailBody,
-          }),
-        );
+        recipients.push(reportingManagerEmail);
       }
 
-      // Run email sending in the background
-      Promise.all(emailPromises).catch((error) => {
-        console.error('Failed to send update emails:', error);
-      });
+      // Send email notification
+      if (recipients.length > 0 && changes.length > 0) {
+        this.mailService
+          .sendUserUpdateNotification(
+            recipients,
+            user.name,
+            updatedByUser?.name || 'an administrator',
+            updatedByUser?.email || 'unknown',
+            changes,
+            additionalDetails,
+          )
+          .catch((error) => {
+            console.error('Failed to send update notification:', error);
+          });
+      }
 
       return getSuccessResponse(updatedUser, HttpResponseMessage.OK);
     } catch (error) {

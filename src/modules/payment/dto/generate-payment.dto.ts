@@ -5,6 +5,9 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { Type } from 'class-transformer';
+import { TaxDetailsDto } from '../../lead/dto/create-lead.dto';
+import { ValidateNested } from 'class-validator';
 
 export class GeneratePaymentDto {
   @IsNotEmpty()
@@ -30,4 +33,9 @@ export class GeneratePaymentDto {
   @IsOptional()
   @IsString()
   comment?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaxDetailsDto)
+  taxDetails?: TaxDetailsDto;
 }

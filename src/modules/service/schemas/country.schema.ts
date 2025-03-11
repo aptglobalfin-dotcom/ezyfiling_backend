@@ -19,6 +19,28 @@ export class Country extends Document {
 
   @Prop({ type: Boolean, default: true })
   isActive: boolean;
+
+  @Prop({
+    type: [
+      {
+        name: { type: String, required: true },
+        percentage: { type: Number, required: true },
+        isActive: { type: Boolean, default: true },
+        isRequired: { type: Boolean, default: false },
+        validationRegex: { type: String },
+        metadata: { type: Object },
+      },
+    ],
+    default: [],
+  })
+  taxConfig: {
+    name: string;
+    percentage: number;
+    isActive: boolean;
+    isRequired: boolean;
+    validationRegex?: string;
+    metadata?: Record<string, any>;
+  }[];
 }
 
 export const CountrySchema = SchemaFactory.createForClass(Country);

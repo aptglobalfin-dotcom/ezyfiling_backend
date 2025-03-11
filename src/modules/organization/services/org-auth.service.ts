@@ -203,7 +203,7 @@ export class OrganizationAuthService {
     await user.save();
 
     // Send email with new password
-    await this.mailService.sendForgotPasswordEmail(
+    this.mailService.sendForgotPasswordEmail(
       email,
       user.name,
       email,

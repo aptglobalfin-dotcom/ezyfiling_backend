@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { ConfigService } from '@nestjs/config';
+import { Logger } from '@nestjs/common';
 
 import { User } from '../schemas/user.schema';
 import { LoginLogService } from './login-log.service';
@@ -15,8 +17,12 @@ import { getSuccessResponse } from '../../../utils/response/success.response';
 import { HttpResponseMessage } from '../../../common/enums/http-response-message';
 import { RedisService } from '../../../services/redis/redis.service';
 import { PaymentService } from '../../payment/payment.service';
+import { MailService } from '../../../services/mail/mail.service';
+
 @Injectable()
 export class UserService {
+  private readonly logger = new Logger(UserService.name);
+
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
     private loginLogService: LoginLogService,
@@ -24,6 +30,8 @@ export class UserService {
     private readonly redisService: RedisService,
     @Inject(forwardRef(() => PaymentService))
     private paymentService: PaymentService,
+    private configService: ConfigService,
+    private mailService: MailService,
   ) {}
 
   async findByEmail(email: string): Promise<User | null> {
@@ -78,6 +86,17 @@ export class UserService {
 
       // Track user creation in Redis
       await this.redisService.trackUserCreation(user._id.toString());
+
+      // Send welcome email
+      try {
+        await this.mailService.sendUserWelcomeEmail(
+          user.email,
+          user.fullName || 'User',
+          `${this.configService.get('APP_URL')}/login`,
+        );
+      } catch (error) {
+        this.logger.error('Failed to send welcome email:', error);
+      }
 
       return user;
     } catch (error) {

@@ -4,6 +4,7 @@ import {
   NewLeadStatus,
   WipLeadStatus,
 } from '../../modules/lead/enums';
+import { CountryIdentifier } from '../../modules/service/enums';
 
 interface DocumentProgress {
   required: number;
@@ -21,6 +22,8 @@ interface RequiredDocument {
 interface Country {
   _id: string;
   name: string;
+  code: string;
+  identifier: CountryIdentifier;
 }
 
 interface Service {

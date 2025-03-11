@@ -34,4 +34,5 @@ export interface IPlanResponse {
   features: string[];
   icon: string;
   notes: string[];
+  service: IServiceResponse;
 }

@@ -11,8 +11,6 @@ import { Model, Types, ClientSession, PipelineStage } from 'mongoose';
 import { Lead } from './schemas/lead.schema';
 import { LeadChat } from './schemas/lead-chat.schema';
 import { LeadTimeline } from './schemas/lead-timeline.schema';
-// import { OrganizationUser } from '../organization/schemas/organization-user.schema';
-// import { AttachmentService } from '../attachment/attachment.service';
 import {
   DocumentStatus,
   WipLeadStatus,
@@ -55,6 +53,7 @@ import { UserService } from '../user/services/user.service';
 import { MailService } from '../../services/mail/mail.service';
 import { ConfigService } from '@nestjs/config';
 import { TicketStatus } from '../../common/enums/ticket.enum';
+import { formatPlanName } from '../../utils/format/format.plan.name';
 @Injectable()
 export class LeadService {
   private readonly logger: Logger = new Logger(LeadService.name);
@@ -542,7 +541,6 @@ export class LeadService {
           populate: {
             path: 'countries',
             model: 'Country',
-            select: 'name',
           },
         },
       })
@@ -691,7 +689,9 @@ export class LeadService {
       throw new NotFoundException('Document not found');
     }
 
-    const lead: any = await this.leadModel.findById(document.leadId);
+    const lead: any = await this.leadModel
+      .findById(document.leadId)
+      .populate({ path: 'plan', model: 'Plan' });
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
@@ -725,14 +725,14 @@ export class LeadService {
     if (!verifyDocumentDto.isVerified) {
       const user = await this.userService.findById(lead.createdBy.toString());
       if (user) {
-        await this.mailService.sendDocumentRejectionEmail(
+        this.mailService.sendDocumentRejectionEmail(
           user.data.user.email,
           user.data.user.fullName,
           {
-            serviceName: lead.plan?.service?.name || 'Service',
+            serviceName: formatPlanName(lead.plan?.name) || 'Service',
             documentName: document.name,
             reason: verifyDocumentDto.remarks,
-            uploadLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.plan.toString()}`,
+            uploadLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.id.toString()}`,
           },
         );
       }
@@ -742,7 +742,11 @@ export class LeadService {
   }
 
   async updateLeadStatus(leadId: string, updateStatusDto: UpdateLeadStatusDto) {
-    const lead = await this.leadModel.findById(leadId);
+    const lead: any = await this.leadModel
+      .findById(leadId)
+      .populate('assignedTo', 'name email')
+      .exec();
+
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
@@ -788,6 +792,20 @@ export class LeadService {
         lead.createdAt.toISOString(),
         lead.convertedAt,
       );
+    }
+    // Send email notification
+    if (lead.assignedTo?.email) {
+      try {
+        this.mailService.sendLeadStatusUpdateEmail(
+          lead.assignedTo.email,
+          lead.assignedTo.name,
+          lead.leadNo,
+          formatPlanName(updateStatusDto.status),
+          this.configService.get<string>('appAdminUrl'),
+        );
+      } catch (error) {
+        console.error('Failed to send lead status update email:', error);
+      }
     }
 
     await lead.save();
@@ -836,21 +854,42 @@ export class LeadService {
   }
 
   async reassignLead(leadId: string, reassignDto: ReassignLeadDto) {
-    const lead = await this.leadModel.findById(leadId);
+    const lead: any = await this.leadModel
+      .findById(leadId)
+      .populate('assignedTo', 'name email')
+      .populate('createdBy', 'fullName')
+      .populate('plan', 'name')
+      .exec();
+
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
 
     const previousAssignee = lead.assignedTo;
     lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
-    // Set appropriate status based on lead type
-    // if (lead.type === LeadType.WIP) {
-    //   lead.status = WipLeadStatus.ON_GOING;
-    // } else {
-    //   lead.status = NewLeadStatus.CONNECTED;
-    // }
-
     await lead.save();
+
+    // Get new assignee details
+    const newAssignee = await this.orgUserService.getUserById(
+      reassignDto.newAssigneeId,
+    );
+
+    // Send email notification
+    if (newAssignee?.data?.email) {
+      try {
+        this.mailService.sendLeadReassignmentEmail(
+          newAssignee?.data?.email,
+          newAssignee?.data?.name,
+          lead.leadNo,
+          formatPlanName(lead.plan?.name) || 'Service',
+          lead.createdBy?.fullName || 'User',
+          formatPlanName(lead.status),
+          this.configService.get<string>('appAdminUrl'),
+        );
+      } catch (error) {
+        console.error('Failed to send lead reassignment email:', error);
+      }
+    }
 
     await this.createTimelineEntry({
       lead: lead.id,
@@ -971,12 +1010,12 @@ export class LeadService {
     const leadsWithDocumentCounts = leads.map((lead: any) => ({
       ...lead,
       documentProgress: {
-        required: lead.plan.requiredDocuments?.length || 0,
+        required: lead.plan?.requiredDocuments?.length || 0,
         uploaded: lead.documents?.length || 0,
-        percentage: lead.plan.requiredDocuments?.length
+        percentage: lead.plan?.requiredDocuments?.length
           ? Math.round(
               ((lead.documents?.length || 0) * 100) /
-                lead.plan.requiredDocuments.length,
+                lead.plan?.requiredDocuments.length,
             )
           : 0,
       },
@@ -1298,125 +1337,140 @@ export class LeadService {
   }
 
   async getLeadPaymentSummary(leadId?: string, partnerId?: string) {
-    let timelineEntries = [];
-    let payments = [];
-    let leadIds: string[] = [];
+    try {
+      let timelineEntries = [];
+      let payments = [];
+      let leadIds: string[] = [];
 
-    // Fetch timeline entries based on leadId or partnerId
-    if (leadId) {
-      // Case 1: Specific lead
-      timelineEntries = await this.timelineModel.find({
-        lead: leadId,
-        action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+      // Fetch timeline entries based on leadId or partnerId
+      if (leadId) {
+        // Case 1: Specific lead
+        timelineEntries = await this.timelineModel.find({
+          lead: leadId,
+          action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+        });
+        leadIds = [leadId];
+      } else if (partnerId) {
+        // Case 2: All leads for a specific partner
+        timelineEntries = await this.timelineModel.find({
+          'metadata.newAssignee': partnerId,
+          action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+        });
+        leadIds = [
+          ...new Set(timelineEntries.map((entry) => entry.lead.toString())),
+        ];
+      } else {
+        // Case 3: No specific lead or partner
+        throw new BadRequestException(
+          'Either leadId or partnerId must be provided',
+        );
+      }
+
+      // Fetch all payments for the relevant leads
+      payments = await this.paymentService.getPaymentsByLeadIdsAndStatus({
+        leadIds,
+        paymentStatus: PaymentStatus.COMPLETED,
       });
-      leadIds = [leadId];
-    } else if (partnerId) {
-      // Case 2: All leads for a specific partner
-      timelineEntries = await this.timelineModel.find({
-        'metadata.newAssignee': partnerId,
-        action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
-      });
-      leadIds = [
-        ...new Set(timelineEntries.map((entry) => entry.lead.toString())),
-      ];
-    } else {
-      // Case 3: No specific lead or partner
+
+      // Group payments by lead
+      const paymentsByLead = payments.reduce((acc, payment) => {
+        const leadId = payment.lead.toString();
+        if (!acc[leadId]) {
+          acc[leadId] = [];
+        }
+        acc[leadId].push(payment);
+        return acc;
+      }, {});
+
+      // Fetch partner details if partnerId is provided
+      let partnerDetails = null;
+      if (partnerId) {
+        const partner = await this.orgUserService.getUserById(partnerId);
+        if (!partner || partner.data.role.name !== RoleName.PARTNERS) {
+          throw new NotFoundException('Partner not found');
+        }
+        partnerDetails = {
+          id: partner.data._id,
+          name: partner.data.name,
+          email: partner.data.email,
+          phone: partner.data.phone,
+          profileImage: partner.data.profileImage,
+          hourlyRate: partner.data.hourlyRate,
+          percentageShare: partner.data.percentageShare,
+        };
+      }
+
+      // Calculate total payment and partner shares for each lead
+      const leadSummaries = await Promise.all(
+        leadIds.map(async (leadId) => {
+          const lead = await this.getLeadById(leadId);
+          const leadPayments = paymentsByLead[leadId] || [];
+          const totalPayment = leadPayments.reduce(
+            (sum, payment) => sum + payment.amountShare,
+            0,
+          );
+
+          // Calculate partner share for this lead
+          const latestAssignment = partnerId
+            ? await this.paymentService.getLatestAssignmentForPartner(
+                leadId,
+                partnerId,
+              )
+            : null;
+
+          // Original partner rates
+          const originalHourlyRate = partnerDetails?.hourlyRate;
+          const originalPercentageShare = partnerDetails?.percentageShare || 0;
+
+          // Effective rates (latest assignment or original)
+          const effectiveHourlyRate =
+            latestAssignment?.hourlyRate || originalHourlyRate;
+          const effectivePercentageShare =
+            latestAssignment?.percentageShare || originalPercentageShare;
+
+          const partnerShare = {
+            partnerId: partnerDetails?._id,
+            partnerName: partnerDetails?.name,
+            totalShare:
+              Math.ceil(totalPayment * effectivePercentageShare) / 100,
+            hourlyRate: effectiveHourlyRate,
+            percentageShare: effectivePercentageShare,
+            originalHourlyRate,
+            originalPercentageShare,
+          };
+
+          return {
+            leadId,
+            leadNo: lead.data.leadNo,
+            leadDetails: {
+              plan: lead.data.plan,
+              status: lead.data.status,
+              createdBy: lead.data.createdBy,
+            },
+            totalPayment,
+            partnerShare,
+            payments: leadPayments.map((payment) => ({
+              paymentId: payment._id,
+              amount: payment.amount,
+              assignment: payment.assignment,
+            })),
+          };
+        }),
+      );
+
+      return getSuccessResponse(
+        {
+          leadSummaries,
+          partnerDetails,
+        },
+        HttpResponseMessage.OK,
+      );
+    } catch (error) {
+      this.logger.error(`Error in getLeadPaymentSummary: ${error.message}`);
       throw new BadRequestException(
-        'Either leadId or partnerId must be provided',
+        error.message || 'Failed to get payment summary',
       );
     }
-
-    // Fetch all payments for the relevant leads
-    payments = await this.paymentService.getPaymentsByLeadIdsAndStatus({
-      leadIds,
-      paymentStatus: PaymentStatus.COMPLETED,
-    });
-
-    // Group payments by lead
-    const paymentsByLead = payments.reduce((acc, payment) => {
-      const leadId = payment.lead.toString();
-      if (!acc[leadId]) {
-        acc[leadId] = [];
-      }
-      acc[leadId].push(payment);
-      return acc;
-    }, {});
-
-    // Fetch partner details if partnerId is provided
-    let partnerDetails = null;
-    if (partnerId) {
-      const partner = await this.orgUserService.getUserById(partnerId);
-      if (!partner || partner.data.role.name !== RoleName.PARTNERS) {
-        throw new NotFoundException('Partner not found');
-      }
-      partnerDetails = {
-        id: partner.data._id,
-        name: partner.data.name,
-        email: partner.data.email,
-        phone: partner.data.phone,
-        profileImage: partner.data.profileImage,
-        hourlyRate: partner.data.hourlyRate,
-        percentageShare: partner.data.percentageShare,
-      };
-    }
-
-    // Calculate total payment and partner shares for each lead
-    const leadSummaries = await Promise.all(
-      leadIds.map(async (leadId) => {
-        const leadPayments = paymentsByLead[leadId] || [];
-        const totalPayment = leadPayments.reduce(
-          (sum, payment) => sum + payment.amountShare,
-          0,
-        );
-
-        // Calculate partner share for this lead
-        const latestAssignment = partnerId
-          ? await this.paymentService.getLatestAssignmentForPartner(
-              leadId,
-              partnerId,
-            )
-          : null;
-
-        // Original partner rates
-        const originalHourlyRate = partnerDetails?.hourlyRate;
-        const originalPercentageShare = partnerDetails?.percentageShare || 0; // Default to 0 if not set
-
-        // Effective rates (latest assignment or original)
-        const effectiveHourlyRate =
-          latestAssignment?.hourlyRate || originalHourlyRate;
-        const effectivePercentageShare =
-          latestAssignment?.percentageShare || originalPercentageShare;
-
-        const partnerShare = {
-          partnerId: partnerDetails?._id,
-          partnerName: partnerDetails?.name,
-          totalShare: Math.ceil(totalPayment * effectivePercentageShare) / 100,
-          hourlyRate: effectiveHourlyRate,
-          percentageShare: effectivePercentageShare,
-          originalHourlyRate,
-          originalPercentageShare,
-        };
-
-        return {
-          leadId,
-          totalPayment,
-          partnerShare,
-          payments: leadPayments.map((payment) => ({
-            paymentId: payment._id,
-            amount: payment.amount,
-            assignment: payment.assignment,
-          })),
-        };
-      }),
-    );
-
-    return getSuccessResponse(
-      {
-        leadSummaries,
-        partnerDetails,
-      },
-      HttpResponseMessage.OK,
-    );
   }
 
   private getDateGrouping(timeAggregation: TimeAggregation) {
@@ -1938,5 +1992,25 @@ export class LeadService {
           7,
       ) + 1;
     return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
+  }
+
+  async getTimelineEntryById(timelineEntryId: string) {
+    return this.timelineModel.findById(timelineEntryId);
+  }
+
+  async updateTimelineEntry(
+    timelineEntryId: string,
+    updateData: {
+      metadata?: Record<string, any>;
+    },
+    session?: ClientSession,
+  ) {
+    const options = session ? { session, new: true } : { new: true };
+
+    return this.timelineModel.findByIdAndUpdate(
+      timelineEntryId,
+      { $set: updateData },
+      options,
+    );
   }
 }

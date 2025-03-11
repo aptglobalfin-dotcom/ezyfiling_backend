@@ -21,7 +21,7 @@ import { CreateLeadChatDto } from './dto/create-lead-chat.dto';
 import { GetMyLeadDto } from './dto/get-my-lead';
 import { PaymentService } from '../payment/payment.service';
 import { ServicePlanService } from '../service/services/service.service';
-import { PlanName, PriceType } from '../service/enums';
+import { CouponType, PlanName, PriceType } from '../service/enums';
 import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { UpdateLeadPriorityDto } from './dto/update-lead-priority.dto';
@@ -30,6 +30,7 @@ import { LeadAnalyticsDto } from './dto/lead-analytics.dto';
 import { CreateOrderDto } from '../payment/dto/create-order.dto';
 import { LeadPaymentSummaryDto } from './dto/lead-payment-summary.dto';
 import { AnalyticsDto } from './dto/analytics.dto';
+import { TaxService } from '../payment/services/tax.service';
 
 @Controller({
   version: '1',
@@ -40,29 +41,29 @@ export class LeadController {
     private readonly leadService: LeadService,
     private readonly servicePlanService: ServicePlanService,
     private readonly paymentService: PaymentService,
+    private readonly taxService: TaxService,
   ) {}
 
-  // Create new lead after plan purchase
-  @Post()
-  async createLead(
-    @ExtractUserId() userId: string,
-    @Body() createLeadDto: CreateLeadDto,
-  ) {
+  @Post('price-breakdown')
+  async getPriceBreakdown(@Body() createLeadDto: CreateLeadDto) {
     // Get plan details including amount
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
     );
+    const service = plan.data.service;
+    const country = service.countries[0]; // Assuming first country for now
 
     let discountAmount = 0;
     let finalAmount = plan.data.price;
-    let couponId = null;
+    let couponDetails = null;
 
-    // Handle GST filing plans
+    // Handle GST filing plans with special pricing
     if (
-      (plan.data.service.name === ServiceType.GST_FILING &&
-        plan.data.name == PlanName.GST_NIL_RETURN) ||
-      plan.data.name == PlanName.GST_RETURN_NORMAL
+      service.name === ServiceType.GST_FILING &&
+      (plan.data.name === PlanName.GST_NIL_RETURN ||
+        plan.data.name === PlanName.GST_RETURN_NORMAL)
     ) {
+      // Validate that questions are provided for GST filing plans
       if (
         !createLeadDto.questionAnswers ||
         createLeadDto.questionAnswers.length === 0
@@ -94,38 +95,71 @@ export class LeadController {
         throw new BadRequestException('End date must be after start date');
       }
 
-      // Calculate total price
-      finalAmount = plan.data.price * monthsDiff;
+      // Calculate total base amount first
+      const totalBaseAmount = plan.data.price * monthsDiff; // gst case we consider 1 month later
+      finalAmount = totalBaseAmount;
 
-      // Apply discount if applicable
-      if (monthsDiff > 12) {
-        discountAmount = finalAmount * 0.1; // 10% discount
-        finalAmount = finalAmount * 0.9;
+      // Now apply discount on total amount if coupon exists
+      if (createLeadDto.couponCode) {
+        const discount = await this.servicePlanService.getDiscountedPlanPrice(
+          createLeadDto.planId,
+          createLeadDto.couponCode,
+        );
+        // Apply coupon discount directly to total amount
+        if (discount.coupon.type === CouponType.PERCENTAGE) {
+          discountAmount = parseInt(
+            (totalBaseAmount * (discount.coupon.value / 100)).toFixed(2),
+          );
+        } else {
+          discountAmount = parseInt(discount.coupon.value.toFixed(2)); // as we calculate the discount for one plan
+        }
+        finalAmount = totalBaseAmount - discountAmount;
+
+        // Ensure final amount is not negative for GST filing plans
+        if (finalAmount < 0) {
+          throw new BadRequestException(
+            'Discount amount cannot exceed total plan price',
+          );
+        }
+
+        couponDetails = {
+          discountAmount: discountAmount,
+          couponCode: discount.coupon.code,
+        };
       }
-      const createOrderDto: CreateOrderDto = {
-        amount: finalAmount,
-        amountShare: Math.floor(finalAmount / monthsDiff),
-        planId: createLeadDto.planId,
-        userId: userId,
-        currency: 'INR',
-        couponId: couponId,
-        discountAmount,
-        planMetadata: createLeadDto.questionAnswers,
-      };
-      const order = await this.paymentService.createOrder(createOrderDto);
+
+      // Recalculate price breakdown with monthly pricing and updated discount
+      const monthlyPriceBreakdown = await this.taxService.calculateTaxes(
+        finalAmount,
+        country.identifier,
+        'INR',
+      );
 
       return getSuccessResponse(
         {
-          orderId: order.id,
-          amount: order.amount,
-          currency: order.currency,
-          discountAmount: order.discountAmount,
+          basePrice: plan.data.price,
+          amount: totalBaseAmount,
+          monthlyPrice: plan.data.price,
+          numberOfMonths: monthsDiff,
+          totalBasePrice: totalBaseAmount,
+          coupon: couponDetails,
+          discountAmount,
+          priceAfterDiscount: finalAmount,
+          taxBreakdown: monthlyPriceBreakdown.taxBreakdown,
+          totalTaxAmount: monthlyPriceBreakdown.totalTaxAmount,
+          finalPrice: monthlyPriceBreakdown.finalPrice,
+          currency: monthlyPriceBreakdown.currency,
+          amountShare: Math.floor(
+            monthlyPriceBreakdown.finalPrice / monthsDiff,
+          ),
+          priceType: plan.data.priceType,
+          taxConfig: country.taxConfig?.filter((tax) => tax.isActive) || [],
         },
-        HttpResponseMessage.CREATED,
+        HttpResponseMessage.OK,
       );
     }
 
-    // Handle coupon discount if applicable
+    // Handle coupon discount for regular plans
     if (createLeadDto.couponCode) {
       const discount = await this.servicePlanService.getDiscountedPlanPrice(
         createLeadDto.planId,
@@ -133,33 +167,240 @@ export class LeadController {
       );
       discountAmount = discount.discountAmount;
       finalAmount = discount.finalPrice;
-      couponId = discount.coupon._id;
+
+      // Ensure final amount is not negative
+      if (finalAmount < 0) {
+        throw new BadRequestException(
+          'Discount amount cannot exceed plan price',
+        );
+      }
+
+      couponDetails = {
+        discountAmount: discount.discountAmount,
+        couponCode: discount.coupon.code,
+      };
     }
 
+    // For regular plans
+    const priceAfterDiscount = plan.data.price - discountAmount;
+    const finalPriceBreakdown = await this.taxService.calculateTaxes(
+      priceAfterDiscount,
+      country.identifier,
+      'INR',
+    );
+
+    return getSuccessResponse(
+      {
+        basePrice: plan.data.price,
+        amount: plan.data.price,
+        coupon: couponDetails,
+        discountAmount,
+        priceAfterDiscount,
+        taxBreakdown: finalPriceBreakdown.taxBreakdown,
+        totalTaxAmount: finalPriceBreakdown.totalTaxAmount,
+        finalPrice: finalPriceBreakdown.finalPrice,
+        currency: finalPriceBreakdown.currency,
+        priceType: plan.data.priceType,
+        taxConfig: country.taxConfig?.filter((tax) => tax.isActive) || [],
+      },
+      HttpResponseMessage.OK,
+    );
+  }
+
+  // Create new lead after plan purchase
+  @Post()
+  async createLead(
+    @ExtractUserId() userId: string,
+    @Body() createLeadDto: CreateLeadDto,
+  ) {
+    // Get plan details including amount
+    const plan = await this.servicePlanService.getPlanById(
+      createLeadDto.planId,
+    );
+    const service = plan.data.service;
+    const country = service.countries[0]; // Assuming first country for now
+
+    let discountAmount = 0;
+    let finalAmount = plan.data.price;
+    let couponId = null;
+
+    // Validate tax details if required
+    if (createLeadDto.taxDetails) {
+      const isValidTax = await this.taxService.validateTaxDetails(
+        createLeadDto.taxDetails.taxNumber,
+        country.identifier,
+      );
+      if (!isValidTax) {
+        throw new BadRequestException('Invalid tax number format');
+      }
+    }
+
+    // Handle GST filing plans with special pricing
     if (
-      plan.data.priceType == PriceType.LUMPSUM ||
-      plan.data.priceType == PriceType.NON_FIXED
+      service.name === ServiceType.GST_FILING &&
+      (plan.data.name === PlanName.GST_NIL_RETURN ||
+        plan.data.name === PlanName.GST_RETURN_NORMAL)
     ) {
-      return await this.leadService.createLead(createLeadDto, userId);
-    } else {
-      // Create payment order with plan amount
+      // Validate that questions are provided for GST filing plans
+      if (
+        !createLeadDto.questionAnswers ||
+        createLeadDto.questionAnswers.length === 0
+      ) {
+        throw new BadRequestException(
+          'Question answers are required for GST filing',
+        );
+      }
+
+      // Create a map of question answers for easy access
+      const answersMap = new Map(
+        createLeadDto.questionAnswers.map((qa) => [qa.key, qa.value]),
+      );
+
+      // Validate required questions and parse dates
+      const lastMonth = new Date(answersMap.get('lastMonth'));
+      const tillMonth = new Date(answersMap.get('tillMonth'));
+
+      if (isNaN(lastMonth.getTime()) || isNaN(tillMonth.getTime())) {
+        throw new BadRequestException('Invalid date format');
+      }
+
+      // Calculate months difference
+      const monthsDiff =
+        (tillMonth.getFullYear() - lastMonth.getFullYear()) * 12 +
+        (tillMonth.getMonth() - lastMonth.getMonth());
+
+      if (monthsDiff <= 0) {
+        throw new BadRequestException('End date must be after start date');
+      }
+
+      // Calculate total base amount first
+      const totalBaseAmount = plan.data.price * monthsDiff;
+      finalAmount = totalBaseAmount;
+
+      // Now apply discount on total amount if coupon exists
+      if (createLeadDto.couponCode) {
+        const discount = await this.servicePlanService.getDiscountedPlanPrice(
+          createLeadDto.planId,
+          createLeadDto.couponCode,
+        );
+        // Apply coupon discount directly to total amount
+        if (discount.coupon.type === CouponType.PERCENTAGE) {
+          discountAmount = parseInt(
+            (totalBaseAmount * (discount.coupon.value / 100)).toFixed(2),
+          );
+        } else {
+          discountAmount = parseInt(discount.coupon.value.toFixed(2)); // as we calculate the discount for one plan
+        }
+        finalAmount = totalBaseAmount - discountAmount;
+
+        // Ensure final amount is not negative for GST filing plans
+        if (finalAmount < 0) {
+          throw new BadRequestException(
+            'Discount amount cannot exceed total plan price',
+          );
+        }
+
+        couponId = discount.coupon.id;
+      }
+
+      // Calculate tax on the final discounted amount
+      const monthlyPriceBreakdown = await this.taxService.calculateTaxes(
+        finalAmount,
+        country.identifier,
+        'INR',
+      );
+
       const createOrderDto: CreateOrderDto = {
-        amount: finalAmount,
-        amountShare: finalAmount,
+        amount: totalBaseAmount,
+        amountShare: Math.floor(monthlyPriceBreakdown.finalPrice / monthsDiff),
         planId: createLeadDto.planId,
         userId: userId,
-        currency: 'INR',
+        currency: monthlyPriceBreakdown.currency,
         couponId: couponId,
-        discountAmount,
+        discountAmount: discountAmount,
+        taxBreakdown: monthlyPriceBreakdown.taxBreakdown,
+        totalTaxAmount: monthlyPriceBreakdown.totalTaxAmount,
+        taxDetails: createLeadDto.taxDetails,
+        planMetadata: createLeadDto.questionAnswers,
+        finalPrice: monthlyPriceBreakdown.finalPrice,
       };
-      const order = await this.paymentService.createOrder(createOrderDto);
 
+      const order = await this.paymentService.createOrder(createOrderDto);
       return getSuccessResponse(
         {
           orderId: order.id,
-          amount: order.amount,
+          amount: totalBaseAmount,
           currency: order.currency,
-          discountAmount: order.discountAmount,
+          discountAmount: discountAmount,
+          taxBreakdown: monthlyPriceBreakdown.taxBreakdown,
+          totalTaxAmount: monthlyPriceBreakdown.totalTaxAmount,
+          finalPrice: monthlyPriceBreakdown.finalPrice,
+        },
+        HttpResponseMessage.CREATED,
+      );
+    }
+
+    if (
+      plan.data.priceType === PriceType.LUMPSUM ||
+      plan.data.priceType === PriceType.NON_FIXED
+    ) {
+      return await this.leadService.createLead(createLeadDto, userId);
+    } else {
+      // Handle coupon discount for regular plans
+      if (createLeadDto.couponCode) {
+        const discount = await this.servicePlanService.getDiscountedPlanPrice(
+          createLeadDto.planId,
+          createLeadDto.couponCode,
+        );
+        discountAmount = discount.discountAmount;
+        finalAmount = discount.finalPrice;
+
+        // Ensure final amount is not negative
+        if (finalAmount < 0) {
+          throw new BadRequestException(
+            'Discount amount cannot exceed plan price',
+          );
+        }
+
+        couponId = discount.coupon._id;
+      }
+
+      // For regular plans, calculate price after discount
+      const priceAfterDiscount = plan.data.price - discountAmount;
+
+      // Calculate tax on the discounted amount
+      const priceBreakdown = await this.taxService.calculateTaxes(
+        priceAfterDiscount,
+        country.identifier,
+        'INR',
+      );
+
+      // Create payment order with plan amount and tax details
+      const createOrderDto: CreateOrderDto = {
+        amount: plan.data.price,
+        amountShare: priceBreakdown.finalPrice,
+        planId: createLeadDto.planId,
+        userId: userId,
+        currency: priceBreakdown.currency,
+        couponId: couponId,
+        discountAmount: discountAmount,
+        taxBreakdown: priceBreakdown.taxBreakdown,
+        totalTaxAmount: priceBreakdown.totalTaxAmount,
+        taxDetails: createLeadDto.taxDetails,
+        planMetadata: createLeadDto.questionAnswers,
+        finalPrice: priceBreakdown.finalPrice,
+      };
+
+      const order = await this.paymentService.createOrder(createOrderDto);
+      return getSuccessResponse(
+        {
+          orderId: order.id,
+          amount: plan.data.price,
+          currency: order.currency,
+          discountAmount: discountAmount,
+          taxBreakdown: priceBreakdown.taxBreakdown,
+          totalTaxAmount: priceBreakdown.totalTaxAmount,
+          finalPrice: priceBreakdown.finalPrice,
         },
         HttpResponseMessage.CREATED,
       );

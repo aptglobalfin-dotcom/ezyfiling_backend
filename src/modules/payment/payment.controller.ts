@@ -18,6 +18,7 @@ import { getSuccessResponse } from 'src/utils/response/success.response';
 import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
 import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
+import { UpdateTaxDetailsDto } from './dto/update-tax-details.dto';
 
 @Controller({
   path: 'payments',
@@ -57,9 +58,14 @@ export class PaymentController {
   }
 
   @Post('generate')
-  async generatePayment(@Body() generatePaymentDto: GeneratePaymentDto) {
-    const response =
-      await this.paymentService.generatePayment(generatePaymentDto);
+  async generatePayment(
+    @ExtractUserId() userId,
+    @Body() generatePaymentDto: GeneratePaymentDto,
+  ) {
+    const response = await this.paymentService.generatePayment(
+      userId,
+      generatePaymentDto,
+    );
     return getSuccessResponse(response, HttpResponseMessage.OK);
   }
 
@@ -75,10 +81,17 @@ export class PaymentController {
     return this.paymentService.getRevenueAnalytics(filters);
   }
 
-  //get inovice by Payment Id
+  //get invoice by Payment Id
   @Public()
   @Get(':paymentId/generate-invoice')
   async regenerateInvoice(@Param('paymentId') paymentId: string) {
     return this.paymentService.regenerateInvoice(paymentId);
+  }
+
+  @Post('update-tax-details')
+  async updateTaxDetails(@Body() updateTaxDetailsDto: UpdateTaxDetailsDto) {
+    const response =
+      await this.paymentService.updateTaxDetails(updateTaxDetailsDto);
+    return getSuccessResponse(response, HttpResponseMessage.OK);
   }
 }
