@@ -69,7 +69,7 @@ export const seedData = {
     {
       name: ServiceType.ITR_SERVICE,
       description: 'Income Tax Return Filing Services',
-      countries: [CountryIdentifier.INDIA, CountryIdentifier.UAE], // Array of supported countries
+      countries: [CountryIdentifier.INDIA], // Array of supported countries
       planGroups: [
         {
           type: PlanGroupType.ITR_FILING,
@@ -1218,8 +1218,8 @@ export const seedData = {
       description: 'FEMA Compliance and Advisory Services',
       countries: [
         CountryIdentifier.INDIA,
-        CountryIdentifier.SINGAPORE,
-        CountryIdentifier.HONG_KONG,
+        // CountryIdentifier.SINGAPORE,
+        // CountryIdentifier.HONG_KONG,
       ],
       directPlan: true,
       plans: [
@@ -1635,7 +1635,6 @@ export const seedData = {
       ],
       planGroups: [],
     },
-
     {
       name: ServiceType.BUSINESS_CONSULTING_SERVICES,
       description: 'Business Consulting Services',
