@@ -459,7 +459,7 @@ export class MailService {
     status: string,
     adminPanelUrl: string,
   ) {
-    const subject = `Lead Reassigned – ${leadId}`;
+    const subject = `New Ticket Assigned – ${leadId}`;
     const htmlContent = await this.renderTemplate('lead-reassignment', {
       assigneeName,
       leadId,
@@ -491,7 +491,7 @@ export class MailService {
     status: string,
     adminPanelUrl: string,
   ) {
-    const subject = `Lead Status Updated – ${leadId}`;
+    const subject = `Ticket Status Updated – ${leadId}`;
     const htmlContent = await this.renderTemplate('lead-status-update', {
       assigneeName,
       leadId,
@@ -529,6 +529,31 @@ export class MailService {
       updatedByEmail,
       changes,
       additionalDetails,
+    });
+
+    const mail = {
+      to,
+      subject,
+      from: this.sendGridFromMail,
+      html: htmlContent,
+    };
+
+    try {
+      const transport = await SendGrid.send(mail);
+      return transport;
+    } catch (error) {
+      this.logger.error('SendGrid Error:', error);
+    }
+  }
+
+  async sendUserWelcomeEmail(to: string, name: string, loginLink: string) {
+    const subject =
+      'Welcome to ezyfiling.com – Your Account is Successfully Created!';
+
+    const htmlContent = await this.renderTemplate('user-welcome', {
+      name,
+      loginLink,
+      supportEmail: 'support@ezyfiling.com',
     });
 
     const mail = {

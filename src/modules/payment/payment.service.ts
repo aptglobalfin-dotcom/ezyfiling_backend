@@ -315,7 +315,7 @@ export class PaymentService {
           {
             serviceName: formatPlanName(updatedPayment.planId.name),
             orderId: updatedPayment.orderId,
-            amount: updatedPayment.finalAmount || updatedPayment.amount,
+            amount: updatedPayment.finalPrice || updatedPayment.amount,
             dashboardLink: `${this.configService.get('APP_URL')}/dashboard`,
             requiredDocuments,
           },
@@ -756,7 +756,7 @@ export class PaymentService {
           user.data.user.email,
           user.data.user.fullName,
           {
-            serviceName: formatPlanName(lead.data.plan.service.name),
+            serviceName: formatPlanName(lead.data.plan.name),
             orderId: lead.data.leadNo || order.id,
             amount: priceBreakdown.finalPrice, // Send final amount including tax
             paymentLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.data._id}`,
