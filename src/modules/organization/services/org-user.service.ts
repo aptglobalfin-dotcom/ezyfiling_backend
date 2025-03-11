@@ -1033,4 +1033,36 @@ export class OrganizationUserService {
       .lean();
     return users;
   }
+
+  async getAllReportingTeamIds(userId: string): Promise<Types.ObjectId[]> {
+    const user = await this.orgUserModel
+      .findById(userId)
+      .select('reportingTeam')
+      .lean();
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const allIds: Types.ObjectId[] = [];
+    const queue: Types.ObjectId[] = [...(user.reportingTeam || [])];
+
+    while (queue.length > 0) {
+      const currentUserId = queue.shift();
+      if (currentUserId) {
+        allIds.push(currentUserId);
+
+        const currentUser = await this.orgUserModel
+          .findById(currentUserId)
+          .select('reportingTeam')
+          .lean();
+
+        if (currentUser?.reportingTeam?.length) {
+          queue.push(...currentUser.reportingTeam);
+        }
+      }
+    }
+
+    return allIds;
+  }
 }

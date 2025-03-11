@@ -37,9 +37,22 @@ export interface IPayment {
     service?: string;
     type?: string;
     updatedAt?: Date;
+    planDuration?: number;
+    descriptionOfCode?: string;
   };
   metadata?: IPaymentTimelineMetadata;
-  coupon?: Types.ObjectId;
+  coupon?: {
+    _id?: Types.ObjectId;
+    code?: string;
+    expiryDate?: Date;
+    type?: string;
+    value?: number;
+    service?: string;
+    used?: boolean;
+    createdAt?: Date;
+    updatedAt?: Date;
+    __v?: number;
+  };
   discountAmount?: number;
   assignment?: Types.ObjectId;
   lead?: Types.ObjectId;

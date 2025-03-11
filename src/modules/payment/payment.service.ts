@@ -210,6 +210,8 @@ export class PaymentService {
     const planMetadata: QuestionAnswerDto[] =
       payment?.planMetadata as QuestionAnswerDto[];
 
+    const paymentDetails = await this.razorpay.payments.fetch(paymentData.id);
+
     // Update payment status immediately
     const updatedPayment: any = await this.paymentModel
       .findByIdAndUpdate(
@@ -218,6 +220,7 @@ export class PaymentService {
           status: PaymentStatus.COMPLETED,
           paymentId: paymentData.id,
           metadata: paymentData,
+          paymentMethod: paymentDetails.method || 'Razorpay',
           coupon: couponId,
         },
         { new: true },
@@ -225,6 +228,10 @@ export class PaymentService {
       .populate({
         path: 'planId',
         model: 'Plan',
+      })
+      .populate({
+        path: 'coupon',
+        model: 'Coupon',
       });
 
     if (updatedPayment) {
@@ -461,6 +468,10 @@ export class PaymentService {
         .populate({
           path: 'planId',
           model: 'Plan',
+        })
+        .populate({
+          path: 'coupon',
+          model: 'Coupon',
         });
 
       if (updatedPayment) {
@@ -708,7 +719,7 @@ export class PaymentService {
           metadata: {
             paymentId: payment[0]._id,
             paymentAssignment: paymentAssignment[0],
-            amount: priceBreakdown.finalPrice, // Final amount including tax
+            amount: priceBreakdown.originalPrice, // Final amount including tax
             baseAmount: generatePaymentDto.amount, // Base amount before tax
             taxBreakdown: priceBreakdown.taxBreakdown,
             totalTaxAmount: priceBreakdown.totalTaxAmount,
@@ -717,6 +728,7 @@ export class PaymentService {
             orderId: order.id,
             serviceName: lead.data.plan.service.name,
             leadData: lead.data,
+            finalPrice: priceBreakdown.finalPrice,
           } as IPaymentTimelineMetadata,
         },
         session,
@@ -734,7 +746,7 @@ export class PaymentService {
           metadata: {
             paymentId: payment[0]._id,
             paymentAssignment: paymentAssignment[0],
-            amount: priceBreakdown.finalPrice, // Final amount including tax
+            amount: priceBreakdown.originalPrice, // Final amount including tax
             baseAmount: generatePaymentDto.amount, // Base amount before tax
             taxBreakdown: priceBreakdown.taxBreakdown,
             totalTaxAmount: priceBreakdown.totalTaxAmount,
@@ -743,6 +755,7 @@ export class PaymentService {
             orderId: order.id,
             serviceName: lead.data.plan.service.name,
             leadData: lead.data,
+            finalPrice: priceBreakdown.finalPrice,
           } as IPaymentTimelineMetadata,
         });
       }
@@ -794,6 +807,9 @@ export class PaymentService {
   }
 
   async updatePaymentStatus(verifyPaymentDto: VerifyPaymentDto) {
+    const paymentDetails = await this.razorpay.payments.fetch(
+      verifyPaymentDto.razorpay_payment_id,
+    );
     const payment = await this.paymentModel
       .findOne({
         orderId: verifyPaymentDto.razorpay_order_id,
@@ -801,7 +817,12 @@ export class PaymentService {
       .populate({
         path: 'planId',
         model: 'Plan',
+      })
+      .populate({
+        path: 'coupon',
+        model: 'Coupon',
       });
+
     if (!payment) {
       throw new NotFoundException('Payment not found');
     }
@@ -815,6 +836,7 @@ export class PaymentService {
     try {
       // Update payment status
       payment.status = PaymentStatus.COMPLETED;
+      payment.paymentMethod = paymentDetails.method || 'Razorpay';
       await payment.save({ session });
 
       // Update existing timeline entry
@@ -847,6 +869,7 @@ export class PaymentService {
               updatedTimelineEntry.metadata.paymentAssignmentId,
             amount: updatedTimelineEntry.metadata.amount,
             assigneeId: updatedTimelineEntry.metadata.assigneeId,
+            finalPrice: updatedTimelineEntry.metadata.finalPrice,
           } as IPaymentTimelineMetadata,
         },
         session,
