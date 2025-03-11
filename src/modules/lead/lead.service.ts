@@ -1542,7 +1542,7 @@ export class LeadService {
 
     const dateFormat = {
       [TimeAggregation.DAILY]: '%Y-%m-%d',
-      [TimeAggregation.WEEKLY]: '%G-W%V',
+      [TimeAggregation.WEEKLY]: '%Y-%m-%d',
       [TimeAggregation.MONTHLY]: '%Y-%m',
       [TimeAggregation.YEARLY]: '%Y',
     };
@@ -1819,111 +1819,105 @@ export class LeadService {
     return result;
   }
 
-  private formatAnalyticsResult(
-    data: any[],
-    start: Date,
-    end: Date,
-    timeAggregation: TimeAggregation,
-  ) {
-    const timeSeries = {};
+  private generateAllPeriods(start: Date, end: Date, aggregation: TimeAggregation): string[] {
+    const periods: string[] = [];
+    const current = new Date(start);
+    const startHours = current.getUTCHours();
+    const startMinutes = current.getUTCMinutes();
+  
+    while (current <= end) {
+      const periodDate = new Date(current);
+      periodDate.setUTCHours(startHours, startMinutes, 0, 0);
+  
+      switch (aggregation) {
+        case TimeAggregation.DAILY:
+          periods.push(periodDate.toISOString());
+          current.setDate(current.getDate() + 1);
+          break;
+        case TimeAggregation.WEEKLY:
+          periods.push(periodDate.toISOString());
+          current.setDate(current.getDate() + 7);
+          break;
+        case TimeAggregation.MONTHLY:
+          periods.push(periodDate.toISOString());
+          current.setMonth(current.getMonth() + 1);
+          break;
+        case TimeAggregation.YEARLY:
+          periods.push(periodDate.toISOString());
+          current.setFullYear(current.getFullYear() + 1);
+          break;
+      }
+    }
+    return periods;
+  }
+  
+  private formatAnalyticsResult(data: any[], start: Date, end: Date, timeAggregation: TimeAggregation) {
+    const allPeriods = this.generateAllPeriods(start, end, timeAggregation);
     let totalCreated = 0;
     let totalClosed = 0;
-
-    switch (timeAggregation) {
-      case TimeAggregation.DAILY:
-        // Initialize daily entries
-        const currentDate = new Date(start);
-        while (currentDate <= end) {
-          const dateKey = currentDate.toISOString();
-          timeSeries[dateKey] = { created: 0, closed: 0 };
-          currentDate.setDate(currentDate.getDate() + 1);
-        }
-        break;
-
-      case TimeAggregation.WEEKLY:
-        // Initialize weekly entries
-        const startWeek = this.getStartOfWeek(start);
-        const endWeek = this.getStartOfWeek(end);
-        let currentWeek = new Date(startWeek);
-        while (currentWeek <= endWeek) {
-          const weekKey = currentWeek.toISOString().split('T')[0];
-          timeSeries[weekKey] = { created: 0, closed: 0 };
-          currentWeek.setDate(currentWeek.getDate() + 7);
-        }
-        break;
-
-      case TimeAggregation.MONTHLY:
-        // Initialize monthly entries
-        const currentMonth = new Date(start.getFullYear(), start.getMonth(), 1);
-        while (currentMonth <= end) {
-          const monthKey = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}`;
-          timeSeries[monthKey] = { created: 0, closed: 0 };
-          currentMonth.setMonth(currentMonth.getMonth() + 1);
-        }
-        break;
-
-      case TimeAggregation.YEARLY:
-        // Initialize yearly entries
-        for (
-          let year = start.getFullYear();
-          year <= end.getFullYear();
-          year++
-        ) {
-          timeSeries[year.toString()] = { created: 0, closed: 0 };
-        }
-        break;
-    }
-
-    // Process aggregated data
-    data.forEach((item) => {
-      let dateKey = item._id.date;
-      if (timeAggregation === TimeAggregation.DAILY) {
-        const baseUTCHour = 18;
-        const baseUTCMinute = 30;
-        // Convert YYYY-MM-DD to UTC timestamp at 18:30
-        const [year, month, day] = item._id.date.split('-');
-        const date = new Date(
-          Date.UTC(
-            parseInt(year),
-            parseInt(month) - 1, // Month is 0-based
-            parseInt(day),
-            baseUTCHour,
-            baseUTCMinute,
-            0,
-            0,
-          ),
-        );
-        dateKey = date.toISOString();
+  
+    const filledTimeSeries = allPeriods.map((period) => {
+      let periodStart: Date;
+      let periodEnd: Date;
+      let periodId: string;
+  
+      switch (timeAggregation) {
+        case TimeAggregation.DAILY:
+          periodStart = new Date(period);
+          periodEnd = new Date(periodStart);
+          periodEnd.setDate(periodEnd.getDate() + 1);
+          periodId = periodStart.toISOString();
+          break;
+  
+        case TimeAggregation.WEEKLY:
+          periodStart = new Date(period);
+          periodEnd = new Date(periodStart);
+          periodEnd.setDate(periodEnd.getDate() + 7);
+          periodId = this.getWeekYear(periodStart);
+          break;
+  
+        case TimeAggregation.MONTHLY:
+          const [yearStr, monthStr] = period.split('-');
+          periodStart = new Date(parseInt(yearStr), parseInt(monthStr) - 1, 1);
+          periodEnd = new Date(periodStart);
+          periodEnd.setMonth(periodEnd.getMonth() + 1);
+          periodId = `${periodStart.getFullYear()}-${String(periodStart.getMonth() + 1).padStart(2, '0')}`;
+          break;
+  
+        case TimeAggregation.YEARLY:
+          periodStart = new Date(parseInt(period), 0, 1);
+          periodEnd = new Date(periodStart);
+          periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+          periodId = periodStart.getFullYear().toString();
+          break;
       }
-
-      if (timeAggregation === TimeAggregation.WEEKLY) {
-        const [year, week] = dateKey.split('-W');
-        const weekDate = this.getDateFromWeek(parseInt(year), parseInt(week));
-        dateKey = this.getStartOfWeek(weekDate).toISOString().split('T')[0];
+  
+      const existingData = data.find((item) => {
+        const itemDate = new Date(item._id.date);
+        return itemDate >= periodStart && itemDate < periodEnd;
+      });
+  
+      if (existingData) {
+        if (existingData._id.type === 'created') totalCreated += existingData.count;
+        if (existingData._id.type === 'closed') totalClosed += existingData.count;
       }
-
-      if (!timeSeries[dateKey]) {
-        timeSeries[dateKey] = { created: 0, closed: 0 };
-      }
-
-      const type = item._id.type;
-      timeSeries[dateKey][type] = item.count;
-
-      if (type === 'created') {
-        totalCreated += item.count;
-      } else if (type === 'closed') {
-        totalClosed += item.count;
-      }
+  
+      return {
+        _id: period,
+        created: existingData?.count || 0,
+        closed: existingData?.count || 0
+      };
     });
-
+  
     return {
-      timeSeries,
+      timeSeries: filledTimeSeries,
       summary: {
         created: totalCreated,
-        closed: totalClosed,
-      },
+        closed: totalClosed
+      }
     };
   }
+  
 
   private getStartOfWeek(date: Date): Date {
     const newDate = new Date(date);
@@ -1940,47 +1934,7 @@ export class LeadService {
     return date;
   }
 
-  private generateAllPeriods(
-    start: Date,
-    end: Date,
-    timeAggregation: TimeAggregation,
-  ): string[] {
-    const periods: string[] = [];
-    const current = new Date(start);
-
-    while (current <= end) {
-      switch (timeAggregation) {
-        case TimeAggregation.DAILY:
-          periods.push(current.toISOString().split('T')[0]);
-          current.setDate(current.getDate() + 1);
-
-          break;
-
-        case TimeAggregation.WEEKLY:
-          // const weekYear = this.getWeekYear(current);
-          // periods.push(weekYear);
-          periods.push(current.toISOString().split('T')[0]);
-          current.setDate(current.getDate() + 7);
-
-          break;
-
-        case TimeAggregation.MONTHLY:
-          periods.push(
-            `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, '0')}`,
-          );
-          current.setMonth(current.getMonth() + 1);
-
-          break;
-
-        case TimeAggregation.YEARLY:
-          periods.push(current.getFullYear().toString());
-          current.setFullYear(current.getFullYear() + 1);
-
-          break;
-      }
-    }
-    return periods;
-  }
+  
   private getWeekYear(date: Date): string {
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);

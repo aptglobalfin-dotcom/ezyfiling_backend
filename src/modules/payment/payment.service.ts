@@ -1025,7 +1025,7 @@ export class PaymentService {
     // In getPeriodData function
 
     const revenueData = await this.paymentModel.aggregate(pipeline);
-
+    console.log('revenueData', revenueData);
     // Generate all time periods and fill missing data
     const allPeriods = this.generateAllPeriods(
       start,
