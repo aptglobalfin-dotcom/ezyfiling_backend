@@ -11,6 +11,7 @@ export const generateInvoiceHTML = (data: {
   };
 }) => {
   const subTotal = data.payment.amount || 0;
+  const discountAmount = data.payment.discountAmount || 0;
   const taxNumber = data.payment?.taxDetails?.taxNumber;
 
   // Check if GSTIN starts with 27 (Maharashtra)
@@ -22,11 +23,11 @@ export const generateInvoiceHTML = (data: {
 
   if (isMaharashtra) {
     // For Maharashtra, show CGST and SGST
-    cgst = parseInt((data.payment.totalTaxAmount / 2).toFixed(4));
-    sgst = parseInt((data.payment.totalTaxAmount / 2).toFixed(4));
+    cgst = data.payment.totalTaxAmount / 2;
+    sgst = data.payment.totalTaxAmount / 2;
   } else {
     // For other states, show IGST
-    igst = parseInt(data.payment.totalTaxAmount.toFixed(2));
+    igst = data.payment.totalTaxAmount;
   }
 
   const total = data.payment.finalPrice;
@@ -112,12 +113,13 @@ export const generateInvoiceHTML = (data: {
     <body>
       <div class="header">
         <div class="company-info">
-          <div class="company-name">LTIMindtree</div>
-          <div>GSTIN: 27AAACL1234C1Z5</div>
+          <div class="company-name">Ezyfiling</div>
+          <div>PAN NO: AAYCA8735H</div>
+          <div>GSTIN: 27AAYCA8735H1ZY</div>
           <div>Address: Everesthe Nagar Road, Malad West, Mumbai, 400057</div>
           <div>Mobile: +91 9999999999</div>
-          <div>Email: getsetgo@getgo.com</div>
-          <div>Website: www.getsetgo.com</div>
+          <div>Email: support@ezyfiling.com</div>
+          <div>Website: www.ezyfiling.com</div>
         </div>
         <div class="invoice-date">
           <div>Invoice Date: ${new Date(data.payment.createdAt || Date.now()).toLocaleDateString('en-IN')}</div>
@@ -172,23 +174,33 @@ export const generateInvoiceHTML = (data: {
           <span>₹${subTotal}</span>
         </div>
         ${
+          data.payment.coupon
+            ? `
+              <div class="amount-row">
+                <span>Coupon (${data.payment.coupon.code}):</span>
+                <span>-₹${discountAmount}</span>
+              </div>
+            `
+            : ''
+        }
+        ${
           isMaharashtra
             ? `
-          <div class="amount-row">
-            <span>CGST @9%:</span>
-            <span>₹${cgst}</span>
-          </div>
-          <div class="amount-row">
-            <span>SGST @9%:</span>
-            <span>₹${sgst}</span>
-          </div>
-        `
+              <div class="amount-row">
+                <span>CGST @9%:</span>
+                <span>₹${cgst}</span>
+              </div>
+              <div class="amount-row">
+                <span>SGST @9%:</span>
+                <span>₹${sgst}</span>
+              </div>
+            `
             : `
-          <div class="amount-row">
-            <span>IGST @18%:</span>
-            <span>₹${igst}</span>
-          </div>
-        `
+              <div class="amount-row">
+                <span>IGST @18%:</span>
+                <span>₹${igst}</span>
+              </div>
+            `
         }
         <div class="amount-row" style="font-weight: bold; border-top: 1px solid #ddd; padding-top: 10px;">
           <span>Total:</span>

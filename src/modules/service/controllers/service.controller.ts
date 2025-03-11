@@ -7,6 +7,7 @@ import { GetPlanDto } from '../dto/get-plan.dto';
 import { ExtractUserId } from '../../../common/decorators/extract-userid';
 import { GetServicesDto } from '../dto/get-my-services.dto';
 import { GetCountriesDto } from '../dto/get-contries.dto';
+import { GetServicesByCountryIdsDto } from '../dto/get-services-by-country-ids.dto';
 
 @Controller({
   version: '1',
@@ -56,6 +57,12 @@ export class ServiceController {
     return this.servicePlanService.getServicesByCountry(
       query.countryIdentifiers,
     );
+  }
+
+  @Public()
+  @Get('by-country-ids')
+  async getServicesByCountryIds(@Query() query: GetServicesByCountryIdsDto) {
+    return this.servicePlanService.getServicesByCountryIds(query.countryIds);
   }
 
   @Public()

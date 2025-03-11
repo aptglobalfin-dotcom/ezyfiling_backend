@@ -7,6 +7,7 @@ export interface IPaymentTimelineMetadata {
   paymentAssignmentId?: Types.ObjectId | string;
   paymentAssignment?: Record<string, any>;
   amount?: number;
+  finalPrice?: number;
   assigneeId?: Types.ObjectId | string;
   assignee: Record<string, any>;
   paymentStatus?: PaymentStatus;

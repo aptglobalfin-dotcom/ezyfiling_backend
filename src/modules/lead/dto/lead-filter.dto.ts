@@ -98,4 +98,8 @@ export class LeadFilterDto {
   @IsOptional()
   @IsIn(['gt', 'lt', 'eq'])
   tatOperator?: 'gt' | 'lt' | 'eq';
+
+  @IsOptional()
+  @IsMongoId()
+  teamId?: string;
 }

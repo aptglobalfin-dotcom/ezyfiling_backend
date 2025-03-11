@@ -957,4 +957,21 @@ export class ServicePlanService {
       .lean()
       .exec();
   }
+
+  async getServicesByCountryIds(countryIds: Types.ObjectId[]) {
+    const services = await this.serviceModel
+      .find({ countries: { $in: countryIds } })
+      .populate({
+        path: 'countries',
+        model: 'Country',
+        select: 'name code identifier',
+      })
+      .lean()
+      .exec();
+
+    return getSuccessResponse(
+      services.map(this.transformServiceResponse),
+      HttpResponseMessage.OK,
+    );
+  }
 }
