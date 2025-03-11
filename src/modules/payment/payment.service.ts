@@ -843,7 +843,6 @@ export class PaymentService {
   ) {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    
 
     const matchStage: any = {
       status: PaymentStatus.COMPLETED,
@@ -917,18 +916,6 @@ export class PaymentService {
       });
     }
 
-    console.log('Date Range:', {
-      start: start.toISOString(),
-      end: end.toISOString()
-  });
-  const sampleData = await this.paymentModel.find({
-    status: PaymentStatus.COMPLETED,
-    updatedAt: { 
-        $gte: start,
-        $lte: end 
-    }
-}).limit(5);
-console.log('Sample Data:', sampleData);
     pipeline.push(
       {
         $group: {
@@ -965,9 +952,6 @@ console.log('Sample Data:', sampleData);
 
     // In getPeriodData function
 
-
-
-    
     const revenueData = await this.paymentModel.aggregate(pipeline);
 
     // Generate all time periods and fill missing data
@@ -976,84 +960,84 @@ console.log('Sample Data:', sampleData);
       end,
       filters.timeAggregation,
     );
-  const filledRevenueData = allPeriods.map((period) => {
-    let periodStart: Date;
-    let periodEnd: Date;
-    let periodId: string;
+    const filledRevenueData = allPeriods.map((period) => {
+      let periodStart: Date;
+      let periodEnd: Date;
+      let periodId: string;
 
-    switch (filters.timeAggregation) {
+      switch (filters.timeAggregation) {
         case TimeAggregation.DAILY:
-            periodStart = new Date(period);
-            periodEnd = new Date(periodStart);
-            periodEnd.setDate(periodEnd.getDate() + 1);
-            periodId = periodStart.toISOString();
-            console.log(periodEnd,periodId)
-            break;
+          periodStart = new Date(period);
+          periodEnd = new Date(periodStart);
+          periodEnd.setDate(periodEnd.getDate() + 1);
+          periodId = periodStart.toISOString();
+
+          break;
 
         case TimeAggregation.WEEKLY:
           periodStart = new Date(period);
           periodEnd = new Date(periodStart);
           periodEnd.setDate(periodEnd.getDate() + 7);
           periodId = this.getWeekYear(periodStart);
-          console.log(periodEnd,periodId)
+
           break;
 
         case TimeAggregation.MONTHLY:
-            const [yearStr, monthStr] = period.split('-');
-            periodStart = new Date(parseInt(yearStr), parseInt(monthStr) - 1, 1);
-            periodEnd = new Date(periodStart);
-            periodEnd.setMonth(periodEnd.getMonth() + 1);
-            periodId = `${periodStart.getFullYear()}-${String(periodStart.getMonth() + 1).padStart(2, '0')}`;
-            console.log(periodEnd,periodId)
-            break;
+          const [yearStr, monthStr] = period.split('-');
+          periodStart = new Date(parseInt(yearStr), parseInt(monthStr) - 1, 1);
+          periodEnd = new Date(periodStart);
+          periodEnd.setMonth(periodEnd.getMonth() + 1);
+          periodId = `${periodStart.getFullYear()}-${String(periodStart.getMonth() + 1).padStart(2, '0')}`;
+
+          break;
 
         case TimeAggregation.YEARLY:
-            periodStart = new Date(parseInt(period), 0, 1);
-            periodEnd = new Date(periodStart);
-            periodEnd.setFullYear(periodEnd.getFullYear() + 1);
-            periodId = periodStart.getFullYear().toString();
-            console.log(periodEnd,periodId)
-            break;
-    }
+          periodStart = new Date(parseInt(period), 0, 1);
+          periodEnd = new Date(periodStart);
+          periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+          periodId = periodStart.getFullYear().toString();
 
-    const existingData = revenueData.find(data => {
+          break;
+      }
+
+      const existingData = revenueData.find((data) => {
         const dataDate = new Date(data._id);
         return dataDate >= periodStart && dataDate < periodEnd;
-    });
+      });
 
-    return {
+      return {
         _id: period,
         services: existingData?.services || [],
-        totalRevenue: existingData?.totalRevenue || 0
-    };
+        totalRevenue: existingData?.totalRevenue || 0,
+      };
 
-    // const currentPeriodStart = new Date(period);
-    // const currentPeriodEnd = new Date(currentPeriodStart);
-    // currentPeriodEnd.setDate(currentPeriodEnd.getDate() + 1);
+      // const currentPeriodStart = new Date(period);
+      // const currentPeriodEnd = new Date(currentPeriodStart);
+      // currentPeriodEnd.setDate(currentPeriodEnd.getDate() + 1);
 
-    // const matchStage = {
-    //     status: PaymentStatus.COMPLETED,
-    //     updatedAt: {
-    //         $gte: currentPeriodStart,
-    //         $lte: currentPeriodEnd
-    //     }
-    // };
+      // const matchStage = {
+      //     status: PaymentStatus.COMPLETED,
+      //     updatedAt: {
+      //         $gte: currentPeriodStart,
+      //         $lte: currentPeriodEnd
+      //     }
+      // };
 
-    // Find data for this specific period
-    // const existingData = revenueData.find(data => {
-    //     const dataDate = new Date(data._id);
-    //     return dataDate >= currentPeriodStart && dataDate < currentPeriodEnd;
-    // });
+      // Find data for this specific period
+      // const existingData = revenueData.find(data => {
+      //     const dataDate = new Date(data._id);
+      //     return dataDate >= currentPeriodStart && dataDate < currentPeriodEnd;
+      // });
 
-    // return existingData ? {
-    //     ...existingData,
-    //     _id: currentPeriodStart.toISOString()
-    // } : {
-    //     _id: currentPeriodStart.toISOString(),
-    //     services: [],
-    //     totalRevenue: 0
-    // };
-} );
+      // return existingData ? {
+      //     ...existingData,
+      //     _id: currentPeriodStart.toISOString()
+      // } : {
+      //     _id: currentPeriodStart.toISOString(),
+      //     services: [],
+      //     totalRevenue: 0
+      // };
+    });
 
     const serviceSummaryPipeline: PipelineStage[] = [
       { $match: matchStage },
@@ -1134,20 +1118,20 @@ console.log('Sample Data:', sampleData);
     };
   }
 
-//   private getDateOfWeek(week: number, year: number): Date {
-//     const januaryFourth = new Date(year, 0, 4);
-//     const firstWeekday = januaryFourth.getDay();
-//     const dayOffset = 1 - firstWeekday;
-//     const dayOfYear = week * 7 + dayOffset - 7;
-//     const result = new Date(year, 0, dayOfYear);
-//     return result;
-// }
+  //   private getDateOfWeek(week: number, year: number): Date {
+  //     const januaryFourth = new Date(year, 0, 4);
+  //     const firstWeekday = januaryFourth.getDay();
+  //     const dayOffset = 1 - firstWeekday;
+  //     const dayOfYear = week * 7 + dayOffset - 7;
+  //     const result = new Date(year, 0, dayOfYear);
+  //     return result;
+  // }
 
-// private getWeekNumber(date: Date): number {
-//   const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
-//   const pastDaysOfYear = (date.getTime() - firstDayOfYear.getTime()) / 86400000;
-//   return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
-// }
+  // private getWeekNumber(date: Date): number {
+  //   const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
+  //   const pastDaysOfYear = (date.getTime() - firstDayOfYear.getTime()) / 86400000;
+  //   return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+  // }
 
   async updatePaymentLeads(paymentId: string, leadId: string) {
     const payment = await this.paymentModel.findById(paymentId);
@@ -1224,34 +1208,31 @@ console.log('Sample Data:', sampleData);
       periodDate.setUTCHours(startHours, startMinutes, 0, 0);
 
       switch (aggregation) {
-          case TimeAggregation.DAILY:
-              periods.push(periodDate.toISOString());
-              current.setDate(current.getDate() + 1);
-              break;
+        case TimeAggregation.DAILY:
+          periods.push(periodDate.toISOString());
+          current.setDate(current.getDate() + 1);
+          break;
 
-          case TimeAggregation.WEEKLY:
-              periods.push(periodDate.toISOString());
-              current.setDate(current.getDate() + 7);
-              break;
+        case TimeAggregation.WEEKLY:
+          periods.push(periodDate.toISOString());
+          current.setDate(current.getDate() + 7);
+          break;
 
-          case TimeAggregation.MONTHLY:
-              periods.push(periodDate.toISOString());
-              current.setMonth(current.getMonth() + 1);
-              break;
+        case TimeAggregation.MONTHLY:
+          periods.push(periodDate.toISOString());
+          current.setMonth(current.getMonth() + 1);
+          break;
 
-          case TimeAggregation.YEARLY:
-              periods.push(periodDate.toISOString());
-              current.setFullYear(current.getFullYear() + 1);
-              break;
+        case TimeAggregation.YEARLY:
+          periods.push(periodDate.toISOString());
+          current.setFullYear(current.getFullYear() + 1);
+          break;
       }
     }
     return periods;
   }
 
- 
-
   private getWeekYear(date: Date): string {
-    console.log("ingetweekyear")
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));

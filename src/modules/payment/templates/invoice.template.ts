@@ -42,53 +42,53 @@
 //           background: rgba(255, 255, 255, 0.95);
 //           z-index: -1;
 //         }
-        
+
 //         .header {
 //           display: flex;
 //           justify-content: space-between;
 //           margin-bottom: 30px;
 //           position: relative;
 //         }
-        
+
 //         .company-info {
 //           text-align: left;
 //         }
-        
+
 //         .company-name {
 //           font-size: 20px;
 //           font-weight: bold;
 //           margin-bottom: 5px;
 //         }
-        
+
 //         .invoice-date {
 //           text-align: right;
 //         }
-        
+
 //         .customer-info {
 //           margin-bottom: 30px;
 //         }
-        
+
 //         .invoice-table {
 //           width: 100%;
 //           border-collapse: collapse;
 //           margin-bottom: 30px;
 //         }
-        
+
 //         .invoice-table th, .invoice-table td {
 //           border: 1px solid #ddd;
 //           padding: 8px;
 //           text-align: left;
 //         }
-        
+
 //         .invoice-table th {
 //           background-color: #f8f9fa;
 //         }
-        
+
 //         .amount-section {
 //           width: 300px;
 //           margin-left: auto;
 //         }
-        
+
 //         .amount-row {
 //           display: flex;
 //           justify-content: space-between;
@@ -168,7 +168,7 @@ export const generateInvoiceHTML = (data: {
 }) => {
   const bgPath = path.join(process.cwd(), 'src/assets/images/invoice-bg.png');
   const background = fs.readFileSync(bgPath).toString('base64');
-  
+
   const subTotal = data.payment.amount;
   const discountAmount = data.payment.discountAmount || 0;
   const amountAfterDiscount = subTotal - discountAmount;
@@ -325,7 +325,9 @@ export const generateInvoiceHTML = (data: {
             <span>Sub Total:</span>
             <span>₹${subTotal}</span>
           </div>
-          ${data.payment.discountAmount ? `
+          ${
+            data.payment.discountAmount
+              ? `
             <div class="amount-row discount-row">
               <span>Discount${data.payment.coupon ? ' (Coupon Applied)' : ''}:</span>
               <span>-₹${discountAmount}</span>
@@ -334,7 +336,9 @@ export const generateInvoiceHTML = (data: {
               <span>Amount after discount:</span>
               <span>₹${amountAfterDiscount}</span>
             </div>
-          ` : ''}
+          `
+              : ''
+          }
           <div class="amount-row">
             <span>SGST @9%:</span>
             <span>₹${sgst}</span>
@@ -353,5 +357,3 @@ export const generateInvoiceHTML = (data: {
     </html>
   `;
 };
-
-
