@@ -566,6 +566,7 @@ export class PaymentService {
   private async generateAndUploadInvoice(
     payment: IPayment,
     maxRetries = 3,
+
     attempt = 0,
   ): Promise<void> {
     try {
@@ -937,7 +938,6 @@ export class PaymentService {
   ) {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    end.setHours(23, 59, 59, 999);
 
     const matchStage: any = {
       status: PaymentStatus.COMPLETED,
@@ -946,7 +946,7 @@ export class PaymentService {
 
     const dateFormat = {
       [TimeAggregation.DAILY]: '%Y-%m-%d',
-      [TimeAggregation.WEEKLY]: '%Y-W%V',
+      [TimeAggregation.WEEKLY]: '%Y-%m-%d',
       [TimeAggregation.MONTHLY]: '%Y-%m',
       [TimeAggregation.YEARLY]: '%Y',
     };
@@ -1045,8 +1045,10 @@ export class PaymentService {
       { $sort: { _id: 1 } },
     );
 
-    const revenueData = await this.paymentModel.aggregate(pipeline);
+    // In getPeriodData function
 
+    const revenueData = await this.paymentModel.aggregate(pipeline);
+    console.log('revenueData', revenueData);
     // Generate all time periods and fill missing data
     const allPeriods = this.generateAllPeriods(
       start,
@@ -1054,14 +1056,55 @@ export class PaymentService {
       filters.timeAggregation,
     );
     const filledRevenueData = allPeriods.map((period) => {
-      const existingData = revenueData.find((data) => data._id === period);
-      return (
-        existingData || {
-          _id: period,
-          services: [],
-          totalRevenue: 0,
-        }
-      );
+      let periodStart: Date;
+      let periodEnd: Date;
+      let periodId: string;
+
+      switch (filters.timeAggregation) {
+        case TimeAggregation.DAILY:
+          periodStart = new Date(period);
+          periodEnd = new Date(periodStart);
+          periodEnd.setDate(periodEnd.getDate() + 1);
+          periodId = periodStart.toISOString();
+
+          break;
+
+        case TimeAggregation.WEEKLY:
+          periodStart = new Date(period);
+          periodEnd = new Date(periodStart);
+          periodEnd.setDate(periodEnd.getDate() + 7);
+          periodId = this.getWeekYear(periodStart);
+
+          break;
+
+        case TimeAggregation.MONTHLY:
+          const [yearStr, monthStr] = period.split('-');
+          periodStart = new Date(parseInt(yearStr), parseInt(monthStr) - 1, 1);
+          periodEnd = new Date(periodStart);
+          periodEnd.setMonth(periodEnd.getMonth() + 1);
+          periodId = `${periodStart.getFullYear()}-${String(periodStart.getMonth() + 1).padStart(2, '0')}`;
+
+          break;
+
+        case TimeAggregation.YEARLY:
+          periodStart = new Date(parseInt(period), 0, 1);
+          periodEnd = new Date(periodStart);
+          periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+          periodId = periodStart.getFullYear().toString();
+
+          break;
+      }
+
+      const existingData = revenueData.find((data) => {
+        const dataDate = new Date(data._id);
+        return dataDate >= periodStart && dataDate < periodEnd;
+      });
+
+      return {
+        _id: period,
+        services: existingData?.services || [],
+        totalRevenue: existingData?.totalRevenue || 0,
+      };
     });
 
     const serviceSummaryPipeline: PipelineStage[] = [
@@ -1183,29 +1226,31 @@ export class PaymentService {
   ): string[] {
     const periods: string[] = [];
     const current = new Date(start);
+    const startHours = current.getUTCHours();
+    const startMinutes = current.getUTCMinutes();
 
     while (current <= end) {
+      const periodDate = new Date(current);
+      periodDate.setUTCHours(startHours, startMinutes, 0, 0);
+
       switch (aggregation) {
         case TimeAggregation.DAILY:
-          periods.push(current.toISOString().split('T')[0]);
+          periods.push(periodDate.toISOString());
           current.setDate(current.getDate() + 1);
           break;
 
         case TimeAggregation.WEEKLY:
-          const weekYear = this.getWeekYear(current);
-          periods.push(weekYear);
+          periods.push(periodDate.toISOString());
           current.setDate(current.getDate() + 7);
           break;
 
         case TimeAggregation.MONTHLY:
-          periods.push(
-            `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, '0')}`,
-          );
+          periods.push(periodDate.toISOString());
           current.setMonth(current.getMonth() + 1);
           break;
 
         case TimeAggregation.YEARLY:
-          periods.push(current.getFullYear().toString());
+          periods.push(periodDate.toISOString());
           current.setFullYear(current.getFullYear() + 1);
           break;
       }
