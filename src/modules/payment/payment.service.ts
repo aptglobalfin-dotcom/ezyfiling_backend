@@ -876,7 +876,7 @@ export class PaymentService {
         session,
       );
 
-      // For generate Payment Invoice as we are setting rate as plan price 
+      // For generate Payment Invoice as we are setting rate as plan price
       payment.planId.price = payment.amount;
 
       setImmediate(() => this.generateAndUploadInvoice(payment));
