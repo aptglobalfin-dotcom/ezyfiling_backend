@@ -811,7 +811,7 @@ export class PaymentService {
     const paymentDetails = await this.razorpay.payments.fetch(
       verifyPaymentDto.razorpay_payment_id,
     );
-    const payment = await this.paymentModel
+    const payment: any = await this.paymentModel
       .findOne({
         orderId: verifyPaymentDto.razorpay_order_id,
       })
@@ -876,7 +876,10 @@ export class PaymentService {
         session,
       );
 
-      setImmediate(() => this.generateAndUploadInvoice(payment as any));
+      // For generate Payment Invoice as we are setting rate as plan price 
+      payment.planId.price = payment.amount;
+
+      setImmediate(() => this.generateAndUploadInvoice(payment));
 
       // Remove the user from Redis tracking
       await this.redisService.removeUserFromTracking(payment.userId.toString());
