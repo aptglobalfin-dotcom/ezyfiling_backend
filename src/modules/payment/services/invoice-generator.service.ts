@@ -14,7 +14,11 @@ export class InvoiceGeneratorService {
       email: string;
     };
   }): Promise<Buffer> {
-    const html = generateInvoiceHTML(data);
+    const html = generateInvoiceHTML({
+      ...data,
+    });
+
+    // console.log(html); // Log the generated HTML
 
     const browser = await puppeteer.launch({
       headless: true,
@@ -25,25 +29,36 @@ export class InvoiceGeneratorService {
         '--disable-gpu',
         '--disable-software-rasterizer',
         '--disable-extensions',
+        '--disable-web-security', // Add this line
       ],
       executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
     });
 
     try {
       const page = await browser.newPage();
-      await page.setContent(html);
+
+      // Wait for all network requests to finish (including the image)
+      await page.setContent(html, {
+        waitUntil: 'networkidle0', // Wait until there are no more than 0 network connections for at least 500ms
+      });
+      // await page.evaluate(() => {
+      //   document.body.style.backgroundImage =
+      //     "url('https://storage.googleapis.com/apt-bkt/uploads/temp/1741759729095-invoice-bg.png')";
+      //   document.body.style.backgroundSize = 'cover';
+      // });
 
       const pdf = await page.pdf({
         format: 'A4',
         printBackground: true,
         margin: {
-          top: '20px',
-          right: '20px',
-          bottom: '20px',
-          left: '20px',
+          top: '2px',
+          right: '2px',
+          bottom: '2px',
+          left: '2px',
         },
       });
 
+      // await page.screenshot({ path: 'debug.png', fullPage: true });
       return Buffer.from(pdf);
     } finally {
       await browser.close();
