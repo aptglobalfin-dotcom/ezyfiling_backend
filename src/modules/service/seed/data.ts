@@ -1130,7 +1130,6 @@ export const seedData = {
           priceType: PriceType.FIXED,
           features: [
             'CMP-08 Filing',
-            'Input Tax Credit Reconciliation',
             'Dedicated GST Expert',
             'Free GST Consultation for Filing',
           ],
@@ -1148,7 +1147,6 @@ export const seedData = {
           priceType: PriceType.FIXED,
           features: [
             'GSTR-4 Filing',
-            'Input Tax Credit Reconciliation',
             'Dedicated GST Expert',
             'Free GST Consultation for Filing',
           ],
@@ -1364,6 +1362,7 @@ export const seedData = {
           sacCode: '998216',
           descriptionOfCode: 'Other Legal Services N.E.C.',
           priceType: PriceType.FIXED,
+          notes: ['pricing is applicable for each form separately'],
           features: [
             'Director KYC (DIR-3)',
             'Return of Deposits (DPT-3)',
