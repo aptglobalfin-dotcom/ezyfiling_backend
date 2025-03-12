@@ -949,7 +949,7 @@ export class PaymentService {
 
     const dateFormat = {
       [TimeAggregation.DAILY]: '%Y-%m-%d',
-      [TimeAggregation.WEEKLY]: '%Y-%m-%d',
+      [TimeAggregation.WEEKLY]: '%Y-W%V',
       [TimeAggregation.MONTHLY]: '%Y-%m',
       [TimeAggregation.YEARLY]: '%Y',
     };
@@ -1051,64 +1051,70 @@ export class PaymentService {
     // In getPeriodData function
 
     const revenueData = await this.paymentModel.aggregate(pipeline);
-    console.log('revenueData', revenueData);
     // Generate all time periods and fill missing data
     const allPeriods = this.generateAllPeriods(
       start,
       end,
       filters.timeAggregation,
     );
-    const filledRevenueData = allPeriods.map((period) => {
-      let periodStart: Date;
-      let periodEnd: Date;
-      let periodId: string;
+    const filledRevenueData =
+      filters.timeAggregation === TimeAggregation.WEEKLY
+        ? revenueData
+        : allPeriods.map((period) => {
+            let periodStart: Date;
+            let periodEnd: Date;
+            let periodId: string;
 
-      switch (filters.timeAggregation) {
-        case TimeAggregation.DAILY:
-          periodStart = new Date(period);
-          periodEnd = new Date(periodStart);
-          periodEnd.setDate(periodEnd.getDate() + 1);
-          periodId = periodStart.toISOString();
+            switch (filters.timeAggregation) {
+              case TimeAggregation.DAILY:
+                periodStart = new Date(period);
+                periodEnd = new Date(periodStart);
+                periodEnd.setDate(periodEnd.getDate() + 1);
+                periodId = periodStart.toISOString();
 
-          break;
+                break;
 
-        case TimeAggregation.WEEKLY:
-          periodStart = new Date(period);
-          periodEnd = new Date(periodStart);
-          periodEnd.setDate(periodEnd.getDate() + 7);
-          periodId = this.getWeekYear(periodStart);
+              case TimeAggregation.WEEKLY:
+                periodStart = new Date(period);
+                periodEnd = new Date(periodStart);
+                periodEnd.setDate(periodEnd.getDate() + 7);
+                periodId = this.getWeekYear(periodStart);
 
-          break;
+                break;
 
-        case TimeAggregation.MONTHLY:
-          const [yearStr, monthStr] = period.split('-');
-          periodStart = new Date(parseInt(yearStr), parseInt(monthStr) - 1, 1);
-          periodEnd = new Date(periodStart);
-          periodEnd.setMonth(periodEnd.getMonth() + 1);
-          periodId = `${periodStart.getFullYear()}-${String(periodStart.getMonth() + 1).padStart(2, '0')}`;
+              case TimeAggregation.MONTHLY:
+                const [yearStr, monthStr] = period.split('-');
+                periodStart = new Date(
+                  parseInt(yearStr),
+                  parseInt(monthStr) - 1,
+                  1,
+                );
+                periodEnd = new Date(periodStart);
+                periodEnd.setMonth(periodEnd.getMonth() + 1);
+                periodId = `${periodStart.getFullYear()}-${String(periodStart.getMonth() + 1).padStart(2, '0')}`;
 
-          break;
+                break;
 
-        case TimeAggregation.YEARLY:
-          periodStart = new Date(parseInt(period), 0, 1);
-          periodEnd = new Date(periodStart);
-          periodEnd.setFullYear(periodEnd.getFullYear() + 1);
-          periodId = periodStart.getFullYear().toString();
+              case TimeAggregation.YEARLY:
+                periodStart = new Date(parseInt(period), 0, 1);
+                periodEnd = new Date(periodStart);
+                periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+                periodId = periodStart.getFullYear().toString();
 
-          break;
-      }
+                break;
+            }
 
-      const existingData = revenueData.find((data) => {
-        const dataDate = new Date(data._id);
-        return dataDate >= periodStart && dataDate < periodEnd;
-      });
+            const existingData = revenueData.find((data) => {
+              const dataDate = new Date(data._id);
+              return dataDate >= periodStart && dataDate < periodEnd;
+            });
 
-      return {
-        _id: period,
-        services: existingData?.services || [],
-        totalRevenue: existingData?.totalRevenue || 0,
-      };
-    });
+            return {
+              _id: period,
+              services: existingData?.services || [],
+              totalRevenue: existingData?.totalRevenue || 0,
+            };
+          });
 
     const serviceSummaryPipeline: PipelineStage[] = [
       { $match: matchStage },

@@ -1840,16 +1840,20 @@ export class LeadService {
     return result;
   }
 
-  private generateAllPeriods(start: Date, end: Date, aggregation: TimeAggregation): string[] {
+  private generateAllPeriods(
+    start: Date,
+    end: Date,
+    aggregation: TimeAggregation,
+  ): string[] {
     const periods: string[] = [];
     const current = new Date(start);
     const startHours = current.getUTCHours();
     const startMinutes = current.getUTCMinutes();
-  
+
     while (current <= end) {
       const periodDate = new Date(current);
       periodDate.setUTCHours(startHours, startMinutes, 0, 0);
-  
+
       switch (aggregation) {
         case TimeAggregation.DAILY:
           periods.push(periodDate.toISOString());
@@ -1871,17 +1875,22 @@ export class LeadService {
     }
     return periods;
   }
-  
-  private formatAnalyticsResult(data: any[], start: Date, end: Date, timeAggregation: TimeAggregation) {
+
+  private formatAnalyticsResult(
+    data: any[],
+    start: Date,
+    end: Date,
+    timeAggregation: TimeAggregation,
+  ) {
     const allPeriods = this.generateAllPeriods(start, end, timeAggregation);
     let totalCreated = 0;
     let totalClosed = 0;
-  
+
     const filledTimeSeries = allPeriods.map((period) => {
       let periodStart: Date;
       let periodEnd: Date;
       let periodId: string;
-  
+
       switch (timeAggregation) {
         case TimeAggregation.DAILY:
           periodStart = new Date(period);
@@ -1889,14 +1898,14 @@ export class LeadService {
           periodEnd.setDate(periodEnd.getDate() + 1);
           periodId = periodStart.toISOString();
           break;
-  
+
         case TimeAggregation.WEEKLY:
           periodStart = new Date(period);
           periodEnd = new Date(periodStart);
           periodEnd.setDate(periodEnd.getDate() + 7);
           periodId = this.getWeekYear(periodStart);
           break;
-  
+
         case TimeAggregation.MONTHLY:
           const [yearStr, monthStr] = period.split('-');
           periodStart = new Date(parseInt(yearStr), parseInt(monthStr) - 1, 1);
@@ -1904,7 +1913,7 @@ export class LeadService {
           periodEnd.setMonth(periodEnd.getMonth() + 1);
           periodId = `${periodStart.getFullYear()}-${String(periodStart.getMonth() + 1).padStart(2, '0')}`;
           break;
-  
+
         case TimeAggregation.YEARLY:
           periodStart = new Date(parseInt(period), 0, 1);
           periodEnd = new Date(periodStart);
@@ -1912,33 +1921,34 @@ export class LeadService {
           periodId = periodStart.getFullYear().toString();
           break;
       }
-  
+
       const existingData = data.find((item) => {
         const itemDate = new Date(item._id.date);
         return itemDate >= periodStart && itemDate < periodEnd;
       });
-  
+
       if (existingData) {
-        if (existingData._id.type === 'created') totalCreated += existingData.count;
-        if (existingData._id.type === 'closed') totalClosed += existingData.count;
+        if (existingData._id.type === 'created')
+          totalCreated += existingData.count;
+        if (existingData._id.type === 'closed')
+          totalClosed += existingData.count;
       }
-  
+
       return {
         _id: period,
         created: existingData?.count || 0,
-        closed: existingData?.count || 0
+        closed: existingData?.count || 0,
       };
     });
-  
+
     return {
       timeSeries: filledTimeSeries,
       summary: {
         created: totalCreated,
-        closed: totalClosed
-      }
+        closed: totalClosed,
+      },
     };
   }
-  
 
   private getStartOfWeek(date: Date): Date {
     const newDate = new Date(date);
@@ -1955,7 +1965,6 @@ export class LeadService {
     return date;
   }
 
-  
   private getWeekYear(date: Date): string {
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);
