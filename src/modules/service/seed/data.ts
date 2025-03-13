@@ -1384,7 +1384,8 @@ export const seedData = {
           price: 14999,
           sacCode: '998216',
           descriptionOfCode: 'Other Legal Services N.E.C.',
-          priceType: PriceType.LUMPSUM,
+          priceType: PriceType.FIXED,
+          lumpsum: true,
           features: [
             'Winding Up procedure for closure of company',
             ' Winding Up procedure for closure of LLP',

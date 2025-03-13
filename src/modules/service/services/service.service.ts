@@ -159,6 +159,7 @@ export class ServicePlanService {
               questions: plan.questions,
               per_hour: plan.per_hour,
               service: plan.service,
+              lumpsum: plan.lumpsum,
             })) || []
           : [],
       planGroups:
@@ -903,6 +904,7 @@ export class ServicePlanService {
             type: planData.type,
             description: planData.description,
             price: planData.price,
+            lumpsum: planData.lumpsum,
             sacCode: planData.sacCode,
             descriptionOfCode: planData.descriptionOfCode,
             per_hour: planData.per_hour || false,

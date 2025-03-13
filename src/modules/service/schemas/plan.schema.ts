@@ -78,6 +78,8 @@ export class Plan extends Document {
     format: string;
     required: boolean;
   }[];
+  @Prop({ default: false })
+  lumpsum: boolean;
 }
 
 export const PlanSchema = SchemaFactory.createForClass(Plan);
