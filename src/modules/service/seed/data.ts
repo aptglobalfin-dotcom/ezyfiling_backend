@@ -901,7 +901,7 @@ export const seedData = {
               type: PlanGroupType.OTHERS,
               name: 'LOWER_TAX_DEDUCTION_CERTIFICATE',
               description: 'Lower Tax Deduction Certificate',
-              lumpsum: false,
+              lumpsum: true,
               features: [
                 'Expert Consultation for obtaining lower tax deduction certificate',
               ],
@@ -914,7 +914,7 @@ export const seedData = {
                   price: 14999,
                   sacCode: '998216',
                   descriptionOfCode: 'Other Legal Services N.E.C.',
-                  priceType: PriceType.LUMPSUM,
+                  priceType: PriceType.FIXED,
                   features: [
                     'Expert Consultation for obtaining lower tax deduction certificate',
                   ],
@@ -929,7 +929,7 @@ export const seedData = {
               type: PlanGroupType.OTHERS,
               name: 'TAX_AUDIT',
               description: 'Tax Audit',
-              lumpsum: false,
+              lumpsum: true,
               features: [
                 'Evaluation by Expert Chartered Accountants',
                 'Preparation and Filing by Expert Chartered Accounatants',
@@ -943,7 +943,7 @@ export const seedData = {
                   price: 24999,
                   sacCode: '998221',
                   descriptionOfCode: 'Financial Auditing Services',
-                  priceType: PriceType.LUMPSUM,
+                  priceType: PriceType.FIXED,
                   features: [
                     'Evaluation by Expert Chartered Accountants',
                     'Preparation and Filing by Expert Chartered Accounatants',
