@@ -7,6 +7,8 @@ export interface IPayment {
   orderId?: string;
   paymentId?: string;
   invoiceUrl?: string;
+  invoiceNo?: string;
+  invoiceDate?: string;
   paymentMethod?: string;
   amount?: number;
   amountShare?: number;

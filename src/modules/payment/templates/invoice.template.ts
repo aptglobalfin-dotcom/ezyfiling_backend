@@ -13,7 +13,7 @@ export const generateInvoiceHTML = (data: {
   const backgroundImage =
     'https://storage.googleapis.com/apt-bkt/uploads/temp/1741759729095-invoice-bg.png';
 
-  const invoiceNumber = generateInvoiceNumber(data.payment);
+  const invoiceNumber = data.payment.invoiceNo;
   const subTotal = data.payment.amount || 0;
   const discountAmount = data.payment.discountAmount || 0;
   const taxNumber = data.payment?.taxDetails?.taxNumber;
@@ -244,22 +244,4 @@ export const generateInvoiceHTML = (data: {
     </body>
     </html>
   `;
-};
-
-const generateInvoiceNumber = (payment: IPayment): string => {
-  const date = new Date(payment.createdAt || Date.now());
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const year = date.getFullYear().toString().slice(-2);
-
-  // Extract first 3 letters of service name
-  const serviceCode = payment.planId?.name
-    ? payment.planId.name.substring(0, 3).toUpperCase()
-    : 'SRV';
-
-  // Generate random 4-digit number
-  const randomNum = Math.floor(1000 + Math.random() * 9000);
-
-  // Format: INV-YYMMDD-SRV-XXXX
-  return `INV-${year}${month}${day}-${serviceCode}-${randomNum}`;
 };

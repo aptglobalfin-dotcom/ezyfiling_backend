@@ -45,7 +45,10 @@ export class LeadController {
   ) {}
 
   @Post('price-breakdown')
-  async getPriceBreakdown(@Body() createLeadDto: CreateLeadDto) {
+  async getPriceBreakdown(
+    @ExtractUserId() userId,
+    @Body() createLeadDto: CreateLeadDto,
+  ) {
     // Get plan details including amount
     const plan = await this.servicePlanService.getPlanById(
       createLeadDto.planId,
@@ -104,6 +107,7 @@ export class LeadController {
         const discount = await this.servicePlanService.getDiscountedPlanPrice(
           createLeadDto.planId,
           createLeadDto.couponCode,
+          userId,
         );
         // Apply coupon discount directly to total amount
         if (discount.coupon.type === CouponType.PERCENTAGE) {
@@ -164,6 +168,7 @@ export class LeadController {
       const discount = await this.servicePlanService.getDiscountedPlanPrice(
         createLeadDto.planId,
         createLeadDto.couponCode,
+        userId,
       );
       discountAmount = discount.discountAmount;
       finalAmount = discount.finalPrice;
@@ -282,6 +287,7 @@ export class LeadController {
         const discount = await this.servicePlanService.getDiscountedPlanPrice(
           createLeadDto.planId,
           createLeadDto.couponCode,
+          userId,
         );
         // Apply coupon discount directly to total amount
         if (discount.coupon.type === CouponType.PERCENTAGE) {
@@ -351,6 +357,7 @@ export class LeadController {
         const discount = await this.servicePlanService.getDiscountedPlanPrice(
           createLeadDto.planId,
           createLeadDto.couponCode,
+          userId,
         );
         discountAmount = discount.discountAmount;
         finalAmount = discount.finalPrice;

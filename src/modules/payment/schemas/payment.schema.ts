@@ -52,6 +52,12 @@ export class Payment extends Document {
   @Prop({ type: String })
   sacCode?: string;
 
+  @Prop({ type: String })
+  invoiceNo?: string;
+
+  @Prop({ type: String })
+  invoiceDate?: string;
+
   @Prop({
     type: [
       {

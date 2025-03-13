@@ -855,10 +855,18 @@ export class ServicePlanService {
     return getSuccessResponse(services, HttpResponseMessage.OK);
   }
 
-  async getDiscountedPlanPrice(planId: string, couponCode: string) {
+  async getDiscountedPlanPrice(
+    planId: string,
+    couponCode: string,
+    userId: string,
+  ) {
     // Get the discount calculation from coupon service
     const discountResult =
-      await this.couponService.validateAndCalculateDiscount(planId, couponCode);
+      await this.couponService.validateAndCalculateDiscount(
+        planId,
+        couponCode,
+        userId,
+      );
 
     // Get plan details to access the country information
     const plan = await this.planModel

@@ -67,18 +67,25 @@ export class CouponService {
     return await this.couponModel.find().exec();
   }
 
-  async validateAndCalculateDiscount(planId: string, couponCode: string) {
+  async validateAndCalculateDiscount(
+    planId: string,
+    couponCode: string,
+    userId: string,
+  ) {
     const coupon = await this.getCouponByCode(couponCode);
     if (!coupon) {
       throw new NotFoundException('Coupon not found');
-    }
-    if (coupon.used) {
-      throw new BadRequestException('Coupon has already been used');
     }
 
     const now = new Date();
     if (coupon.expiryDate < now) {
       throw new BadRequestException('Coupon has expired');
+    }
+
+    // Check if the user has already used this coupon
+    const userUsage = coupon.usage.get(userId) || 0;
+    if (userUsage >= 1) {
+      throw new BadRequestException('Coupon can only be used once per user');
     }
 
     // Check if coupon is valid for the plan's service
@@ -103,9 +110,6 @@ export class CouponService {
       discountAmount = coupon.value;
     }
 
-    // Ensure discount doesn't exceed plan price
-    // discountAmount = Math.min(discountAmount, plan.price);
-
     return {
       originalPrice: plan.price,
       discountAmount,
@@ -114,7 +118,20 @@ export class CouponService {
     };
   }
 
-  async markCouponAsUsed(couponId: Types.ObjectId) {
-    await this.couponModel.findByIdAndUpdate(couponId, { used: true });
+  async markCouponAsUsed(couponId: Types.ObjectId, userId: string) {
+    const coupon = await this.couponModel.findById(couponId);
+    if (!coupon) {
+      throw new NotFoundException('Coupon not found');
+    }
+
+    // Increment usage count for the user
+    const userUsage = coupon.usage.get(userId) || 0;
+    // commented to prevent failure on payment and lead creation for avoiding race condition
+    // if (userUsage >= 1) {
+    //   throw new BadRequestException('Coupon can only be used once per user');
+    // }
+
+    coupon.usage.set(userId, userUsage + 1);
+    await coupon.save();
   }
 }

@@ -19,6 +19,7 @@ import { HttpResponseMessage } from 'src/common/enums/http-response-message';
 import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
 import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
 import { UpdateTaxDetailsDto } from './dto/update-tax-details.dto';
+import { GetGSTPaymentsDto } from './dto/get-gst-payments.dto';
 
 @Controller({
   path: 'payments',
@@ -93,5 +94,13 @@ export class PaymentController {
     const response =
       await this.paymentService.updateTaxDetails(updateTaxDetailsDto);
     return getSuccessResponse(response, HttpResponseMessage.OK);
+  }
+
+  @Get('gst-payments')
+  async getGSTPayments(@Query() query: GetGSTPaymentsDto) {
+    return await getSuccessResponse(
+      await this.paymentService.getGSTPayments(query),
+      HttpResponseMessage.OK,
+    );
   }
 }

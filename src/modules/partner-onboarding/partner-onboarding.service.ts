@@ -212,7 +212,7 @@ export class PartnerOnboardingService {
         },
       ],
     },
-    [`${ServiceType.ROC_SERVICES} Partners`]: {
+    [`${ServiceType.ROC_SERVICE} Partners`]: {
       certificate: [
         {
           name: CertificateTypes.ICSI_MEMBERSHIP,

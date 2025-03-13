@@ -1299,7 +1299,7 @@ export const seedData = {
       ],
     },
     {
-      name: ServiceType.ROC_SERVICES,
+      name: ServiceType.ROC_SERVICE,
       description: 'Registrar of Companies Services',
       countries: [CountryIdentifier.INDIA],
       directPlan: true,

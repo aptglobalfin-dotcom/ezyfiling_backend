@@ -43,6 +43,7 @@ import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
 import { TaxService } from './services/tax.service';
 import { UpdateTaxDetailsDto } from './dto/update-tax-details.dto';
 import { IPayment } from './interfaces/payment.interface';
+import { GetGSTPaymentsDto } from './dto/get-gst-payments.dto';
 
 @Injectable()
 export class PaymentService {
@@ -176,11 +177,12 @@ export class PaymentService {
       }
 
       if (payment.status === PaymentStatus.COMPLETED) {
-        return getSuccessResponse(
-          { verified: true, payment },
-          HttpResponseMessage.OK,
-        );
+        return getSuccessResponse({ verified: true }, HttpResponseMessage.OK);
       }
+
+      payment.invoiceNo = this.generateInvoiceNumber(payment as any);
+      payment.invoiceDate = new Date().toISOString();
+      payment.save();
       // for generating payment flow
       if (payment.lead != null) {
         this.updatePaymentStatus({
@@ -307,7 +309,10 @@ export class PaymentService {
 
       // Mark the coupon as used
       if (couponId) {
-        await this.couponService.markCouponAsUsed(couponId);
+        await this.couponService.markCouponAsUsed(
+          couponId,
+          updatedPayment.userId,
+        );
       }
 
       const requiredDocuments = updatedPayment?.planId?.requiredDocuments?.map(
@@ -548,7 +553,10 @@ export class PaymentService {
 
         // Mark the coupon as used
         if (couponId) {
-          await this.couponService.markCouponAsUsed(couponId);
+          await this.couponService.markCouponAsUsed(
+            couponId,
+            updatedPayment.userId,
+          );
         }
 
         // Handle invoice generation in background with retry logic
@@ -1416,5 +1424,102 @@ export class PaymentService {
     } finally {
       session.endSession();
     }
+  }
+
+  generateInvoiceNumber = (payment: IPayment): string => {
+    if (
+      !payment.createdAt ||
+      !payment.planId?.sacCode ||
+      !payment.planId?.name
+    ) {
+      throw new Error('Missing required fields for invoice generation.');
+    }
+
+    const sacCode = payment.planId.sacCode || 'NA'; // Use SAC code if available
+    const planName = payment.planId.name
+      .replace(/\s+/g, '')
+      .slice(0, 3)
+      .toUpperCase(); // First 3 chars, no spaces
+    const timestamp = Math.floor(Date.now() / 1000); // Unix timestamp in seconds
+
+    return `INV-${sacCode}-${planName}-${timestamp}`;
+  };
+
+  async getGSTPayments(getGSTPaymentsDto: GetGSTPaymentsDto) {
+    const query: any = {
+      status: PaymentStatus.COMPLETED,
+      updatedAt: {
+        $gte: new Date(getGSTPaymentsDto.startDate),
+        $lte: new Date(getGSTPaymentsDto.endDate),
+      },
+    };
+
+    if (getGSTPaymentsDto.gst) {
+      query['taxDetails.taxNumber'] = getGSTPaymentsDto.gst;
+    }
+
+    if (getGSTPaymentsDto.withTaxNumber) {
+      query['taxDetails.taxNumber'] = { $exists: true, $ne: null }; // Filter only records with tax number
+    }
+
+    const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
+
+    const sortOrder = getGSTPaymentsDto.sort === PaymentSort.LATEST ? -1 : 1;
+
+    const payments: any = await this.paymentModel
+      .find(query)
+      .sort({ updatedAt: sortOrder })
+      .skip(skip)
+      .limit(getGSTPaymentsDto.limit)
+      .populate({
+        path: 'planId',
+        select: 'name sacCode',
+      })
+      .populate({
+        path: 'userId',
+        select: 'fullName',
+      })
+      .lean();
+
+    const total = await this.paymentModel.countDocuments(query);
+
+    const formattedPayments = payments.map((payment) => {
+      const isMaharashtra = payment.taxDetails?.taxNumber?.startsWith('27');
+      const totalTaxAmount = payment.totalTaxAmount || 0;
+
+      let igst = 0;
+      let cgst = 0;
+      let sgst = 0;
+
+      if (isMaharashtra) {
+        // For Maharashtra, divide the total tax amount equally between CGST and SGST
+        cgst = totalTaxAmount / 2;
+        sgst = totalTaxAmount / 2;
+      } else {
+        // For other states, the entire tax amount is IGST
+        igst = totalTaxAmount;
+      }
+
+      return {
+        GSTIN: payment.taxDetails?.taxNumber || 'N/A',
+        ClientName: payment.userId?.fullName || 'N/A',
+        InvoiceNo: payment.invoiceNo || 'N/A',
+        InvoiceDate: payment.invoiceDate || 'N/A',
+        InvoiceValue: payment.finalPrice || payment.amount,
+        Rate: payment.taxBreakdown?.[0]?.percentage || 18,
+        TaxableValue: payment.amount,
+        igst,
+        cgst,
+        sgst,
+        sacCode: payment.planId?.sacCode || 'N/A',
+      };
+    });
+
+    return {
+      payments: formattedPayments,
+      total,
+      page: getGSTPaymentsDto.page,
+      limit: getGSTPaymentsDto.limit,
+    };
   }
 }

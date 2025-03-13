@@ -20,8 +20,8 @@ export class Coupon extends Document {
   @Prop({ type: Types.ObjectId, ref: Service.name, required: true })
   service: Types.ObjectId;
 
-  @Prop({ default: false })
-  used: boolean;
+  @Prop({ type: Map, of: Number, default: {} }) // Track usage per user
+  usage: Map<string, number>; // Key: userId, Value: usage count
 }
 
 export const CouponSchema = SchemaFactory.createForClass(Coupon);
