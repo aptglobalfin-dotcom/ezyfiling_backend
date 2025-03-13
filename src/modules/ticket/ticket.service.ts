@@ -67,7 +67,19 @@ export class TicketService {
     session.startTransaction();
 
     try {
-      const ticketNo = await this.generateTicketNo();
+      const service: any = await this.serviceModel
+        .findById(createTicketDto.serviceId)
+        .populate({
+          path: 'countries',
+          model: 'Country',
+        });
+      if (!service) {
+        throw new NotFoundException('Service not found');
+      }
+      const ticketNo = await this.generateTicketNo(
+        service?.countries[0]?.code || CountryCode.INDIA,
+        ServiceCode[service?.name] || ServiceCode.ITR_SERVICE,
+      );
       const assignedUser =
         await this.orgUserService.findAvailableUserByRoleAndServiceId(
           RoleName.ADMIN,
