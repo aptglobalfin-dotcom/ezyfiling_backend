@@ -83,7 +83,7 @@ export const seedData = {
       planGroups: [
         {
           type: PlanGroupType.ITR_FILING,
-          name: 'Individual ITR Filing',
+          name: 'ITR Filing',
           description: 'For individual tax payers',
           lumpsum: true,
           price: 999,
