@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { PlanGroupType } from '../enums';
+import { PlanGroupType, ctaType } from '../enums';
 
 @Schema({ timestamps: true })
 export class PlanGroup extends Document {
@@ -19,8 +19,14 @@ export class PlanGroup extends Document {
   @Prop({ required: true, type: Number })
   price: number;
 
+  @Prop({ optional: true })
+  ctaType?: ctaType;
+
   @Prop({ type: Boolean, optional: true })
   lumpsum?: boolean;
+
+  @Prop({ type: [String], optional: true })
+  notes?: string[];
 
   @Prop({ type: Types.ObjectId, ref: 'Service', required: true })
   serviceId: Types.ObjectId;

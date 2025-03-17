@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { PlanType, PlanName, PriceType } from '../enums';
+import { PlanType, PlanName, PriceType, ctaType } from '../enums';
 import { DocumentInputType } from '../enums';
 
 @Schema({ timestamps: true })
@@ -22,6 +22,9 @@ export class Plan extends Document {
 
   @Prop({ required: true, type: Number })
   price: number;
+
+  @Prop({ required: true })
+  ctaType: ctaType;
 
   @Prop({ required: true })
   sacCode: string;

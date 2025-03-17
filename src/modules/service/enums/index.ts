@@ -250,3 +250,8 @@ export enum DocumentInputType {
   TEXT = 'TEXT',
   RELEVANT = 'RELEVANT',
 }
+
+export enum ctaType {
+  BUYNOW = 'BUYNOW',
+  FILENOW = 'FILENOW',
+}

@@ -3,6 +3,7 @@ import {
   PlanGroupType,
   PlanType,
   PriceType,
+  ctaType,
 } from '../enums';
 
 export interface IPlanGroupData {
@@ -23,6 +24,7 @@ export interface IPlanData {
   type: PlanType;
   description: string;
   price: number;
+  ctaType: ctaType;
   sacCode: string;
   descriptionOfCode: string;
   lumpsum?: boolean;

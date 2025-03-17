@@ -17,6 +17,7 @@ import {
   CountryCode,
   CountryIdentifier,
   AnswerOption,
+  ctaType,
 } from '../enums';
 import { countryTaxConfig, seedData } from '../seed/data';
 import { Question } from '../schemas/question.schema';
@@ -147,6 +148,7 @@ export class ServicePlanService {
               serviceName: service.name,
               description: plan.description,
               price: plan.price,
+              ctaType: plan.ctaType,
               sacCode: plan.sacCode,
               descriptionOfCode: plan.descriptionOfCode,
               features: plan.features,
@@ -178,6 +180,7 @@ export class ServicePlanService {
               description: plan.description,
               price: plan.price,
               sacCode: plan.sacCode,
+              ctaType: plan.ctaType,
               descriptionOfCode: plan.descriptionOfCode,
               features: plan.features,
               notes: plan.notes,
@@ -197,6 +200,8 @@ export class ServicePlanService {
             features: subGroup.features,
             questions: subGroup.questions,
             lumpsum: subGroup.lumpsum,
+            ctaType: subGroup.ctaType,
+            notes: subGroup.notes,
             plans:
               subGroup?.plans?.map((plan) => ({
                 id: plan._id,
@@ -204,6 +209,7 @@ export class ServicePlanService {
                 serviceName: service.name,
                 description: plan.description,
                 price: plan.price,
+                ctaType: plan.ctaType,
                 sacCode: plan.sacCode,
                 descriptionOfCode: plan.descriptionOfCode,
                 features: plan.features,
@@ -409,6 +415,8 @@ export class ServicePlanService {
           features: subGroupData.features,
           price: subGroupData.price,
           lumpsum: subGroupData.lumpsum,
+          notes: subGroupData.notes,
+          ctaType: subGroupData.ctaType,
           type: subGroupData.type,
           serviceId: serviceId,
           parentGroup: parentGroupId,
@@ -698,6 +706,8 @@ export class ServicePlanService {
         questions: transformedSubGroupQuestions,
         plans: plansWithServiceName,
         lumpsum: subGroup.lumpsum,
+        ctaType: subGroup.ctaType,
+        notes: subGroup.notes,
       };
     });
 
@@ -904,6 +914,7 @@ export class ServicePlanService {
             type: planData.type,
             description: planData.description,
             price: planData.price,
+            ctaType: planData.ctaType,
             lumpsum: planData.lumpsum,
             sacCode: planData.sacCode,
             descriptionOfCode: planData.descriptionOfCode,
