@@ -36,6 +36,10 @@ class PaymentDetailsDto {
   @IsString()
   @IsOptional()
   upiId?: string;
+
+  @IsString()
+  @IsOptional()
+  cancelChequeAttachmentId?: string;
 }
 
 class CertificateDto {

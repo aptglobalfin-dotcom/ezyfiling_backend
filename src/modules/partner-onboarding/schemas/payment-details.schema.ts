@@ -1,4 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Types } from 'mongoose';
+import { Attachment } from '../../attachment/schemas/attachment.schema';
 
 @Schema({ _id: false })
 export class PaymentDetails {
@@ -19,6 +21,9 @@ export class PaymentDetails {
 
   @Prop({ trim: true })
   upiId: string;
+
+  @Prop({ type: Types.ObjectId, ref: Attachment.name })
+  cancelChequeAttachmentId: string;
 }
 
 export const PaymentDetailsSchema =

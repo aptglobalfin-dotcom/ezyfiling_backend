@@ -210,6 +210,8 @@ export enum CountryCode {
   SAUDI_ARABIA = 'SA',
   SINGAPORE = 'SG',
   HONG_KONG = 'HK',
+  OMAN = 'OMAN',
+  KUWAIT = 'KUWAIT',
 }
 
 export enum CountryIdentifier {
@@ -219,6 +221,8 @@ export enum CountryIdentifier {
   SAUDI_ARABIA = 'SAUDI_ARABIA',
   SINGAPORE = 'SINGAPORE',
   HONG_KONG = 'HONG_KONG',
+  OMAN = 'OMAN',
+  KUWAIT = 'KUWAIT',
 }
 
 export enum PriceType {

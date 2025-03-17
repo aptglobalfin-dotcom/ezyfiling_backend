@@ -70,7 +70,16 @@ export const seedData = {
     {
       name: ServiceType.ITR_SERVICE,
       description: 'Income Tax Return Filing Services',
-      countries: [CountryIdentifier.INDIA], // Array of supported countries
+      countries: [
+        CountryIdentifier.INDIA,
+        // CountryIdentifier.HONG_KONG,
+        // CountryIdentifier.KUWAIT,
+        // CountryIdentifier.OMAN,
+        // CountryIdentifier.QATAR,
+        // CountryIdentifier.SAUDI_ARABIA,
+        // CountryIdentifier.SINGAPORE,
+        // CountryIdentifier.UAE,
+      ], // Array of supported countries
       planGroups: [
         {
           type: PlanGroupType.ITR_FILING,

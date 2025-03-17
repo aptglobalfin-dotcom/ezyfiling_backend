@@ -14,7 +14,7 @@ export class InvoiceGeneratorService {
       email: string;
     };
   }): Promise<Buffer> {
-    const html = generateInvoiceHTML({
+    const html = await generateInvoiceHTML({
       ...data,
     });
 

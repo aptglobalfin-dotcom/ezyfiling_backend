@@ -35,6 +35,7 @@ import { GetCountriesDto } from '../dto/get-contries.dto';
 import { RoleName } from '../../organization/enums/role-name.enum';
 import { Model, Types } from 'mongoose';
 import { TaxService } from '../../payment/services/tax.service';
+import { CountrySequence } from '../constants/country.sequence';
 
 @Injectable()
 export class ServicePlanService {
@@ -242,6 +243,7 @@ export class ServicePlanService {
               code: CountryCode[countryId],
               isActive: true,
               taxConfig: countryTax.taxConfig,
+              sequenceNo: CountrySequence[countryId],
             },
             { upsert: true, new: true },
           );
@@ -752,7 +754,8 @@ export class ServicePlanService {
   async getAllCountries(query: GetCountriesDto) {
     const countries = await this.countryModel
       .find({ isActive: true })
-      .select('name identifier code')
+      .select('name identifier code sequenceNo')
+      .sort({ sequenceNo: 1 })
       .lean()
       .exec();
     const { userId } = query;

@@ -20,6 +20,9 @@ export class Country extends Document {
   @Prop({ type: Boolean, default: true })
   isActive: boolean;
 
+  @Prop({ type: Number, required: true })
+  sequenceNo: number;
+
   @Prop({
     type: [
       {

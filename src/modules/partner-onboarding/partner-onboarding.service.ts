@@ -625,6 +625,10 @@ export class PartnerOnboardingService {
     const [partners, total] = await Promise.all([
       this.partnerModel
         .find(query)
+        .populate({
+          path: 'cancelChequeAttachmentId',
+          model: 'Attachment',
+        })
         .sort({ createdAt: orderBy })
         .skip(skip)
         .limit(limit)
