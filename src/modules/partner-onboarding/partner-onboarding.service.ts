@@ -626,7 +626,7 @@ export class PartnerOnboardingService {
       this.partnerModel
         .find(query)
         .populate({
-          path: 'cancelChequeAttachmentId',
+          path: 'paymentDetails.cancelChequeAttachmentId',
           model: 'Attachment',
         })
         .sort({ createdAt: orderBy })

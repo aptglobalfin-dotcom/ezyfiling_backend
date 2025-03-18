@@ -37,6 +37,7 @@ export interface IPartnerOnboarding {
     accountHolderName: string;
     accountType: string;
     upiId?: string;
+    cancelChequeAttachmentId?: string;
   };
   certificate: any[];
   experience: any[];

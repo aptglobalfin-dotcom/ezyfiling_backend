@@ -201,6 +201,8 @@ export enum CountryName {
   SAUDI_ARABIA = 'Saudi Arabia',
   SINGAPORE = 'Singapore',
   HONG_KONG = 'Hong Kong',
+  OMAN = 'Oman',
+  KUWAIT = 'Kuwait',
 }
 
 export enum CountryCode {
@@ -210,8 +212,8 @@ export enum CountryCode {
   SAUDI_ARABIA = 'SA',
   SINGAPORE = 'SG',
   HONG_KONG = 'HK',
-  OMAN = 'OMAN',
-  KUWAIT = 'KUWAIT',
+  OMAN = 'OM',
+  KUWAIT = 'KW',
 }
 
 export enum CountryIdentifier {

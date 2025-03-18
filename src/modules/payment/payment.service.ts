@@ -846,6 +846,7 @@ export class PaymentService {
       // Update payment status
       payment.status = PaymentStatus.COMPLETED;
       payment.paymentMethod = paymentDetails.method || 'Razorpay';
+      payment.paymentId = verifyPaymentDto.razorpay_payment_id;
       await payment.save({ session });
 
       // Update existing timeline entry

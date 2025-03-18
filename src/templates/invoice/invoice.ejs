@@ -6,19 +6,18 @@
     <title>Tax Invoice</title>
     <style>
         body {
+            width: 210mm; /* A4 width */
+            min-height: 297mm; /* A4 height */
+            margin: 0 auto;
+            padding: 20mm; /* Add some padding */
+            box-sizing: border-box;
             font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f9f9f9;
         }
 
         .invoice-container {
-            width: 80%;
-            margin: 20px auto;
-            background-color: #fff;
-            padding: 20px;
-            border: 1px solid #ddd;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            margin: 0 auto;
+            padding: 0;
         }
         
         .titleP1{
@@ -136,8 +135,8 @@
         }
 
         .order-details {
-            padding-top: 57px;
-            margin-top: auto;
+            /* padding-top: 57px; */
+            /* margin-top: auto; */
             width: 50%;
         }
 
@@ -215,6 +214,27 @@
         .company-footer .address {
             font-size: 12px;
         }
+        .invoiceNo{
+            display: flex;
+            white-space: nowrap;
+            gap: 10px
+        }
+        @media print {
+        body {
+            align-content: center;
+            width: 210mm;
+            height: 297mm;
+            margin: 0;
+            padding: 20mm;
+        }
+        .invoice-container {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            page-break-inside: avoid;
+        }
+}
+
     </style>
 </head>
 <body>
@@ -268,7 +288,7 @@
             <div class="invoice-title">
                 <h1>TAX INVOICE</h1>
                 <p class="titleP1"><span>Invoice Date:</span><span><%= invoiceDate || 'N/A' %></span></p>
-                <p><span>Invoice #:</span><span><%= invoiceNumber || 'N/A' %></span></p>
+                <p class="invoiceNo"><span>Invoice #:</span><span"><%= invoiceNumber || 'N/A' %></span></p>
             </div>
         </div>
 
@@ -324,13 +344,13 @@
             </div>
             <div class="tax-details">
                 <p class="total-invoice"><span>Taxable Amount</span><span><%= (subTotal - discountAmount)?.toLocaleString('en-IN') || '1,799.00' %></span></p>
-                <% if (isMaharashtra) { %>
-                    <p class="total-invoice"><span>CGST 9.00%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
-                    <p class="total-invoice"><span>SGST 9.00%</span><span><%= sgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
+                <% if (!isMaharashtra) { %>
+                    <p class="total-invoice"><span>IGST 18.00%</span><span><%= igst?.toLocaleString('en-IN') || 'N/A' %></span></p>
+                    <!-- <p class="total-invoice"><span>CGST 9.00%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
+                    <!-- <p class="total-invoice"><span>SGST 9.00%</span><span><%= sgst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
                 <% } else { %>
                     <p class="total-invoice"><span>CGST 9.00%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
                     <p class="total-invoice"><span>SGST 9.00%</span><span><%= sgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
-                    <!-- <p class="total-invoice"><span>IGST 18.00%</span><span><%= igst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
                 <% } %>
                 <!-- <p class="total-invoice"><span>Round Off</span><span>0.18</span></p> -->
                 <p class="total-invoice"><span>Total Invoice Value</span><span><%= total?.toLocaleString('en-IN') || 'N/A' %></span></p>

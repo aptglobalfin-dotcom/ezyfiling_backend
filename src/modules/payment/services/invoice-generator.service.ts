@@ -50,12 +50,14 @@ export class InvoiceGeneratorService {
       const pdf = await page.pdf({
         format: 'A4',
         printBackground: true,
-        margin: {
-          top: '2px',
-          right: '2px',
-          bottom: '2px',
-          left: '2px',
-        },
+        // margin: {
+        //   top: '20mm',
+        //   right: '20mm',
+        //   bottom: '20mm',
+        //   left: '20mm',
+        // },
+        // scale: 0.8, // Adjust scale if needed
+        preferCSSPageSize: true, // Use CSS page size
       });
 
       // await page.screenshot({ path: 'debug.png', fullPage: true });
