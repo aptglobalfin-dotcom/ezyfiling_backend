@@ -157,6 +157,7 @@ export class UserService {
     userId: string,
     dob?: Date,
     anniversary?: Date,
+    phone?: string,
   ): Promise<any> {
     const user = await this.userModel.findById(userId);
 
@@ -170,6 +171,9 @@ export class UserService {
 
     if (anniversary) {
       user.anniversary = anniversary;
+    }
+    if (phone) {
+      user.phone = phone;
     }
 
     await user.save();

@@ -240,7 +240,7 @@ export class TicketService {
           from: 'services',
           localField: 'service',
           foreignField: '_id',
-          pipeline: [{ $project: { name: 1 } }],
+          pipeline: [{ $project: { name: 1, countries: 1 } }],
           as: 'serviceData',
         },
       },
@@ -270,12 +270,17 @@ export class TicketService {
             userId && {
               'assignedTo._id': new Types.ObjectId(userId),
             }),
-          ...(filter.countryIds &&
-            filter.countryIds.length && {
-              'assignedTo.countries': {
-                $in: filter.countryIds.map((id) => new Types.ObjectId(id)),
-              },
-            }),
+          // ...(filter.countryIds &&
+          //   filter.countryIds.length && {
+          //     'assignedTo.countries': {
+          //       $in: filter.countryIds.map((id) => new Types.ObjectId(id)),
+          //     },
+          //   }),
+          ...(filter.countryIds?.length && {
+            'service.countries': {
+              $in: filter.countryIds.map((id) => new Types.ObjectId(id)),
+            },
+          }),
           ...(filter.search && {
             $or: [
               { ticketNo: { $regex: filter.search, $options: 'i' } },
@@ -673,7 +678,7 @@ export class TicketService {
           from: 'services',
           localField: 'service',
           foreignField: '_id',
-          pipeline: [{ $project: { _id: 1 } }],
+          pipeline: [{ $project: { _id: 1, countries: 1 } }],
           as: 'serviceData',
         },
       },
@@ -689,7 +694,10 @@ export class TicketService {
     if (filters.countryIds?.length) {
       pipeline.push({
         $match: {
-          'assignedTo.countries': {
+          // 'assignedTo.countries': {
+          //   $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+          // },
+          'service.countries': {
             $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
           },
         },

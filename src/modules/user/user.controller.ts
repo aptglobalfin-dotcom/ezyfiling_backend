@@ -29,7 +29,8 @@ export class UserController {
     @ExtractUserId() userId: string,
     @Body('dob') dob?: Date,
     @Body('anniversary') anniversary?: Date,
+    @Body('phone') phone?: string,
   ) {
-    return this.userService.updateDob(userId, dob, anniversary);
+    return this.userService.updateDob(userId, dob, anniversary, phone);
   }
 }

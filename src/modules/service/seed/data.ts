@@ -1270,7 +1270,7 @@ export const seedData = {
       ],
     },
     {
-      name: ServiceType.FEMA_COMPLIANCE,
+      name: ServiceType.FEMA_COMPLIANCE_SERVICE,
       description: 'FEMA Compliance and Advisory Services',
       countries: [
         CountryIdentifier.INDIA,

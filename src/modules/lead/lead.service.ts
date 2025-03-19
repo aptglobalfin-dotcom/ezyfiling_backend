@@ -365,7 +365,7 @@ export class LeadService {
                 from: 'services',
                 localField: 'service',
                 foreignField: '_id',
-                pipeline: [{ $project: { name: 1 } }],
+                pipeline: [{ $project: { name: 1, countries: 1 } }],
                 as: 'service',
               },
             },
@@ -378,7 +378,11 @@ export class LeadService {
                 name: 1,
                 description: 1,
                 requiredDocuments: 1,
-                service: { _id: '$service._id', name: '$service.name' },
+                service: {
+                  _id: '$service._id',
+                  name: '$service.name',
+                  countries: '$service.countries',
+                },
               },
             },
           ],
@@ -432,20 +436,32 @@ export class LeadService {
             },
           ]
         : []),
-      // Add country filter after lookups
+      // // Add country filter after lookups on user data
+      // ...(filters.countryIds?.length
+      //   ? [
+      //       {
+      //         $match: {
+      //           $or: [
+      //             {
+      //               'assignedToData.countries': {
+      //                 $in: filters.countryIds.map(
+      //                   (id) => new Types.ObjectId(id),
+      //                 ),
+      //               },
+      //             },
+      //           ],
+      //         },
+      //       },
+      //     ]
+      //   : []),
+      // Add country filter after service lookup
       ...(filters.countryIds?.length
         ? [
             {
               $match: {
-                $or: [
-                  {
-                    'assignedToData.countries': {
-                      $in: filters.countryIds.map(
-                        (id) => new Types.ObjectId(id),
-                      ),
-                    },
-                  },
-                ],
+                'plan.service.countries': {
+                  $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+                },
               },
             },
           ]
@@ -1109,57 +1125,48 @@ export class LeadService {
     // Create base pipeline with just match stage
     const basePipeline: any[] = [{ $match: matchStage }];
 
-    // Add lookup and country filter only if countryIds are present
-    if (filters.countryIds?.length) {
-      basePipeline.push(
-        {
-          $lookup: {
-            from: 'organizationusers',
-            localField: 'assignedTo',
-            foreignField: '_id',
-            as: 'assignedToData',
+    // Add service and country lookup
+    basePipeline.push(
+      {
+        $lookup: {
+          from: 'plans',
+          localField: 'plan',
+          foreignField: '_id',
+          as: 'planData',
+        },
+      },
+      { $unwind: '$planData' },
+      {
+        $lookup: {
+          from: 'services',
+          localField: 'planData.service',
+          foreignField: '_id',
+          as: 'serviceData',
+        },
+      },
+      { $unwind: '$serviceData' },
+    );
+
+    // Add service filter
+    if (filters.serviceIds?.length) {
+      basePipeline.push({
+        $match: {
+          'serviceData._id': {
+            $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
           },
         },
-        { $unwind: '$assignedToData' },
-        {
-          $match: {
-            'assignedToData.countries': {
-              $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
-            },
-          },
-        },
-      );
+      });
     }
 
-    // Add service filter after lookups
-    if (filters.serviceIds?.length) {
-      basePipeline.push(
-        {
-          $lookup: {
-            from: 'plans',
-            localField: 'plan',
-            foreignField: '_id',
-            as: 'planData',
+    // Add country filter
+    if (filters.countryIds?.length) {
+      basePipeline.push({
+        $match: {
+          'serviceData.countries': {
+            $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
           },
         },
-        { $unwind: '$planData' },
-        {
-          $lookup: {
-            from: 'services',
-            localField: 'planData.service',
-            foreignField: '_id',
-            as: 'serviceData',
-          },
-        },
-        { $unwind: '$serviceData' },
-        {
-          $match: {
-            'serviceData._id': {
-              $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
-            },
-          },
-        },
-      );
+      });
     }
 
     // Get overall status counts across all services

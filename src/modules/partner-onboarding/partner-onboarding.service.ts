@@ -156,7 +156,7 @@ export class PartnerOnboardingService {
         },
       ],
     },
-    [`${ServiceType.FEMA_COMPLIANCE} Partners`]: {
+    [`${ServiceType.FEMA_COMPLIANCE_SERVICE} Partners`]: {
       certificate: [
         {
           name: CertificateTypes.ICAI_MEMBERSHIP,
