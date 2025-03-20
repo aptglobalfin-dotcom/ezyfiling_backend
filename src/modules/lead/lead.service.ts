@@ -1567,7 +1567,7 @@ export class LeadService {
     }
 
     if (filters.countryIds?.length) {
-      matchStage['assignedToData.countries'] = {
+      matchStage['plan.service.countries._id'] = {
         $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
       };
     }
@@ -1586,8 +1586,42 @@ export class LeadService {
                 updatedAt: dateRange,
               },
             ],
-            ...matchStage,
           },
+        },
+        {
+          $lookup: {
+            from: 'plans',
+            localField: 'plan',
+            foreignField: '_id',
+            as: 'plan',
+          },
+        },
+        {
+          $unwind: '$plan',
+        },
+        {
+          $lookup: {
+            from: 'services',
+            localField: 'plan.service',
+            foreignField: '_id',
+            pipeline: [
+              {
+                $lookup: {
+                  from: 'countries',
+                  localField: 'countries',
+                  foreignField: '_id',
+                  as: 'countries',
+                },
+              },
+            ],
+            as: 'plan.service',
+          },
+        },
+        {
+          $unwind: '$plan.service',
+        },
+        {
+          $match: matchStage,
         },
         {
           $project: {
@@ -1672,8 +1706,42 @@ export class LeadService {
                 convertedAt: dateRange,
               },
             ],
-            ...matchStage,
           },
+        },
+        {
+          $lookup: {
+            from: 'plans',
+            localField: 'plan',
+            foreignField: '_id',
+            as: 'plan',
+          },
+        },
+        {
+          $unwind: '$plan',
+        },
+        {
+          $lookup: {
+            from: 'services',
+            localField: 'plan.service',
+            foreignField: '_id',
+            pipeline: [
+              {
+                $lookup: {
+                  from: 'countries',
+                  localField: 'countries',
+                  foreignField: '_id',
+                  as: 'countries',
+                },
+              },
+            ],
+            as: 'plan.service',
+          },
+        },
+        {
+          $unwind: '$plan.service',
+        },
+        {
+          $match: matchStage,
         },
         {
           $project: {
@@ -1755,8 +1823,42 @@ export class LeadService {
               { createdAt: dateRange },
               { status: TicketStatus.CLOSED, updatedAt: dateRange },
             ],
-            ...matchStage,
           },
+        },
+        {
+          $lookup: {
+            from: 'plans',
+            localField: 'plan',
+            foreignField: '_id',
+            as: 'plan',
+          },
+        },
+        {
+          $unwind: '$plan',
+        },
+        {
+          $lookup: {
+            from: 'services',
+            localField: 'plan.service',
+            foreignField: '_id',
+            pipeline: [
+              {
+                $lookup: {
+                  from: 'countries',
+                  localField: 'countries',
+                  foreignField: '_id',
+                  as: 'countries',
+                },
+              },
+            ],
+            as: 'plan.service',
+          },
+        },
+        {
+          $unwind: '$plan.service',
+        },
+        {
+          $match: matchStage,
         },
         {
           $project: {
