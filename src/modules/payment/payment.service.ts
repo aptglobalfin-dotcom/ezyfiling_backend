@@ -558,6 +558,10 @@ export class PaymentService {
             updatedPayment.userId,
           );
         }
+        updatedPayment.invoiceNo = this.generateInvoiceNumber(
+          updatedPayment as any,
+        );
+        updatedPayment.invoiceDate = new Date().toISOString();
 
         // Handle invoice generation in background with retry logic
 

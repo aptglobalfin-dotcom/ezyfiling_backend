@@ -1,5 +1,5 @@
 import ejs from 'ejs';
-import { formatPlanName } from '../../../utils/format/format.plan.name';
+import { CONSTANTS } from '../../../utils/format/format.plan.name';
 import { IPayment } from '../interfaces/payment.interface';
 import path from 'path';
 
@@ -39,7 +39,7 @@ export const generateInvoiceHTML = async (data: {
   const sacCode = plan?.sacCode || 'N/A';
   const features = plan?.features || [];
 
-  const amountInWords = numberToWords(Math.round(total)) + ' Rupees Only';
+  const amountInWords = numberToWords(total);
 
   const templatePath = path.join(
     process.cwd(),
@@ -52,9 +52,13 @@ export const generateInvoiceHTML = async (data: {
   return await ejs.renderFile(templatePath, {
     backgroundImage,
     invoiceNumber,
-    invoiceDate: new Date(
-      data.payment.createdAt || Date.now(),
-    ).toLocaleDateString('en-IN'),
+    invoiceDate: new Date(data.payment.createdAt || Date.now())
+      .toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+      .replace(' ', '-'),
     customerDetails: data.customerDetails,
     taxNumber,
     isMaharashtra,
@@ -64,7 +68,7 @@ export const generateInvoiceHTML = async (data: {
     cgst,
     sgst,
     total,
-    planName: formatPlanName(planName),
+    planName: CONSTANTS[planName],
     planPrice,
     sacCode,
     features,

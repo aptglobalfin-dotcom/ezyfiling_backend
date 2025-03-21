@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tax Invoice</title>
     <style>
-        body {
+      body {
             width: 210mm; /* A4 width */
             min-height: 297mm; /* A4 height */
             margin: 0 auto;
@@ -13,17 +13,14 @@
             box-sizing: border-box;
             font-family: Arial, sans-serif;
         }
-
         .invoice-container {
             width: 100%;
             margin: 0 auto;
             padding: 0;
         }
-        
         .titleP1{
             padding-top: 45px;
         }
-
         .header {
             display: flex;
             justify-content: space-between;
@@ -34,14 +31,12 @@
         .invoice-title {
             text-align: right;
         }
-
         .invoice-title h1 {
             margin: 0;
             font-size: 28px;
             font-weight: 900;
             color: #000;
         }
-
         .invoice-title p {
             font-weight: 600;
             padding-right: 10px;
@@ -51,31 +46,25 @@
             display: flex;
             justify-content: flex-end; /* Aligns the content to the right */
         }
-
         .invoice-title p span:first-child {
             text-align: left;
             flex: 1; /* Takes up available space to push the value to the right */
         }
-
         .invoice-title p span:last-child {
             text-align: right;
             flex: 0; /* Keeps the value aligned to the right */
         }
-
-        .company-details, .bill-to, .order-details, .total-amount, .notes {
+        .company-details, .bill-to, .total-amount, .notes {
             margin-bottom: 20px;
         }
-
         .company-details p, .bill-to p, .order-details p, .total-amount p, .notes p {
             margin: 5px 0;
             font-size: 14px;
         }
-
         .company-details a {
             color: #0000EE;
             text-decoration: underline;
         }
-        
 
         .company-details p {
             margin: 5px 0;
@@ -83,134 +72,110 @@
             display: flex;
             align-items: center;
         }
-
         .company-details p span:first-child {
             font-weight: bold;
             margin-right: 5px;
         }
-
         .company-details p.gst-gap {
             margin-bottom: 15px; /* Adds extra gap after GST No */
         }
-
         .company-details a {
             color: #0000EE;
             text-decoration: underline;
         }
-        
-    
 
         .bill-to h3 {
             margin: 0 0 10px 0;
             font-size: 16px;
             font-weight: bold;
         }
-
         .invoice-table {
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 0;
         }
-
         .invoice-table th, .invoice-table td {
             border: 1px solid #000;
             padding: 8px;
             text-align: left;
             font-size: 14px;
         }
-
         .invoice-table th {
             background-color: #f2f2f2;
             font-weight: bold;
         }
-
         .invoice-table td {
             vertical-align: top;
         }
-
         .split-section {
             display: flex;
             justify-content: space-between;
             padding-top: 10px;
         }
-
         .order-details {
-            /* padding-top: 57px; */
-            /* margin-top: auto; */
+            margin-top: auto;
+            align-self: end;
             width: 50%;
         }
-
         .order-details p {
-            font-size: 14px;
             font-weight: 600;
         }
-
+        .order-details p span {
+            font-weight: normal;
+        }
         .tax-details {
             width: 40%;
             text-align: right;
         }
-
         .tax-details p {
             font-size: 14px;
             margin: 5px 0;
             display: flex;
             justify-content: space-between;
         }
-
         .tax-details p span:first-child {
             text-align: left;
             flex: 1;
         }
-
         .tax-details p span:last-child {
             text-align: right;
             flex: 0;
         }
-
         .tax-details p.total-invoice {
             font-weight: bold;
         }
-
         .total-amount {
             font-weight: bold;
             border-top: 1px solid #000;
             padding-top: 10px;
             margin-bottom: 15px;
         }
-
         .total-amount p {
             font-size: 14px;
             margin: 0;
         }
-
         .notes {
             font-size: 12px;
             margin-bottom: 30px;
         }
-
         .notes p {
             margin: 5px 0;
         }
-
         .notes strong {
             font-size: 14px;
             font-weight: bold;
         }
-
         .company-footer {
             text-align: center;
             margin-top: 20px;
         }
-
         .company-footer p {
             margin: 2px 0;
         }
-
         .company-footer .company-name {
             font-size: 14px;
             font-weight: bold;
         }
-
         .company-footer .address {
             font-size: 12px;
         }
@@ -233,6 +198,10 @@
             padding: 0;
             page-break-inside: avoid;
         }
+}
+ 
+.text-right {
+    text-align: right  !important;
 }
 
     </style>
@@ -287,22 +256,22 @@
 
             <div class="invoice-title">
                 <h1>TAX INVOICE</h1>
-                <p class="titleP1"><span>Invoice Date:</span><span><%= invoiceDate || 'N/A' %></span></p>
+                <p class="titleP1 invoiceNo"><span>Invoice Date:</span><span><%= invoiceDate || 'N/A' %></span></p>
                 <p class="invoiceNo"><span>Invoice #:</span><span"><%= invoiceNumber || 'N/A' %></span></p>
             </div>
         </div>
 
     <div class="company-details">
             <p><span>PAN No:</span> AAYCA8735H</p>
-            <p class="gst-gap"><span>GST No:</span> 27AAYCA8735H1ZY</p>
+            <p ><span>GST No:</span> 27AAYCA8735H1ZY</p>
             <p><span>Email:</span> support@ezyfiling.com</p>
             <p><span>Website:</span> <a href="http://www.ezyfiling.com">www.ezyfiling.com</a></p>
         </div>
 
         <div class="bill-to">
-            <h3>Bill To,</h3>
+            <h3>Bill To,</h3>   
             <p><%= customerDetails?.name || 'Customer Name' %></p>
-            <p>GSTIN: <%= taxNumber || 'GST Number / NA' %></p>
+            <p>GSTIN: <%= taxNumber || 'NA' %></p>
             <!-- <p>Address Line: <%= customerDetails?.address || '_____________' %></p>
             <p>City: _____________ State: _____________</p>
             <p>Pin Code: _____________</p> -->
@@ -313,24 +282,24 @@
                 <tr>
                     <th>Plan Description</th>
                     <th>SAC Code</th>
-                    <th>Rate</th>
-                    <th>Qty</th>
-                    <th>Amount</th>
+                    <th class="text-right">Rate</th>
+                    <th class="text-right">Qty</th>
+                    <th class="text-right">Amount</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td><%= planName || 'Tax Filing' %></td>
                     <td><%= sacCode || '998232' %></td>
-                    <td><%= planPrice?.toLocaleString('en-IN') || 'N/A' %></td>
-                    <td>1</td>
-                    <td><%= subTotal?.toLocaleString('en-IN') || 'N/A' %></td>
+                    <td class="text-right"><%= planPrice?.toLocaleString('en-IN') || 'N/A' %></td>
+                    <td class="text-right">1</td>
+                    <td class="text-right"><%= subTotal?.toLocaleString('en-IN') || 'N/A' %></td>
                 </tr>
                 <% if (discountAmount > 0) { %>
                 <tr>
                     <td>Promo Code: <%= payment?.coupon || 'N/A' %></td>
                     <td colspan="3"></td>
-                    <td>-<%= discountAmount?.toLocaleString('en-IN') || 'N/A' %></td>
+                    <tdclass="text-right">-<%= discountAmount?.toLocaleString('en-IN') || 'N/A' %></td>
                 </tr>
                 <% } %>
             </tbody>
@@ -338,19 +307,20 @@
 
         <div class="split-section">
             <div class="order-details">
-                <p>Order ID: <%= payment?.orderId || 'N/A' %></p>
-                <p>Payment Transaction ID: <%= payment?.paymentId || 'N/A' %></p>
-                <p>Payment Mode: <%= payment?.paymentMethod || 'N/A' %></p>
+                <p style="font-size: 9px"><strong>Order ID:</strong> <span><%= payment?.orderId || 'N/A' %></span></p>
+                <p style="font-size: 9px"><strong>Payment Transaction ID:</strong> <span><%= payment?.paymentId || 'N/A' %></span></p>
+                <p style="font-size: 9px"><strong>Payment Mode:</strong> <span><%= payment?.paymentMethod || 'N/A' %></span></p>
             </div>
+            
             <div class="tax-details">
                 <p class="total-invoice"><span>Taxable Amount</span><span><%= (subTotal - discountAmount)?.toLocaleString('en-IN') || '1,799.00' %></span></p>
                 <% if (!isMaharashtra) { %>
-                    <p class="total-invoice"><span>IGST 18.00%</span><span><%= igst?.toLocaleString('en-IN') || 'N/A' %></span></p>
+                    <p class="total-invoice"><span>IGST 18%</span><span><%= igst?.toLocaleString('en-IN') || 'N/A' %></span></p>
                     <!-- <p class="total-invoice"><span>CGST 9.00%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
                     <!-- <p class="total-invoice"><span>SGST 9.00%</span><span><%= sgst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
                 <% } else { %>
-                    <p class="total-invoice"><span>CGST 9.00%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
-                    <p class="total-invoice"><span>SGST 9.00%</span><span><%= sgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
+                    <p class="total-invoice"><span>CGST 9%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
+                    <p class="total-invoice"><span>SGST 9%</span><span><%= sgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
                 <% } %>
                 <!-- <p class="total-invoice"><span>Round Off</span><span>0.18</span></p> -->
                 <p class="total-invoice"><span>Total Invoice Value</span><span><%= total?.toLocaleString('en-IN') || 'N/A' %></span></p>
@@ -360,28 +330,32 @@
         <div class="total-amount">
             <p>Total amount (in words): INR <%= amountInWords || 'N/A' %>.</p>
         </div>
-
         <div class="notes">
-            <p><strong>Notes:</strong></p>
-            <p>1. Thank you for the business.</p>
-            <p>2. This is system generated tax invoice; hence signature is not required.</p>
-            <p><strong>Terms & Conditions:</strong></p>
-            <p>1. Payment must be made in full before availing the services. The invoice will be provided after payment received. Accepted payment methods include Bank Transfer, UPI, NEFT, RTGS, or other agreed methods.</p>
-            <p>2. All prices are exclusive of GST. Customers must provide correct GSTIN details for input tax credit claims.</p>
-            <p>3. Refunds, if applicable, are processed within 30 working days as per Company's policy. Cancellation requests must be submitted within 48 hours of service purchase.</p>
-            <p>4. Any disputes regarding the invoice must be raised within 7 days of receipt. Ezyfiling will attempt to resolve disputes within 15 working days.</p>
-            <p>5. Any errors in billing must be reported immediately for correction.</p>
-            <p>6. Payment constitutes full and final settlement for the services to be provided. Services will be delivered as per agreed timelines and terms.</p>
-            <p>7. This invoice and any disputes
+            <p><strong  style="font-size: 11px">Notes:</strong></p>
+            <ul style="font-size: 9px">
+            <li>Thank you for the business.</li>
+            <li>This is system generated tax invoice; hence signature is not required.</li>
+            </ul>
+            <p><strong  style="font-size: 11px">Terms & Conditions:</strong></p>
+            <ol style="font-size: 9px">
+            <li>Payment must be made in full before availing the services. The invoice will be provided after payment received. Accepted payment methods include Bank Transfer, UPI, NEFT, RTGS, or other agreed methods.</li>
+            <li>All prices are exclusive of GST. Customers must provide correct GSTIN details for input tax credit claims.</li>
+            <li>Refunds, if applicable, are processed within 30 working days as per Company's policy. Cancellation requests must be submitted within 48 hours of service purchase.</li>
+            <li>Any disputes regarding the invoice must be raised within 7 days of receipt. Ezyfiling will attempt to resolve disputes within 15 working days.</li>
+            <li>Any errors in billing must be reported immediately for correction.</li>
+            <li>Payment constitutes full and final settlement for the services to be provided. Services will be delivered as per agreed timelines and terms.</li>
+            <li>This invoice and any disputes arising from it shall be governed by Indian laws. Jurisdiction shall lie with the courts of Mumbai.</li>
+            </ol>
+            </div>
 
- arising from it shall be governed by Indian laws. Jurisdiction shall lie with the courts of Mumbai.</p>
-        </div>
+        
 
-        <div class="company-footer">
-            <p class="company-name">APT Global Fincon Private Limited</p>
-            <p class="address">301, Kamla Hub, N S Road No 1, Near Criti Care Hospital, Next to Aromas Cafe, JVPD Scheme,</p>
-            <p class="address">Juhu, Vile Parle West, Mumbai – 400049</p>
-        </div>
+            <div class="company-footer">
+                <p class="company-name">APT Global Fincon Private Limited</p>
+                <p class="address">CIN No. U74909MH2023PTC404660</p>
+                <p class="address">301, Kamla Hub, N S Road No 1, Near Criti Care Hospital, Next to Aromas Cafe, JVPD Scheme,</p>
+                <p class="address">Juhu, Vile Parle West, Mumbai – 400049</p>
+                </div>
     </div>
 </body>
 </html>
