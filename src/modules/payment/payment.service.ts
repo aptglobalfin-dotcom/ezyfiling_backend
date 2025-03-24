@@ -1501,7 +1501,7 @@ export class PaymentService {
         $lte: endOfDay,
       },
     });
-    const sequenceNumber = String(completedPaymentsCount + 1).padStart(4, '0');
+    const sequenceNumber = completedPaymentsCount + 1 ;
     const inv = `${countryCode}${year}${month}${day}${sequenceNumber}`;
     return inv;
   };
