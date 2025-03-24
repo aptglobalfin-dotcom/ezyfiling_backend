@@ -9,14 +9,18 @@
             width: 210mm; /* A4 width */
             min-height: 297mm; /* A4 height */
             margin: 0 auto;
-            padding: 20mm; /* Add some padding */
+            padding: 10mm 20mm; /* Add some padding */
             box-sizing: border-box;
             font-family: Arial, sans-serif;
         }
         .invoice-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             width: 100%;
             margin: 0 auto;
             padding: 0;
+            height: 100%;
         }
         .titleP1{
             padding-top: 45px;
@@ -297,9 +301,9 @@
                 </tr>
                 <% if (discountAmount > 0) { %>
                 <tr>
-                    <td>Promo Code: <%= payment?.coupon || 'N/A' %></td>
+                    <td>Promo Code: <%= payment?.coupon?.code || 'N/A' %></td>
                     <td colspan="3"></td>
-                    <tdclass="text-right">-<%= discountAmount?.toLocaleString('en-IN') || 'N/A' %></td>
+                    <td class="text-right">-<%= discountAmount?.toLocaleString('en-IN')|| 'N/A' %></td>
                 </tr>
                 <% } %>
             </tbody>

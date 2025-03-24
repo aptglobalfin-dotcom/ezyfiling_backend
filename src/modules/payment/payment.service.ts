@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types, PipelineStage } from 'mongoose';
+import { Model, Types, PipelineStage, model } from 'mongoose';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Razorpay = require('razorpay');
 import * as crypto from 'crypto';
@@ -166,8 +166,15 @@ export class PaymentService {
         .findOne({ orderId: paymentData.order_id })
         .populate({
           path: 'planId',
+          model: 'Plan',
           populate: {
             path: 'service',
+            model: 'Service',
+            populate: {
+              path: 'countries',
+              model: 'Country',
+              select: 'code',
+            },
           },
         });
       const userId = payment?.userId.toString();
@@ -180,7 +187,7 @@ export class PaymentService {
         return getSuccessResponse({ verified: true }, HttpResponseMessage.OK);
       }
 
-      payment.invoiceNo = this.generateInvoiceNumber(payment as any);
+      payment.invoiceNo = await this.generateInvoiceNumber(payment as any);
       payment.invoiceDate = new Date().toISOString();
       payment.save();
       // for generating payment flow
@@ -437,9 +444,19 @@ export class PaymentService {
           select: 'name description service sacCode descriptionOfCode',
           populate: {
             path: 'service',
+            model: 'Service',
+            populate: {
+              path: 'countries',
+              model: 'Country',
+              select: 'code name identifier',
+            },
           },
+        })
+        .populate({
+          path: 'coupon',
+          model: 'Coupon',
+          select: 'code value type expiryDate',
         });
-
       if (!payment) {
         throw new NotFoundException('Payment not found');
       }
@@ -473,6 +490,15 @@ export class PaymentService {
         .populate({
           path: 'planId',
           model: 'Plan',
+          populate: {
+            path: 'service',
+            model: 'Service',
+            populate: {
+              path: 'countries',
+              model: 'Country',
+              select: 'code name identifier',
+            },
+          },
         })
         .populate({
           path: 'coupon',
@@ -558,9 +584,10 @@ export class PaymentService {
             updatedPayment.userId,
           );
         }
-        updatedPayment.invoiceNo = this.generateInvoiceNumber(
+        updatedPayment.invoiceNo = await this.generateInvoiceNumber(
           updatedPayment as any,
         );
+
         updatedPayment.invoiceDate = new Date().toISOString();
 
         // Handle invoice generation in background with retry logic
@@ -1431,23 +1458,52 @@ export class PaymentService {
     }
   }
 
-  generateInvoiceNumber = (payment: IPayment): string => {
-    if (
-      !payment.createdAt ||
-      !payment.planId?.sacCode ||
-      !payment.planId?.name
-    ) {
+  // generateInvoiceNumber = (payment: IPayment): string => {
+  //   if (
+  //     !payment.createdAt ||
+  //     !payment.planId?.sacCode ||
+  //     !payment.planId?.name
+  //   ) {
+  //     throw new Error('Missing required fields for invoice generation.');
+  //   }
+
+  //   const sacCode = payment.planId.sacCode || 'NA'; // Use SAC code if available
+  //   const planName = payment.planId.name
+  //     .replace(/\s+/g, '')
+  //     .slice(0, 3)
+  //     .toUpperCase(); // First 3 chars, no spaces
+  //   const timestamp = Math.floor(Date.now() / 1000); // Unix timestamp in seconds
+
+  //   return `INV-${sacCode}-${planName}-${timestamp}`;
+  // };
+
+  generateInvoiceNumber = async (payment: IPayment): Promise<string> => {
+    if (!payment.createdAt || !payment.planId?.name) {
       throw new Error('Missing required fields for invoice generation.');
     }
+    const date = new Date(payment.createdAt);
+    const year = date.getFullYear().toString().slice(-2);
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
 
-    const sacCode = payment.planId.sacCode || 'NA'; // Use SAC code if available
-    const planName = payment.planId.name
-      .replace(/\s+/g, '')
-      .slice(0, 3)
-      .toUpperCase(); // First 3 chars, no spaces
-    const timestamp = Math.floor(Date.now() / 1000); // Unix timestamp in seconds
+    // Get country code from the country document
+    const countryCode = payment.planId.service?.countries?.[0]?.code || 'XX';
 
-    return `INV-${sacCode}-${planName}-${timestamp}`;
+    // Get start and end of current day
+    const startOfDay = new Date(date.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(date.setHours(23, 59, 59, 999));
+
+    // Count completed payments for current day
+    const completedPaymentsCount = await this.paymentModel.countDocuments({
+      status: PaymentStatus.COMPLETED,
+      createdAt: {
+        $gte: startOfDay,
+        $lte: endOfDay,
+      },
+    });
+    const sequenceNumber = String(completedPaymentsCount + 1).padStart(4, '0');
+    const inv = `${countryCode}${year}${month}${day}${sequenceNumber}`;
+    return inv;
   };
 
   async getGSTPayments(getGSTPaymentsDto: GetGSTPaymentsDto) {

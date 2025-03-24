@@ -38,7 +38,6 @@ export const generateInvoiceHTML = async (data: {
   const planPrice = plan?.price || subTotal;
   const sacCode = plan?.sacCode || 'N/A';
   const features = plan?.features || [];
-
   const amountInWords = numberToWords(total);
 
   const templatePath = path.join(

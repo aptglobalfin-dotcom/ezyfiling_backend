@@ -36,7 +36,14 @@ export interface IPayment {
       description?: string;
       _id?: Types.ObjectId;
     }>;
-    service?: string;
+    service?: {
+      countries: Array<{
+        code: string;
+        name: string;
+        sequenceNo: number;
+        identifier: string;
+      }>;
+    };
     type?: string;
     updatedAt?: Date;
     planDuration?: number;
