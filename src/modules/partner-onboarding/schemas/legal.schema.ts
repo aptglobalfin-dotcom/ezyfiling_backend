@@ -6,17 +6,13 @@ export type LegalDocument = HydratedDocument<Legal>;
 
 @Schema()
 export class Legal {
-  @Prop({ required: true, trim: true })
-  name: string;
-
-  @Prop({ required: true, trim: true })
-  type: string;
-
-  @Prop({ required: true, trim: true })
-  description: string;
 
   @Prop([{ type: Types.ObjectId, ref: Attachment.name }])
-  attachments: Types.ObjectId[];
+  undertakingAttachmentId:  Types.ObjectId[];
+
+  @Prop([{ type: Types.ObjectId, ref: Attachment.name }])
+  companyOrPersonalProfileAttachmentId:  Types.ObjectId[];
 }
+
 
 export const LegalSchema = SchemaFactory.createForClass(Legal);

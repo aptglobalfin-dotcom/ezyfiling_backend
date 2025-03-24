@@ -5,29 +5,14 @@ export type ExperienceDocument = HydratedDocument<Experience>;
 
 @Schema()
 export class Experience {
-  @Prop({ required: true, trim: true })
-  name: string;
+  @Prop({ required: true })
+  qualification: string;
 
-  @Prop({ required: true, trim: true })
-  type: string;
-
-  @Prop({ required: true, trim: true })
-  description: string;
-
-  @Prop({ required: false, trim: true }) // Make 'value' optional
-  value?: string; // Optional field
+  @Prop({ required: true })
+  yearOfExperience: string;
 
   @Prop([{ type: Types.ObjectId, ref: Attachment.name }])
-  attachments?: Types.ObjectId[];
-
-  @Prop({
-    type: [{ type: Types.ObjectId, ref: Attachment.name }],
-    required: false,
-  })
-  Upload_Portfolio?: Types.ObjectId[];
-
-  @Prop({ required: false, trim: true }) // Make 'Client_Portfolio' optional
-  Client_Portfolio?: string; // Optional field
+  previousProjectsOrClients?: Types.ObjectId[];
 }
 
 export const ExperienceSchema = SchemaFactory.createForClass(Experience);
