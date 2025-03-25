@@ -635,13 +635,35 @@ export class PartnerOnboardingService {
     const [partners, total] = await Promise.all([
       this.partnerModel
         .find(query)
-        .populate('legal.undertakingAttachmentId')
-        .populate('legal.companyOrPersonalProfileAttachmentId')
-        .populate('gstDetails.gstAttachmentId')
-        .populate('experience.previousProjectsOrClients')
+        .populate({
+          path: 'legal.undertakingAttachmentId',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
+        .populate({
+          path: 'legal.companyOrPersonalProfileAttachmentId',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
+        .populate({
+          path: 'gstDetails.gstAttachmentId',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
+        .populate({
+          path: 'experience.previousProjectsOrClients',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
+        .populate({
+          path: 'paymentDetails.cancelChequeAttachmentId',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
         .sort({ createdAt: orderBy })
         .skip(skip)
         .limit(limit)
+        .lean()
         .exec(),
       this.partnerModel.countDocuments(query),
     ]);
