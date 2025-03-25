@@ -597,12 +597,8 @@ export class PaymentService {
         // Convert offset from **minutes to milliseconds**
         const offsetMilliseconds = (countryOffset?.offset || 0) * 60 * 1000;
 
-        console.log(offsetMilliseconds, 'offsetMilliseconds');
-
         // Add the offset to get the local time
         const localInvoiceDate = new Date(now.getTime() + offsetMilliseconds);
-
-        console.log(localInvoiceDate, 'localInvoiceDate');
 
         // Store the adjusted time in `invoiceDate`
         updatedPayment.invoiceDate = localInvoiceDate.toISOString();
@@ -1521,19 +1517,20 @@ export class PaymentService {
     // Get country code from the country document
     const countryCode = payment.planId.service?.countries?.[0]?.code || 'XX';
 
+     // Get financial year start and end dates
+  const currentYear = date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;
+  const startOfFinancialYear = new Date(currentYear, 3, 1, 0, 0, 0, 0); // April 1st
+  const endOfFinancialYear = new Date(currentYear + 1, 2, 31, 23, 59, 59, 999); // March 31st
 
-    // Get start and end of current day
-    const startOfDay = new Date(date.setHours(0, 0, 0, 0));
-    const endOfDay = new Date(date.setHours(23, 59, 59, 999));
+   // Count completed payments for current financial year
+   const completedPaymentsCount = await this.paymentModel.countDocuments({
+    status: PaymentStatus.COMPLETED,
+    createdAt: {
+      $gte: startOfFinancialYear,
+      $lte: endOfFinancialYear
+    }
+  });
 
-    // Count completed payments for current day
-    const completedPaymentsCount = await this.paymentModel.countDocuments({
-      status: PaymentStatus.COMPLETED,
-      createdAt: {
-        $gte: startOfDay,
-        $lte: endOfDay,
-      },
-    });
     const sequenceNumber = completedPaymentsCount + 1 ;
     const inv = `${countryCode}${year}${month}${day}${sequenceNumber}`;
     return inv;
