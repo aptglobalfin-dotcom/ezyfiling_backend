@@ -11,8 +11,7 @@ export class Experience {
   @Prop({ required: true })
   yearOfExperience: string;
 
-  @Prop([{ type: Types.ObjectId, ref: Attachment.name }])
-  previousProjectsOrClients?: Types.ObjectId[];
+  @Prop()
+  previousProjectsOrClients?: string;
 }
-
 export const ExperienceSchema = SchemaFactory.createForClass(Experience);

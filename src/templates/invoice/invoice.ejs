@@ -9,7 +9,7 @@
             width: 210mm; /* A4 width */
             min-height: 297mm; /* A4 height */
             margin: 0 auto;
-            padding: 10mm 20mm; /* Add some padding */
+            padding: 10mm 20mm 0 20mm; /* Add some padding */
             box-sizing: border-box;
             font-family: Arial, sans-serif;
         }
@@ -171,7 +171,7 @@
         }
         .company-footer {
             text-align: center;
-            margin-top: 20px;
+            margin-top: 40px;
         }
         .company-footer p {
             margin: 2px 0;
@@ -317,7 +317,7 @@
             </div>
             
             <div class="tax-details">
-                <p class="total-invoice"><span>Taxable Amount</span><span><%= (subTotal - discountAmount)?.toLocaleString('en-IN') || '1,799.00' %></span></p>
+                <p class="total-invoice"><span>Taxable Amount</span><span><%= (subTotal - discountAmount)?.toLocaleString('en-IN')+'.00' || '1,799.00' %></span></p>
                 <% if (!isMaharashtra) { %>
                     <p class="total-invoice"><span>IGST 18%</span><span><%= igst?.toLocaleString('en-IN') || 'N/A' %></span></p>
                     <!-- <p class="total-invoice"><span>CGST 9.00%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
@@ -340,6 +340,7 @@
             <li>Thank you for the business.</li>
             <li>This is system generated tax invoice; hence signature is not required.</li>
             </ul>
+            <br>
             <p><strong  style="font-size: 11px">Terms & Conditions:</strong></p>
             <ol style="font-size: 9px">
             <li>Payment must be made in full before availing the services. The invoice will be provided after payment received. Accepted payment methods include Bank Transfer, UPI, NEFT, RTGS, or other agreed methods.</li>
@@ -352,7 +353,7 @@
             </ol>
             </div>
 
-        
+        <br>
 
             <div class="company-footer">
                 <p class="company-name">APT Global Fincon Private Limited</p>

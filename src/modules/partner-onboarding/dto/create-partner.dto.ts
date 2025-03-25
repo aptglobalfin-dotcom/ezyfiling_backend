@@ -9,6 +9,7 @@ import {
   IsStrongPassword,
   IsNumber,
   IsMongoId,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ServiceType, CountryIdentifier } from '../../service/enums';
@@ -76,8 +77,8 @@ class ExperienceDto {
 class LegalDto {
 
   @IsOptional()
-  @IsString()
-  undertakingAttachmentId: string;
+  @IsBoolean()
+  undertakingAttachmentId: boolean;
 
   @IsString()
   @IsNotEmpty()
@@ -85,8 +86,8 @@ class LegalDto {
 }
 
 class gstDto {
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   gstNo: string;
   
   @IsOptional()
@@ -151,11 +152,12 @@ export class  CreatePartnerDto {
   @Type(() => PaymentDetailsDto)
   paymentDetails: PaymentDetailsDto;
 
-  
+  @IsOptional()
   @ValidateNested()
   @Type(() => gstDto)
   gstDetails: gstDto;
-
+ 
+  @IsOptional()
   @ValidateNested()
   @Type(() => ExperienceDto)
   experience: ExperienceDto;
