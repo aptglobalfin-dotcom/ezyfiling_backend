@@ -13,7 +13,7 @@ export class PartnerOnboarding {
   @Prop({ required: true, trim: true })
   fullName: string;
 
-  @Prop({ required: true, trim: true })
+  @Prop()
   businessName: string;
 
   @Prop({ required: true, trim: true })

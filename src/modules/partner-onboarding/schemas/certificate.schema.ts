@@ -5,10 +5,10 @@ export type CertificateDocument = HydratedDocument<Certificate>;
 
 @Schema()
 export class Certificate {
-  @Prop({ required: true })
+  @Prop()
   ICAIMembershipNumber: string;
 
-  @Prop({ required: true })
+  @Prop()
   ICSIMembershipNumber: string;
 
   @Prop()

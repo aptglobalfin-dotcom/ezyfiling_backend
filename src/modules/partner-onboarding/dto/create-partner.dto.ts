@@ -43,16 +43,18 @@ class PaymentDetailsDto {
 }
 
 class CertificateDto {
+
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   ICAIMembershipNumber: string;
 
+
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   ICSIMembershipNumber: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   legalPracticeCertificationNumber: string;
 }
 
@@ -72,8 +74,9 @@ class ExperienceDto {
 }
 
 class LegalDto {
+
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   undertakingAttachmentId: string;
 
   @IsString()
@@ -157,7 +160,7 @@ export class  CreatePartnerDto {
   @Type(() => ExperienceDto)
   experience: ExperienceDto;
 
-
+  @IsOptional()
   @ValidateNested()
   @Type(() => CertificateDto)
   certificate: CertificateDto;
