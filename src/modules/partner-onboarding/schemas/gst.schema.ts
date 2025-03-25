@@ -6,8 +6,8 @@ export type GSTDocument = HydratedDocument<GST>;
 
 @Schema()
 export class GST {
-  @Prop({ required: true })
-  gstNo: string;
+  @Prop()
+  gstNo?: string;
 
   @Prop([{ type: Types.ObjectId, ref: Attachment.name }])
   gstAttachmentId?: Types.ObjectId[];

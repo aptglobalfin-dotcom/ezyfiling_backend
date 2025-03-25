@@ -383,7 +383,12 @@ export class PartnerOnboardingService {
     const partner = await this.partnerModel
     .findById(id)
     .populate({
-      path: 'legal.undertakingAttachmentId',
+      path: 'panCardAttachmentId',
+      model: 'Attachment',
+      select: 'fileName fileUrl mimeType size'
+    })
+    .populate({
+      path: 'aadharCardAttachmentId',
       model: 'Attachment',
       select: 'fileName fileUrl mimeType size'
     })
@@ -394,11 +399,6 @@ export class PartnerOnboardingService {
     })
     .populate({
       path: 'gstDetails.gstAttachmentId',
-      model: 'Attachment',
-      select: 'fileName fileUrl mimeType size'
-    })
-    .populate({
-      path: 'experience.previousProjectsOrClients',
       model: 'Attachment',
       select: 'fileName fileUrl mimeType size'
     })
@@ -420,7 +420,9 @@ export class PartnerOnboardingService {
       throw new NotFoundException('Partner not found');
     }
     partner.status = updateStatusDto.status;
-    partner.comments = updateStatusDto.comments;
+    partner.comments = updateStatusDto.comments; 
+    partner.percentageShare= updateStatusDto?.percentageShare;
+    partner.hourlyRate= updateStatusDto?.hourlyRate;
     await partner.save();
     if (
       updateStatusDto.status === PartnerStatus.REJECTED ||
@@ -636,7 +638,12 @@ export class PartnerOnboardingService {
       this.partnerModel
         .find(query)
         .populate({
-          path: 'legal.undertakingAttachmentId',
+          path: 'panCardAttachmentId',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+         })
+        .populate({
+          path: 'aadharCardAttachmentId',
           model: 'Attachment',
           select: 'fileName fileUrl mimeType size'
         })
@@ -644,21 +651,19 @@ export class PartnerOnboardingService {
           path: 'legal.companyOrPersonalProfileAttachmentId',
           model: 'Attachment',
           select: 'fileName fileUrl mimeType size'
+      
         })
         .populate({
           path: 'gstDetails.gstAttachmentId',
           model: 'Attachment',
           select: 'fileName fileUrl mimeType size'
-        })
-        .populate({
-          path: 'experience.previousProjectsOrClients',
-          model: 'Attachment',
-          select: 'fileName fileUrl mimeType size'
+
         })
         .populate({
           path: 'paymentDetails.cancelChequeAttachmentId',
           model: 'Attachment',
           select: 'fileName fileUrl mimeType size'
+      
         })
         .sort({ createdAt: orderBy })
         .skip(skip)

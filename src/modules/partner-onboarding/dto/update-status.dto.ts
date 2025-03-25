@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsIn, ValidateIf } from 'class-validator';
+import { IsNotEmpty, IsString, IsIn, ValidateIf, IsOptional, IsNumber } from 'class-validator';
 
 export class UpdateStatusDto {
   @IsNotEmpty()
@@ -10,4 +10,12 @@ export class UpdateStatusDto {
   @IsNotEmpty()
   @IsString()
   comments: string;
+
+  @IsNumber()
+  @IsOptional()
+  hourlyRate: number;
+  
+  @IsNumber()
+  @IsOptional()
+  percentageShare: number;
 }

@@ -5,7 +5,7 @@ import { Experience } from './experience.schema';
 import { Legal } from './legal.schema';
 import { GST } from './gst.schema';
 import { PaymentDetails, PaymentDetailsSchema } from './payment-details.schema';
-
+import { Attachment } from '../../attachment/schemas/attachment.schema';
 export type PartnerOnboardingDocument = HydratedDocument<PartnerOnboarding>;
 
 @Schema({ timestamps: true })
@@ -14,7 +14,13 @@ export class PartnerOnboarding {
   fullName: string;
 
   @Prop()
-  businessName: string;
+  businessName?: string;
+
+  @Prop({ type: Types.ObjectId, ref: Attachment.name })
+  panCardAttachmentId: Types.ObjectId[];;
+  
+  @Prop({ type: Types.ObjectId, ref: Attachment.name })
+  aadharCardAttachmentId: Types.ObjectId[];;
 
   @Prop({ required: true, trim: true })
   address: string;
@@ -23,10 +29,10 @@ export class PartnerOnboarding {
   countryIds: string[];
 
   @Prop({ type: String })
-  state: string;
+  state?: string;
 
   @Prop({ type: Number })
-  pincode: number;
+  pincode?: number;
 
   @Prop({ type: [String], required: true })
   serviceIds: string[];
@@ -76,10 +82,10 @@ export class PartnerOnboarding {
   @Prop({ default: 'empty' })
   comments: string;
 
-  @Prop({ type: Number })
+  @Prop({ default: 'empty' })
   hourlyRate: number;
 
-  @Prop({ type: Number })
+  @Prop({ default: 'empty' })
   percentageShare: number;
 }
 
