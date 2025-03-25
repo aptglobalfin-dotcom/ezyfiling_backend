@@ -44,6 +44,8 @@ import { TaxService } from './services/tax.service';
 import { UpdateTaxDetailsDto } from './dto/update-tax-details.dto';
 import { IPayment } from './interfaces/payment.interface';
 import { GetGSTPaymentsDto } from './dto/get-gst-payments.dto';
+import moment from 'moment-timezone';
+import ct from 'countries-and-timezones';
 
 @Injectable()
 export class PaymentService {
@@ -587,20 +589,50 @@ export class PaymentService {
         updatedPayment.invoiceNo = await this.generateInvoiceNumber(
           updatedPayment as any,
         );
+        const countryCode = updatedPayment.planId.service?.countries?.[0]?.code || 'XX';
+        const countryOffset=this.getUTCOffsetFromCountryCode(countryCode);
+        // Get the current UTC time
+        const now = new Date();
 
-        updatedPayment.invoiceDate = new Date().toISOString();
+        // Convert offset from **minutes to milliseconds**
+        const offsetMilliseconds = (countryOffset?.offset || 0) * 60 * 1000;
+
+        console.log(offsetMilliseconds, 'offsetMilliseconds');
+
+        // Add the offset to get the local time
+        const localInvoiceDate = new Date(now.getTime() + offsetMilliseconds);
+
+        console.log(localInvoiceDate, 'localInvoiceDate');
+
+        // Store the adjusted time in `invoiceDate`
+        updatedPayment.invoiceDate = localInvoiceDate.toISOString();
 
         // Handle invoice generation in background with retry logic
 
         setImmediate(() => this.generateAndUploadInvoice(updatedPayment));
       }
+      
 
       return { verified: true, payment: updatedPayment };
     } catch (error) {
       console.log('error :>> ', error);
       throw new BadRequestException(error.message);
     }
+  } 
+  getUTCOffsetFromCountryCode(countryCode: string) {
+    const country = ct.getCountry(countryCode.toUpperCase());
+    if (!country || !country.timezones.length) {
+      return { error: `Invalid country code: ${countryCode}` };
+    }
+
+    // Get the first timezone (or handle multiple)
+    const firstTimeZone = country.timezones[0];
+    return {
+      timezone: firstTimeZone,
+      offset: moment.tz(firstTimeZone).utcOffset(), // Offset in minutes
+    };
   }
+
 
   private async generateAndUploadInvoice(
     payment: IPayment,
@@ -1489,6 +1521,7 @@ export class PaymentService {
     // Get country code from the country document
     const countryCode = payment.planId.service?.countries?.[0]?.code || 'XX';
 
+
     // Get start and end of current day
     const startOfDay = new Date(date.setHours(0, 0, 0, 0));
     const endOfDay = new Date(date.setHours(23, 59, 59, 999));
@@ -1505,6 +1538,8 @@ export class PaymentService {
     const inv = `${countryCode}${year}${month}${day}${sequenceNumber}`;
     return inv;
   };
+
+  
 
   async getGSTPayments(getGSTPaymentsDto: GetGSTPaymentsDto) {
     const query: any = {

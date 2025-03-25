@@ -43,74 +43,58 @@ class PaymentDetailsDto {
 }
 
 class CertificateDto {
-  @IsString()
-  @IsNotEmpty()
-  name: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  type: string;
+  ICAIMembershipNumber: string;
 
-  @IsString()
-  @IsNotEmpty()
-  description: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  value: string;
+  ICSIMembershipNumber: string;
+
+  @IsOptional()
+  @IsString()
+  legalPracticeCertificationNumber: string;
 }
 
 class ExperienceDto {
   @IsString()
   @IsNotEmpty()
-  name: string;
+  qualification: string;
 
   @IsString()
   @IsNotEmpty()
-  type: string;
-
-  @IsString()
-  @IsNotEmpty()
-  description: string;
+  yearOfExperience: string;
 
   @IsOptional()
   @IsString()
-  value: string;
+  previousProjectsOrClients?: string;
 
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  attachments?: string[];
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  Upload_Portfolio?: string[];
-
-  @IsOptional()
-  @IsString()
-  Client_Portfolio?: string;
 }
 
 class LegalDto {
+
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  name: string;
+  undertakingAttachmentId: string;
 
   @IsString()
   @IsNotEmpty()
-  type: string;
-
-  @IsString()
-  @IsNotEmpty()
-  description: string;
-
-  @IsArray()
-  @IsString({ each: true })
-  attachments: string[];
+  companyOrPersonalProfileAttachmentId : string;
 }
 
-export class CreatePartnerDto {
+class gstDto {
+  @IsString()
+  @IsNotEmpty()
+  gstNo: string;
+  
+  @IsOptional()
+  @IsString()
+  gstAttachmentId?: string;
+}
+
+export class  CreatePartnerDto {
   @IsString()
   @IsNotEmpty()
   fullName: string;
@@ -132,6 +116,10 @@ export class CreatePartnerDto {
   @IsOptional()
   state?: string;
 
+  @IsString()
+  @IsOptional()
+  city?: string;
+
   @IsNumber()
   @IsOptional()
   pincode?: number;
@@ -145,6 +133,12 @@ export class CreatePartnerDto {
   @IsString()
   phoneNumber: string;
 
+  @IsString()
+  panCardAttachmentId: string;
+
+  @IsString()
+  aadharCardAttachmentId: string;
+
   @IsOptional()
   @IsArray()
   @IsEnum(ServiceType, { each: true })
@@ -157,20 +151,23 @@ export class CreatePartnerDto {
   @Type(() => PaymentDetailsDto)
   paymentDetails: PaymentDetailsDto;
 
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CertificateDto)
-  certificate: CertificateDto[];
+  
+  @ValidateNested()
+  @Type(() => gstDto)
+  gstDetails: gstDto;
 
-  @IsArray()
-  @ValidateNested({ each: true })
+  @ValidateNested()
   @Type(() => ExperienceDto)
-  experience: ExperienceDto[];
+  experience: ExperienceDto;
 
-  @IsArray()
-  @ValidateNested({ each: true })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CertificateDto)
+  certificate: CertificateDto;
+
+  @ValidateNested()
   @Type(() => LegalDto)
-  legal: LegalDto[];
+  legal: LegalDto;
 
   @IsStrongPassword({
     minLength: 8,

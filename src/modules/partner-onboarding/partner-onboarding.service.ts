@@ -381,23 +381,33 @@ export class PartnerOnboardingService {
 
   async findById(id: string) {
     const partner = await this.partnerModel
-      .findById(id)
-      .populate({
-        path: 'legal.attachments',
-        model: 'Attachment',
-        select: 'fileName fileUrl mimeType size',
-      })
-      .populate({
-        path: 'experience.Upload_Portfolio',
-        model: 'Attachment',
-        select: 'fileName fileUrl mimeType size',
-      })
-      .populate({
-        path: 'experience.attachments',
-        model: 'Attachment',
-        select: 'fileName fileUrl mimeType size',
-      })
-      .exec();
+    .findById(id)
+    .populate({
+      path: 'legal.undertakingAttachmentId',
+      model: 'Attachment',
+      select: 'fileName fileUrl mimeType size'
+    })
+    .populate({
+      path: 'legal.companyOrPersonalProfileAttachmentId',
+      model: 'Attachment',
+      select: 'fileName fileUrl mimeType size'
+    })
+    .populate({
+      path: 'gstDetails.gstAttachmentId',
+      model: 'Attachment',
+      select: 'fileName fileUrl mimeType size'
+    })
+    .populate({
+      path: 'experience.previousProjectsOrClients',
+      model: 'Attachment',
+      select: 'fileName fileUrl mimeType size'
+    })
+    .populate({
+      path: 'paymentDetails.cancelChequeAttachmentId',
+      model: 'Attachment',
+      select: 'fileName fileUrl mimeType size'
+    })
+    .exec();
     if (!partner) {
       throw new NotFoundException('Partner not found');
     }
@@ -464,22 +474,22 @@ export class PartnerOnboardingService {
   }
 
   async create(createPartnerDto: CreatePartnerDto) {
-    const allRequirements = this.getRequirements(
-      createPartnerDto.country,
-      createPartnerDto.services,
-    );
-    if (!allRequirements) {
-      throw new BadRequestException('Invalid country or service selection');
-    }
+    // const allRequirements = this.getRequirements(
+    //   createPartnerDto.country,
+    //   createPartnerDto.services,
+    // );
+    // if (!allRequirements) {
+    //   throw new BadRequestException('Invalid country or service selection');
+    // }
 
     const hashedpassword = await bcrypt.hash(createPartnerDto.password, 10);
 
-    this.validateMandatoryFields(createPartnerDto);
-    await this.validateDocumentRequirements(createPartnerDto, allRequirements);
-    // Validate attachments for legal documents
-    for (const legalDoc of createPartnerDto.legal) {
-      await this.attachmentService.validateAttachments(legalDoc.attachments);
-    }
+    // this.validateMandatoryFields(createPartnerDto);
+    // await this.validateDocumentRequirements(createPartnerDto, allRequirements);
+    // // Validate attachments for legal documents
+    // for (const legalDoc of createPartnerDto.legal) {
+    //   await this.attachmentService.validateAttachments(legalDoc.attachments);
+    // }
 
     const partnerData = {
       ...createPartnerDto,
@@ -503,73 +513,73 @@ export class PartnerOnboardingService {
     return getSuccessResponse(savedPartner, HttpResponseMessage.CREATED);
   }
 
-  private validateMandatoryFields(dto: CreatePartnerDto) {
-    if (!dto.fullName || !dto.email || !dto.phoneNumber) {
-      throw new BadRequestException('Missing mandatory fields');
-    }
-  }
+  // private validateMandatoryFields(dto: CreatePartnerDto) {
+  //   if (!dto.fullName || !dto.email || !dto.phoneNumber) {
+  //     throw new BadRequestException('Missing mandatory fields');
+  //   }
+  // }
 
-  private async validateDocumentRequirements(
-    dto: CreatePartnerDto,
-    requirements: any,
-  ) {
-    await Promise.all([
-      this.validateCertificates(dto.certificate, requirements.certificate),
-      this.validateExperience(dto.experience, requirements.experience),
-      this.validateLegal(dto.legal, requirements.legal),
-    ]);
-  }
+  // private async validateDocumentRequirements(
+  //   dto: CreatePartnerDto,
+  //   requirements: any,
+  // ) {
+  //   await Promise.all([
+  //     this.validateCertificates(dto.certificate, requirements.certificate),
+  //     this.validateExperience(dto.experience, requirements.experience),
+  //     this.validateLegal(dto.legal, requirements.legal),
+  //   ]);
+  // }
 
-  private validateCertificates(certificates: any[], requirements: any[]) {
-    if (!certificates || !Array.isArray(certificates)) {
-      throw new BadRequestException(
-        'Certificates must be provided as an array',
-      );
-    }
+  // private validateCertificates(certificates: any[], requirements: any[]) {
+  //   if (!certificates || !Array.isArray(certificates)) {
+  //     throw new BadRequestException(
+  //       'Certificates must be provided as an array',
+  //     );
+  //   }
 
-    requirements.forEach((required) => {
-      const found = certificates.some((cert) => cert.type === required.type);
-      if (!found) {
-        throw new BadRequestException(
-          `Missing required certificate: ${required.type}`,
-        );
-      }
-    });
-  }
+  //   requirements.forEach((required) => {
+  //     const found = certificates.some((cert) => cert.type === required.type);
+  //     if (!found) {
+  //       throw new BadRequestException(
+  //         `Missing required certificate: ${required.type}`,
+  //       );
+  //     }
+  //   });
+  // }
 
-  private validateExperience(experience: any[], requirements: any[]) {
-    if (!experience || !Array.isArray(experience)) {
-      throw new BadRequestException(
-        'Experience documents must be provided as an array',
-      );
-    }
+  // private validateExperience(experience: any[], requirements: any[]) {
+  //   if (!experience || !Array.isArray(experience)) {
+  //     throw new BadRequestException(
+  //       'Experience documents must be provided as an array',
+  //     );
+  //   }
 
-    requirements.forEach((required) => {
-      const found = experience.some((exp) => exp.type === required.type);
-      if (!found) {
-        throw new BadRequestException(
-          `Missing required experience document: ${required.type}`,
-        );
-      }
-    });
-  }
+  //   requirements.forEach((required) => {
+  //     const found = experience.some((exp) => exp.type === required.type);
+  //     if (!found) {
+  //       throw new BadRequestException(
+  //         `Missing required experience document: ${required.type}`,
+  //       );
+  //     }
+  //   });
+  // }
 
-  private validateLegal(legal: any[], requirements: any[]) {
-    if (!legal || !Array.isArray(legal)) {
-      throw new BadRequestException(
-        'Legal documents must be provided as an array',
-      );
-    }
+  // private validateLegal(legal: any[], requirements: any[]) {
+  //   if (!legal || !Array.isArray(legal)) {
+  //     throw new BadRequestException(
+  //       'Legal documents must be provided as an array',
+  //     );
+  //   }
 
-    requirements.forEach((required) => {
-      const found = legal.some((doc) => doc.type === required.type);
-      if (!found) {
-        throw new BadRequestException(
-          `Missing required legal document: ${required.type}`,
-        );
-      }
-    });
-  }
+  //   requirements.forEach((required) => {
+  //     const found = legal.some((doc) => doc.type === required.type);
+  //     if (!found) {
+  //       throw new BadRequestException(
+  //         `Missing required legal document: ${required.type}`,
+  //       );
+  //     }
+  //   });
+  // }
 
   async findAll({
     page = 1,
@@ -626,12 +636,34 @@ export class PartnerOnboardingService {
       this.partnerModel
         .find(query)
         .populate({
+          path: 'legal.undertakingAttachmentId',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
+        .populate({
+          path: 'legal.companyOrPersonalProfileAttachmentId',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
+        .populate({
+          path: 'gstDetails.gstAttachmentId',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
+        .populate({
+          path: 'experience.previousProjectsOrClients',
+          model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
+        })
+        .populate({
           path: 'paymentDetails.cancelChequeAttachmentId',
           model: 'Attachment',
+          select: 'fileName fileUrl mimeType size'
         })
         .sort({ createdAt: orderBy })
         .skip(skip)
         .limit(limit)
+        .lean()
         .exec(),
       this.partnerModel.countDocuments(query),
     ]);

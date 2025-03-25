@@ -3,6 +3,7 @@ import { HydratedDocument, Types } from 'mongoose';
 import { Certificate } from './certificate.schema';
 import { Experience } from './experience.schema';
 import { Legal } from './legal.schema';
+import { GST } from './gst.schema';
 import { PaymentDetails, PaymentDetailsSchema } from './payment-details.schema';
 
 export type PartnerOnboardingDocument = HydratedDocument<PartnerOnboarding>;
@@ -12,7 +13,7 @@ export class PartnerOnboarding {
   @Prop({ required: true, trim: true })
   fullName: string;
 
-  @Prop({ required: true, trim: true })
+  @Prop()
   businessName: string;
 
   @Prop({ required: true, trim: true })
@@ -45,14 +46,26 @@ export class PartnerOnboarding {
   @Prop({ type: PaymentDetailsSchema, required: true })
   paymentDetails: PaymentDetails;
 
-  @Prop({ type: [Certificate], required: true })
-  certificate: Types.Array<Certificate>;
+  // @Prop({ type: [Certificate], required: true })
+  // certificate: Types.Array<Certificate>;
 
-  @Prop({ type: [Experience], required: true })
-  experience: Types.Array<Experience>;
+  // @Prop({ type: [Experience], required: true })
+  // experience: Types.Array<Experience>;
 
-  @Prop({ type: [Legal], required: true })
-  legal: Types.Array<Legal>;
+  // @Prop({ type: [Legal], required: true })
+  // legal: Types.Array<Legal>;
+
+  @Prop({ type: Certificate })
+  certificate: Certificate;
+
+  @Prop({ type: Experience })
+  experience: Experience;
+
+  @Prop({ type: Legal })
+  legal: Legal;
+
+  @Prop({ type: GST })
+  gstDetails: GST;
 
   @Prop({ required: true })
   password: string;

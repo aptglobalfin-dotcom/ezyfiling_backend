@@ -5,16 +5,13 @@ export type CertificateDocument = HydratedDocument<Certificate>;
 
 @Schema()
 export class Certificate {
-  @Prop({ required: true, trim: true })
-  name: string;
+  @Prop()
+  ICAIMembershipNumber: string;
 
-  @Prop({ required: true, trim: true })
-  type: string;
+  @Prop()
+  ICSIMembershipNumber: string;
 
-  @Prop({ required: true, trim: true })
-  description: string;
-
-  @Prop({ required: true, trim: true })
-  value: string;
+  @Prop()
+  legalPracticeCertificationNumber?: string;
 }
 export const CertificateSchema = SchemaFactory.createForClass(Certificate);
