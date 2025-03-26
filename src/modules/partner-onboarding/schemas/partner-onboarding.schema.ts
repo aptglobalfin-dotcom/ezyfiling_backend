@@ -6,6 +6,7 @@ import { Legal } from './legal.schema';
 import { GST } from './gst.schema';
 import { PaymentDetails, PaymentDetailsSchema } from './payment-details.schema';
 import { Attachment } from '../../attachment/schemas/attachment.schema';
+
 export type PartnerOnboardingDocument = HydratedDocument<PartnerOnboarding>;
 
 @Schema({ timestamps: true })
@@ -31,8 +32,8 @@ export class PartnerOnboarding {
   @Prop({ type: String })
   state?: string;
 
-  @Prop({ type: Number })
-  pincode?: number;
+  @Prop({ type: String })
+  pincode?: string;
 
   @Prop({ type: [String], required: true })
   serviceIds: string[];

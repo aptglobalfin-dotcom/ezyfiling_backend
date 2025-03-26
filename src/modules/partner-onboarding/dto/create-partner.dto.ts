@@ -121,9 +121,9 @@ export class  CreatePartnerDto {
   @IsOptional()
   city?: string;
 
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  pincode?: number;
+  pincode?: string;
 
   @IsArray()
   serviceIds: string[];
