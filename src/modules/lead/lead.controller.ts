@@ -154,9 +154,7 @@ export class LeadController {
           totalTaxAmount: Number(monthlyPriceBreakdown.totalTaxAmount.toFixed(2)),
           finalPrice: Number(monthlyPriceBreakdown.finalPrice.toFixed(2)),
           currency: monthlyPriceBreakdown.currency,
-          amountShare: Number((
-            monthlyPriceBreakdown.finalPrice / monthsDiff,
-          ).toFixed(2)),
+          amountShare: Number((monthlyPriceBreakdown.finalPrice / monthsDiff).toFixed(2)),
           priceType: plan.data.priceType,
           taxConfig: country.taxConfig?.filter((tax) => tax.isActive) || [],
         },
