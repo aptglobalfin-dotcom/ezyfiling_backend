@@ -111,12 +111,10 @@ export class LeadController {
         );
         // Apply coupon discount directly to total amount
         if (discount.coupon.type === CouponType.PERCENTAGE) {
-          discountAmount = parseInt(
-            (totalBaseAmount * (discount.coupon.value / 100)).toFixed(2),
-          );
+          discountAmount = Number((totalBaseAmount * (discount.coupon.value / 100)).toFixed(2));
         } else {
-          discountAmount = parseInt(discount.coupon.value.toFixed(2)); // as we calculate the discount for one plan
-        }
+          discountAmount = Number(discount.coupon.value.toFixed(2));
+        }        
         finalAmount = totalBaseAmount - discountAmount;
 
         // Ensure final amount is not negative for GST filing plans
@@ -141,21 +139,24 @@ export class LeadController {
 
       return getSuccessResponse(
         {
-          basePrice: plan.data.price,
-          amount: totalBaseAmount,
-          monthlyPrice: plan.data.price,
+          basePrice: Number(plan.data.price.toFixed(2)),
+          amount: Number(totalBaseAmount.toFixed(2)),
+          monthlyPrice: Number(plan.data.price.toFixed(2)),
           numberOfMonths: monthsDiff,
-          totalBasePrice: totalBaseAmount,
+          totalBasePrice: Number(totalBaseAmount.toFixed(2)),
           coupon: couponDetails,
-          discountAmount,
-          priceAfterDiscount: finalAmount,
-          taxBreakdown: monthlyPriceBreakdown.taxBreakdown,
-          totalTaxAmount: monthlyPriceBreakdown.totalTaxAmount,
-          finalPrice: monthlyPriceBreakdown.finalPrice,
+          discountAmount:Number(discountAmount.toFixed(2)),
+          priceAfterDiscount: Number(finalAmount.toFixed(2)),
+          taxBreakdown:monthlyPriceBreakdown.taxBreakdown.map(tax => ({
+            ...tax,
+            amount: Number(tax.amount.toFixed(2))
+          })),
+          totalTaxAmount: Number(monthlyPriceBreakdown.totalTaxAmount.toFixed(2)),
+          finalPrice: Number(monthlyPriceBreakdown.finalPrice.toFixed(2)),
           currency: monthlyPriceBreakdown.currency,
-          amountShare: Math.floor(
+          amountShare: Number((
             monthlyPriceBreakdown.finalPrice / monthsDiff,
-          ),
+          ).toFixed(2)),
           priceType: plan.data.priceType,
           taxConfig: country.taxConfig?.filter((tax) => tax.isActive) || [],
         },
@@ -196,14 +197,17 @@ export class LeadController {
 
     return getSuccessResponse(
       {
-        basePrice: plan.data.price,
-        amount: plan.data.price,
+        basePrice: Number(plan.data.price.toFixed(2)),
+        amount: Number(plan.data.price.toFixed(2)),
         coupon: couponDetails,
-        discountAmount,
-        priceAfterDiscount,
-        taxBreakdown: finalPriceBreakdown.taxBreakdown,
-        totalTaxAmount: finalPriceBreakdown.totalTaxAmount,
-        finalPrice: finalPriceBreakdown.finalPrice,
+        discountAmount: Number(discountAmount.toFixed(2)),
+        priceAfterDiscount: Number(priceAfterDiscount.toFixed(2)),
+        taxBreakdown: finalPriceBreakdown.taxBreakdown.map(tax => ({
+      ...tax,
+      amount: Number(tax.amount.toFixed(2))
+    })),
+        totalTaxAmount: Number(finalPriceBreakdown.totalTaxAmount.toFixed(2)),
+        finalPrice: Number(finalPriceBreakdown.finalPrice.toFixed(2)),
         currency: finalPriceBreakdown.currency,
         priceType: plan.data.priceType,
         taxConfig: country.taxConfig?.filter((tax) => tax.isActive) || [],
