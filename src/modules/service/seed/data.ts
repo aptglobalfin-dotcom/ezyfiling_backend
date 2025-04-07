@@ -841,6 +841,7 @@ export const seedData = {
                 'Free Expert Consultation till closure of appeal proceedings',
               ],
               price: 44999,
+              ctaType: ctaType.BUYNOW,
               plans: [
                 {
                   name: PlanName.APPEAL_ITAT,
