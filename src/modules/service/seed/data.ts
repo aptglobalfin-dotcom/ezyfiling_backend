@@ -527,7 +527,7 @@ export const seedData = {
                 'Expert assisted TDS / TCS Return filing',
                 'Periodic reminder for TDS / TCS Payable and Return filing',
                 'Free Expert Consultation for Queries related to TDS / TCS Return filing ',
-                'TDS / TCS Certifications'
+                'TDS/TCS certificates will be made available in due course'
               ],
               price: 1999,
               ctaType: ctaType.BUYNOW,
