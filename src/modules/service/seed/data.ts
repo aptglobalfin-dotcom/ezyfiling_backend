@@ -1666,7 +1666,8 @@ export const seedData = {
           notes: [
             'User should provide Short Summary of Requirements',
             ' Callback or Chat will be arranged',
-            'Discussion with Expert Service required and Fees will be confirmed',
+            'Discussion with Expert ',
+            'Service required and Fees will be confirmed',
             ' Service Agreement entered between User and Expert for further execution',
           ],
         },
@@ -1686,7 +1687,8 @@ export const seedData = {
           notes: [
             'User should provide Short Summary of Requirements',
             'Callback or Chat will be arranged',
-            ' Discussion with Expert Service required and Fees will be confirmed',
+            ' Discussion with Expert ',
+            'Service required and Fees will be confirmed',
             'Service Agreement entered between User and Expert for further execution',
           ],
         },
