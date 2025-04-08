@@ -1596,8 +1596,10 @@ export class PaymentService {
         // For other states, the entire tax amount is IGST
         igst = totalTaxAmount;
       }
+     
 
       return {
+        _id: payment._id,
         GSTIN: payment.taxDetails?.taxNumber || 'N/A',
         ClientName: payment.userId?.fullName || 'N/A',
         InvoiceNo: payment.invoiceNo || 'N/A',
