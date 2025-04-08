@@ -1551,9 +1551,9 @@ export class PaymentService {
       query['taxDetails.taxNumber'] = getGSTPaymentsDto.gst;
     }
 
-    if (getGSTPaymentsDto.withTaxNumber) {
-      query['taxDetails.taxNumber'] = { $exists: true, $ne: null }; // Filter only records with tax number
-    }
+  
+    query['taxDetails.taxNumber'] = { $exists: true, $ne: null }; // Filter only records with tax number
+    
 
     const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
 
