@@ -15,11 +15,13 @@ export enum PaymentSort {
 }
 
 export class GetGSTPaymentsDto {
+  @IsOptional()
   @IsDateString()
-  startDate: string;
+  startDate?: string;
 
+  @IsOptional()
   @IsDateString()
-  endDate: string;
+  endDate?: string;
 
   @IsOptional()
   @IsString()

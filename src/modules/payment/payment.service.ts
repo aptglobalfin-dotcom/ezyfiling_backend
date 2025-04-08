@@ -1541,11 +1541,15 @@ export class PaymentService {
   async getGSTPayments(getGSTPaymentsDto: GetGSTPaymentsDto) {
     const query: any = {
       status: PaymentStatus.COMPLETED,
-      updatedAt: {
-        $gte: new Date(getGSTPaymentsDto.startDate),
-        $lte: new Date(getGSTPaymentsDto.endDate),
-      },
+     
     };
+
+    if (getGSTPaymentsDto.startDate && getGSTPaymentsDto.endDate) {
+      query.createdAt = {
+        $gte: getGSTPaymentsDto.startDate,
+        $lte: getGSTPaymentsDto.endDate,
+      };
+    }
 
     if (getGSTPaymentsDto.gst) {
       query['taxDetails.taxNumber'] = getGSTPaymentsDto.gst;
