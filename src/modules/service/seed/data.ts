@@ -522,7 +522,7 @@ export const seedData = {
               name: 'TDS/TCS Return Filing (per form)',
               description: 'TDS/TCS Return Filing (per form)',
               lumpsum: true,
-              notes: ['Standard Pricing for 100 Transaction'],
+              notes: ['The pricing will apply separately to each return type'],
               features: [
                 'Expert assisted TDS / TCS Return filing',
                 'Periodic reminder for TDS / TCS Payable and Return filing',
@@ -1311,7 +1311,7 @@ export const seedData = {
           priceType: PriceType.FIXED,
           features: [
             'Foreign Direct Investment',
-            'FDI Annual Filling',
+            'FDI Annual Filing',
             'Free Consulting for Filing',
           ],
           icon: 'fema-compliance-basic-icon.svg',
@@ -1735,6 +1735,7 @@ export const seedData = {
           descriptionOfCode: 'Accounting And Bookkeeping Services',
           planDuration: 3,
           priceType: PriceType.FIXED,
+          notes: ['The pricing is applicable on a per-month basis'],
           features: [
             'Suitable for Annual Turnover below Rs 10 Lacs',
             'Monthly 100 transactions',
@@ -1762,6 +1763,7 @@ export const seedData = {
           descriptionOfCode: 'Accounting And Bookkeeping Services',
           planDuration: 12,
           priceType: PriceType.FIXED,
+          notes: ['The pricing is applicable on a per-month basis'],
           features: [
             'Suitable for Annual Turnover below Rs 20 Lacs',
             'Monthly 500 Transactions',
@@ -1789,6 +1791,7 @@ export const seedData = {
           descriptionOfCode: 'Accounting And Bookkeeping Services',
           planDuration: 12,
           priceType: PriceType.FIXED,
+          notes: ['The pricing is applicable on a per-month basis'],
           features: [
             'Suitable for Annual Turnover below Rs 50 Lacs',
             'Monthly 1000 Transactions',
@@ -1805,6 +1808,7 @@ export const seedData = {
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
           requiredDocuments: [],
+          
         },
         {
           name: PlanName.SUPER_PREMIUM_PLAN,
@@ -1816,6 +1820,7 @@ export const seedData = {
           descriptionOfCode: 'Accounting And Bookkeeping Services',
           planDuration: 12,
           priceType: PriceType.FIXED,
+          notes: ['The pricing is applicable on a per-month basis'],
           features: [
             'Suitable for Annual Turnover below Rs 100 Lacs',
             'Monthly 1500 Transactions',
