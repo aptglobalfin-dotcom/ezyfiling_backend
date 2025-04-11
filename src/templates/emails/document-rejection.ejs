@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .container {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #4a54f1;
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+        .details {
+            background-color: #ffffff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .highlight {
+            color: #4a54f1;
+            font-weight: bold;
+        }
+        .footer {
+            /* text-align: center; */
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p>Dear <strong><%= name %></strong>,</p>
+        <p>The document <strong><%= documentName %></strong> you uploaded for <strong><%= serviceName %></strong> has been rejected due to <strong><%= reason %></strong>.</p>
+        <p>📌 <strong>Next Steps:</strong></p>
+        <ul>
+            <li>Please re-upload the correct document using the link below:</li>
+            <li><a href="<%= uploadLink %>">👉 Upload New Document</a></li>
+        </ul>
+        <p>For any assistance, contact our support team at <a href="mailto:support@ezyfiling.com">support@ezyfiling.com</a>.</p>
+        <div class="footer">
+            <p>Best Regards,<br>ezyfiling.com</p>
+        </div>
+    </div>
+</body>
+</html> 

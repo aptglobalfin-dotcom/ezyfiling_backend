@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { font-size: 18px; font-weight: bold; margin-bottom: 20px; }
+        .cta-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #4a54f1;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer { margin-top: 30px; font-size: 14px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p>Dear <strong><%= name %></strong>,</p>
+        <p>Welcome to ezyfiling.com! We're thrilled to have you on board.</p>
+        <p>Your account has been successfully created. You can now explore and avail a variety of services like <strong>Tax Filing</strong>, <strong>GST Registration</strong>, <strong>FEMA Compliance</strong>, <strong>ROC</strong>, <strong>Business Consultancy</strong>, and more.</p>
+        
+        <p><strong>Next Steps:</strong></p>
+        <ul>
+            <li>Complete your profile for a personalized experience</li>
+            <li>Explore the services we offer</li>
+            <li>Start your first service request today!</li>
+        </ul>
+
+        <a href="<%= loginLink %>" class="cta-button">📌 Login Now</a>
+
+        <p>Need help? Our support team is always here for you at <a href="mailto:<%= supportEmail %>"><%= supportEmail %></a>.</p>
+        
+        <div class="footer">
+            Best Regards,<br>
+            ezyfiling.com
+        </div>
+    </div>
+</body>
+</html> 

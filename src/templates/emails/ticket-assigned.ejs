@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { 
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .details {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            /* text-align: center; */
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p>Dear <%= assigneeName %>,</p>
+
+        <p>A new ticket <%= ticketId %> has been assigned to you.</p>
+
+        <div class="details">
+            <p>📌 Details:</p>
+            <p>✔ Service: <%= serviceName %></p>
+            <p>✔ User: <%= userName %></p>
+            <p>✔ Priority: <%= priority %></p>
+            <p>✔ Status: <%= status %></p>
+        </div>
+
+        <p>Check your admin panel for further actions: <a href="<%= adminPanelUrl %>">Click here</a></p>
+
+        <div class="footer">
+            <p>Best Regards,<br>ezyfiling.com</p>
+        </div>
+    </div>
+</body>
+</html>

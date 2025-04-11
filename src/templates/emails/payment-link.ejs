@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .container {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #4a54f1;
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+        .details {
+            background-color: #ffffff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .highlight {
+            color: #4a54f1;
+            font-weight: bold;
+        }
+        .footer {
+            /* text-align: center; */
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Payment Link for Your <%= serviceName %> Request <%= orderId %></h1>
+        </div>
+        <p>Dear <strong><%= name %></strong>,</p>
+        <p>A payment link has been generated for your <strong><%= serviceName %></strong> request.</p>
+        <div class="details">
+            <p>💰 <strong>Amount:</strong> ₹<%= amount %></p>
+            <p>📌 <strong>Ticket Link:</strong> <a href="<%= paymentLink %>"><%= paymentLink %></a></p>
+        </div>
+        <p>Please complete the payment to proceed further.</p>
+        <div class="footer">
+            <p>Best Regards,<br>ezyfiling.com</p>
+        </div>
+    </div>
+</body>
+</html> 
