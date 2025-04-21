@@ -104,6 +104,16 @@ export const seedData = {
               price: 999,
               questions: [
                 {
+                  questionId: QuestionId.FINANCIAL_YEAR,
+                  text: 'Choose the Financial Year',
+                  type: QuestionType.SINGLE_CHOICE,
+                  options: [
+                    '2024-2025',
+                    '2023-2024',
+                    '2022-2023',
+                  ],
+                },
+                {
                   questionId: QuestionId.RESIDENTIAL_STATUS,
                   text: 'Whether your Residential Status is RESIDENT during the financial year?',
                   type: QuestionType.SINGLE_CHOICE,

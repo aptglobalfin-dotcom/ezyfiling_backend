@@ -55,14 +55,14 @@ export class OrganizationUserService {
       if (!role) {
         throw new NotFoundException('Role not found');
       }
-
+      
       const designation = await this.designationModel.findById(
         createOrgUserDto.designationId,
       );
       if (!designation) {
         throw new NotFoundException('Designation not found');
       }
-
+      
       if (createOrgUserDto.reportingManagerId) {
         const manager = await this.orgUserModel.findById(
           createOrgUserDto.reportingManagerId,
@@ -71,7 +71,7 @@ export class OrganizationUserService {
           throw new NotFoundException('Reporting manager not found');
         }
       }
-
+      
       // Get service names if serviceIds are provided
       let serviceNames: string[] = [];
       if (createOrgUserDto.serviceIds?.length > 0) {
@@ -103,7 +103,7 @@ export class OrganizationUserService {
         password: hashedPassword,
         permissions: createOrgUserDto.permissions || [],
       });
-
+     
       // Update reporting manager's reporting team
       const reportingManager = await this.orgUserModel.findByIdAndUpdate(
         createOrgUserDto.reportingManagerId,
@@ -113,7 +113,7 @@ export class OrganizationUserService {
           },
         },
       );
-
+      
       if (createOrgUserDto.reportingTeamIds) {
         // Update reporting team's reporting manager
         await this.orgUserModel.updateMany(
@@ -143,6 +143,7 @@ export class OrganizationUserService {
           ),
         );
         // Send notification to reporting manager if exists
+        if (reportingManager && reportingManager.email){
         emailPromises.push(
           this.mailService.sendUserCreationNotification(
             reportingManager.email,
@@ -151,6 +152,7 @@ export class OrganizationUserService {
             roleName,
           ),
         );
+      }
       }
 
       // Send notification to reporting manager if exists
