@@ -12,6 +12,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { AttachmentService } from './attachment.service';
 import { Public } from '../../common/decorators/public.decorator';
 
+
 @Controller({
   path: 'attachments',
   version: '1',
