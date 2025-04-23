@@ -6,6 +6,8 @@ import {
   Min,
   IsEnum,
   IsBoolean,
+  IsArray,
+  IsMongoId,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 
@@ -22,6 +24,15 @@ export class GetGSTPaymentsDto {
   @IsOptional()
   @IsDateString()
   endDate?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => 
+    typeof value === 'string' ? value.split(',') : value
+  )
+  @IsArray()
+  @IsMongoId({ each: true })
+  countryIds?: string[];
+  
 
   @IsOptional()
   @IsString()
