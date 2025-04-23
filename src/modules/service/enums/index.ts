@@ -127,6 +127,7 @@ export enum QuestionType {
 }
 
 export enum QuestionId {
+  FINANCIAL_YEAR = 'FINANCIAL_YEAR',
   RESIDENTIAL_STATUS = 'Q1',
   INCOME_ABOVE_50L = 'Q2',
   INCOME_SOURCES = 'Q3',
