@@ -1553,31 +1553,49 @@ export class PaymentService {
 
     if (getGSTPaymentsDto.gst) {
       query['taxDetails.taxNumber'] = getGSTPaymentsDto.gst;
+
     }
-
   
-    query['taxDetails.taxNumber'] = { $exists: true, $ne: null }; // Filter only records with tax number
-    
-
     const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
 
     const sortOrder = getGSTPaymentsDto.sort === PaymentSort.LATEST ? -1 : 1;
 
-    const payments: any = await this.paymentModel
+    let payments: any = await this.paymentModel
       .find(query)
       .sort({ updatedAt: sortOrder })
       .skip(skip)
       .limit(getGSTPaymentsDto.limit)
       .populate({
         path: 'planId',
-        select: 'name sacCode',
+        select: 'name sacCode service',
+        populate: {
+          path: 'service',
+          select: 'name countries',
+          populate: {
+            path: 'countries',
+            select: '_id name code',
+          },
+        },
       })
       .populate({
         path: 'userId',
         select: 'fullName',
       })
       .lean();
+      if (getGSTPaymentsDto.countryIds && getGSTPaymentsDto.countryIds.length > 0) {
+        payments = payments.filter(payment => {
+        
+          // Check if the payment has service countries that match any of the requested countryIds
+          const serviceCountries = payment.planId?.service?.countries || [];
+          return serviceCountries.some(country => 
+            getGSTPaymentsDto.countryIds.includes(country._id.toString())
+          );
+        });
+      }
 
+
+
+    
     const total = await this.paymentModel.countDocuments(query);
 
     const formattedPayments = payments.map((payment) => {
@@ -1613,7 +1631,7 @@ export class PaymentService {
         sacCode: payment.planId?.sacCode || 'N/A',
       };
     });
-
+   
     return {
       payments: formattedPayments,
       total,
