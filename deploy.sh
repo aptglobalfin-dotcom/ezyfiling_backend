@@ -2,7 +2,7 @@
 
 set -x
 
-git checkout develop
+#git checkout develop
 
 git pull origin develop
 
