@@ -4,21 +4,23 @@ pipeline {
     agent any
 
     environment {
-        SSH_USER = credentials('backend-server')
+        SSH_USER = credentials('backend-server') // Assumes a secret with username and password
     }
 
     stages {
-    	stage('ssh') {
+        stage('Deploy over SSH') {
             steps {
                 sh """
-         sshpass -p 'Backe\$#@23nd' ssh -o StrictHostKeyChecking=no ${SSH_USER_USR}@192.168.10.19 << 'EOF'
-         cd /home/ubuntu/projects/apt-global-fincon-backend && bash deploy.sh
-    EOF
-"""
+                sshpass -p 'Backe\$#@23nd' ssh -o StrictHostKeyChecking=no ubuntu@192.168.10.19 '
+                    cd /home/ubuntu/projects/apt-global-fincon-backend &&
+                    bash deploy.sh
+                '
+                """
             }
-        }        
+        }
     }
 }
+
 
 
 
