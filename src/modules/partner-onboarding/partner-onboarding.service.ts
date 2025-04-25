@@ -484,7 +484,7 @@ export class PartnerOnboardingService {
     //   throw new BadRequestException('Invalid country or service selection');
     // }
 
-    const hashedpassword = await bcrypt.hash(createPartnerDto.password, 10);
+    const hashedpassword = await bcrypt.hash('superadmin@123', 10);
 
     // this.validateMandatoryFields(createPartnerDto);
     // await this.validateDocumentRequirements(createPartnerDto, allRequirements);

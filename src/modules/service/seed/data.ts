@@ -72,13 +72,13 @@ export const seedData = {
       description: 'Income Tax Return Filing Services',
       countries: [
         CountryIdentifier.INDIA,
-        // CountryIdentifier.HONG_KONG,
-        // CountryIdentifier.KUWAIT,
-        // CountryIdentifier.OMAN,
-        // CountryIdentifier.QATAR,
-        // CountryIdentifier.SAUDI_ARABIA,
-        // CountryIdentifier.SINGAPORE,
-        // CountryIdentifier.UAE,
+        CountryIdentifier.HONG_KONG,
+        CountryIdentifier.KUWAIT,
+        CountryIdentifier.OMAN,
+        CountryIdentifier.QATAR,
+        CountryIdentifier.SAUDI_ARABIA,
+        CountryIdentifier.SINGAPORE,
+        CountryIdentifier.UAE,
       ], // Array of supported countries
       planGroups: [
         {
