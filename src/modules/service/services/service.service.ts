@@ -19,7 +19,7 @@ import {
   AnswerOption,
   ctaType,
 } from '../enums';
-import { countryTaxConfig, seedData } from '../seed/data';
+import { countries, countryTaxConfig, seedData } from '../seed/data';
 import { Question } from '../schemas/question.schema';
 // import { IPlanGroupResponse } from './interfaces/service.interface';
 import { IServiceResponse } from '../interfaces/service.interface';
@@ -230,6 +230,8 @@ export class ServicePlanService {
   }
 
   async seedData() {
+    // Seed countries first
+    await this.seedCountries();
     for (const serviceData of seedData?.services || []) {
       // Find or create countries first
       const countryIds = await Promise.all(
@@ -345,6 +347,24 @@ export class ServicePlanService {
         plans: await this.planModel.countDocuments(),
       },
     };
+  }
+
+  async seedCountries() {
+    for (const country of countries) {
+      const countryTax = countryTaxConfig[country] || { taxConfig: [] };
+      await this.countryModel.findOneAndUpdate(
+        { identifier: country },
+        {
+          identifier: country,
+          name: CountryName[country],
+          code: CountryCode[country],
+          isActive: true,
+          taxConfig: countryTax.taxConfig,
+          sequenceNo: CountrySequence[country],
+        },
+        { upsert: true, new: true },
+      );
+    }
   }
 
   private async processQuestions(questions: any[], planGroupId: string) {

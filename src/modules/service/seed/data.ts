@@ -65,21 +65,22 @@ export const countryTaxConfig = {
   },
 };
 
+export const countries = [
+  CountryIdentifier.INDIA,
+  CountryIdentifier.KUWAIT,
+  CountryIdentifier.OMAN,
+  CountryIdentifier.QATAR,
+  CountryIdentifier.SAUDI_ARABIA,
+  CountryIdentifier.SINGAPORE,
+  CountryIdentifier.UAE,
+];
+
 export const seedData = {
   services: [
     {
       name: ServiceType.ITR_SERVICE,
       description: 'Income Tax Return Filing Services',
-      countries: [
-        CountryIdentifier.INDIA,
-        CountryIdentifier.HONG_KONG,
-        CountryIdentifier.KUWAIT,
-        CountryIdentifier.OMAN,
-        CountryIdentifier.QATAR,
-        CountryIdentifier.SAUDI_ARABIA,
-        CountryIdentifier.SINGAPORE,
-        CountryIdentifier.UAE,
-      ], // Array of supported countries
+      countries: [CountryIdentifier.INDIA], // Array of supported countries
       planGroups: [
         {
           type: PlanGroupType.ITR_FILING,
@@ -107,11 +108,7 @@ export const seedData = {
                   questionId: QuestionId.FINANCIAL_YEAR,
                   text: 'Choose the Financial Year',
                   type: QuestionType.SINGLE_CHOICE,
-                  options: [
-                    '2024-2025',
-                    '2023-2024',
-                    '2022-2023',
-                  ],
+                  options: ['2024-2025', '2023-2024', '2022-2023'],
                 },
                 {
                   questionId: QuestionId.RESIDENTIAL_STATUS,
@@ -537,7 +534,7 @@ export const seedData = {
                 'Expert assisted TDS / TCS Return filing',
                 'Periodic reminder for TDS / TCS Payable and Return filing',
                 'Free Expert Consultation for Queries related to TDS / TCS Return filing ',
-                'TDS/TCS certificates will be made available in due course'
+                'TDS/TCS certificates will be made available in due course',
               ],
               price: 1999,
               ctaType: ctaType.BUYNOW,
@@ -1818,7 +1815,6 @@ export const seedData = {
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
           requiredDocuments: [],
-          
         },
         {
           name: PlanName.SUPER_PREMIUM_PLAN,

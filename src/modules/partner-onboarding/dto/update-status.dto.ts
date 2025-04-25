@@ -1,4 +1,11 @@
-import { IsNotEmpty, IsString, IsIn, ValidateIf, IsOptional, IsNumber } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsIn,
+  ValidateIf,
+  IsOptional,
+  IsNumber,
+} from 'class-validator';
 
 export class UpdateStatusDto {
   @IsNotEmpty()
@@ -14,8 +21,12 @@ export class UpdateStatusDto {
   @IsNumber()
   @IsOptional()
   hourlyRate: number;
-  
+
   @IsNumber()
   @IsOptional()
   percentageShare: number;
+
+  @IsString()
+  @IsNotEmpty()
+  reportingMangerId: string;
 }

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -381,33 +377,33 @@ export class PartnerOnboardingService {
 
   async findById(id: string) {
     const partner = await this.partnerModel
-    .findById(id)
-    .populate({
-      path: 'panCardAttachmentId',
-      model: 'Attachment',
-      select: 'fileName fileUrl mimeType size'
-    })
-    .populate({
-      path: 'aadharCardAttachmentId',
-      model: 'Attachment',
-      select: 'fileName fileUrl mimeType size'
-    })
-    .populate({
-      path: 'legal.companyOrPersonalProfileAttachmentId',
-      model: 'Attachment',
-      select: 'fileName fileUrl mimeType size'
-    })
-    .populate({
-      path: 'gstDetails.gstAttachmentId',
-      model: 'Attachment',
-      select: 'fileName fileUrl mimeType size'
-    })
-    .populate({
-      path: 'paymentDetails.cancelChequeAttachmentId',
-      model: 'Attachment',
-      select: 'fileName fileUrl mimeType size'
-    })
-    .exec();
+      .findById(id)
+      .populate({
+        path: 'panCardAttachmentId',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .populate({
+        path: 'aadharCardAttachmentId',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .populate({
+        path: 'legal.companyOrPersonalProfileAttachmentId',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .populate({
+        path: 'gstDetails.gstAttachmentId',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .populate({
+        path: 'paymentDetails.cancelChequeAttachmentId',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .exec();
     if (!partner) {
       throw new NotFoundException('Partner not found');
     }
@@ -420,9 +416,9 @@ export class PartnerOnboardingService {
       throw new NotFoundException('Partner not found');
     }
     partner.status = updateStatusDto.status;
-    partner.comments = updateStatusDto.comments; 
-    partner.percentageShare= updateStatusDto?.percentageShare;
-    partner.hourlyRate= updateStatusDto?.hourlyRate;
+    partner.comments = updateStatusDto.comments;
+    partner.percentageShare = updateStatusDto?.percentageShare;
+    partner.hourlyRate = updateStatusDto?.hourlyRate;
     await partner.save();
     if (
       updateStatusDto.status === PartnerStatus.REJECTED ||
@@ -465,6 +461,7 @@ export class PartnerOnboardingService {
           hourlyRate: partner.hourlyRate,
           percentageShare: partner.percentageShare,
           isActive: true,
+          reportingManagerId: updateStatusDto.reportingMangerId,
         };
 
         await this.orgUserService.createUser(createOrgUserDto);
@@ -640,30 +637,27 @@ export class PartnerOnboardingService {
         .populate({
           path: 'panCardAttachmentId',
           model: 'Attachment',
-          select: 'fileName fileUrl mimeType size'
-         })
+          select: 'fileName fileUrl mimeType size',
+        })
         .populate({
           path: 'aadharCardAttachmentId',
           model: 'Attachment',
-          select: 'fileName fileUrl mimeType size'
+          select: 'fileName fileUrl mimeType size',
         })
         .populate({
           path: 'legal.companyOrPersonalProfileAttachmentId',
           model: 'Attachment',
-          select: 'fileName fileUrl mimeType size'
-      
+          select: 'fileName fileUrl mimeType size',
         })
         .populate({
           path: 'gstDetails.gstAttachmentId',
           model: 'Attachment',
-          select: 'fileName fileUrl mimeType size'
-
+          select: 'fileName fileUrl mimeType size',
         })
         .populate({
           path: 'paymentDetails.cancelChequeAttachmentId',
           model: 'Attachment',
-          select: 'fileName fileUrl mimeType size'
-      
+          select: 'fileName fileUrl mimeType size',
         })
         .sort({ createdAt: orderBy })
         .skip(skip)
