@@ -3,13 +3,19 @@
 pipeline {
     agent any
 
+    environment {
+        SSH_USER = credentials('backend-server')
+    }
+
     stages {
-    	stage('Build & Deploy') {
+    	stage('ssh') {
             steps {
-                sh """sudo -u ubuntu bash -c 'cd /home/ubuntu/projects/apt-global-fincon-backend && bash deploy.sh'
+                sh """sshpass -p 'Backe$#@23nd' ssh -o StrictHostKeyChecking=no ${SSH_USER_USR}@192.168.10.19  << 'EOF'
+                    cd /home/ubuntu/projects/apt-global-fincon-backend
+                    bash deploy.sh
                 """
             }
-        } 
+        }        
     }
 }
 
