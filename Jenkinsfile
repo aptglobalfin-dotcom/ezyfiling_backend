@@ -6,7 +6,7 @@ pipeline {
     stages {
     	stage('Build & Deploy') {
             steps {
-                sh """sudo -u ubuntu bash -c 'cd /projects/apt-global-fincon-backend && bash deploy.sh'
+                sh """sudo -u ubuntu bash -c 'cd /home/ubuntu/projects/apt-global-fincon-backend && bash deploy.sh'
                 """
             }
         } 
