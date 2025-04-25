@@ -10,10 +10,12 @@ pipeline {
     stages {
     	stage('ssh') {
             steps {
-                sh """sshpass -p 'Backe$#@23nd' ssh -o StrictHostKeyChecking=no ${SSH_USER_USR}@192.168.10.19  << 'EOF'
-                    cd /home/ubuntu/projects/apt-global-fincon-backend
-                    bash deploy.sh
-                """
+                sh """
+    sshpass -p 'Backe\$#@23nd' ssh -o StrictHostKeyChecking=no ${SSH_USER_USR}@192.168.10.19 << 'EOF'
+        cd /home/ubuntu/projects/apt-global-fincon-backend
+        bash deploy.sh
+    EOF
+"""
             }
         }        
     }
