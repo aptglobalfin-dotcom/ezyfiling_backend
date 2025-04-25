@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types, PipelineStage, model } from 'mongoose';
+import { Model, Types, PipelineStage, ClientSession } from 'mongoose';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Razorpay = require('razorpay');
 import * as crypto from 'crypto';
@@ -24,7 +24,13 @@ import { CouponService } from '../service/services/coupon.service';
 import { PlanName } from '../service/enums';
 import { QuestionAnswerDto } from '../lead/dto/create-lead.dto';
 import { PaymentAssignment } from './schemas/payment-assignment.schema';
-import { LeadTimelineAction, UserType } from '../lead/enums';
+import {
+  LeadTimelineAction,
+  LeadType,
+  WipLeadStatus,
+  NewLeadStatus,
+  UserType,
+} from '../lead/enums';
 import { GeneratePaymentDto } from './dto/generate-payment.dto';
 import { PaymentSort, PaymentStatus } from './enums';
 import { ILeadResponseWrapper } from '../../common/interfaces/lead-response.interface';
@@ -46,6 +52,7 @@ import { IPayment } from './interfaces/payment.interface';
 import { GetGSTPaymentsDto } from './dto/get-gst-payments.dto';
 import moment from 'moment-timezone';
 import ct from 'countries-and-timezones';
+import { Lead } from '../lead/schemas/lead.schema';
 
 @Injectable()
 export class PaymentService {
@@ -57,6 +64,7 @@ export class PaymentService {
 
   constructor(
     @InjectModel(Payment.name) private paymentModel: Model<Payment>,
+    @InjectModel(Lead.name) private leadModel: Model<Lead>,
     @InjectModel(PaymentAssignment.name)
     private paymentAssignmentModel: Model<PaymentAssignment>,
     private configService: ConfigService,
@@ -589,8 +597,9 @@ export class PaymentService {
         updatedPayment.invoiceNo = await this.generateInvoiceNumber(
           updatedPayment as any,
         );
-        const countryCode = updatedPayment.planId.service?.countries?.[0]?.code || 'XX';
-        const countryOffset=this.getUTCOffsetFromCountryCode(countryCode);
+        const countryCode =
+          updatedPayment.planId.service?.countries?.[0]?.code || 'XX';
+        const countryOffset = this.getUTCOffsetFromCountryCode(countryCode);
         // Get the current UTC time
         const now = new Date();
 
@@ -607,14 +616,13 @@ export class PaymentService {
 
         setImmediate(() => this.generateAndUploadInvoice(updatedPayment));
       }
-      
 
       return { verified: true, payment: updatedPayment };
     } catch (error) {
       console.log('error :>> ', error);
       throw new BadRequestException(error.message);
     }
-  } 
+  }
   getUTCOffsetFromCountryCode(countryCode: string) {
     const country = ct.getCountry(countryCode.toUpperCase());
     if (!country || !country.timezones.length) {
@@ -628,7 +636,6 @@ export class PaymentService {
       offset: moment.tz(firstTimeZone).utcOffset(), // Offset in minutes
     };
   }
-
 
   private async generateAndUploadInvoice(
     payment: IPayment,
@@ -872,6 +879,29 @@ export class PaymentService {
     } finally {
       session.endSession();
     }
+  }
+
+  async createPaymentAssignment(
+    paymentId: Types.ObjectId | null,
+    generatePaymentDto: GeneratePaymentDto,
+    session: ClientSession,
+  ) {
+    return this.paymentAssignmentModel.create(
+      [
+        {
+          paymentId: paymentId || null,
+          assigneeId: generatePaymentDto.assigneeId
+            ? new Types.ObjectId(generatePaymentDto.assigneeId)
+            : null,
+          amount: generatePaymentDto.amount || null,
+          hourlyRate: generatePaymentDto.hourlyRate,
+          percentageShare: generatePaymentDto.percentageShare,
+          comment: generatePaymentDto.comment,
+          lead: new Types.ObjectId(generatePaymentDto.leadId),
+        },
+      ],
+      { session },
+    );
   }
 
   async updatePaymentStatus(verifyPaymentDto: VerifyPaymentDto) {
@@ -1245,27 +1275,36 @@ export class PaymentService {
     const overallSummary = {
       totalRevenue: filledRevenueData.reduce(
         (sum, period) => sum + period.totalRevenue,
-        0
+        0,
       ),
       totalTransactions: filledRevenueData.reduce(
-        (sum, period) => sum + period.services.reduce(
-          (serviceSum, service) => serviceSum + service.count, 
-          0
-        ),
-        0
+        (sum, period) =>
+          sum +
+          period.services.reduce(
+            (serviceSum, service) => serviceSum + service.count,
+            0,
+          ),
+        0,
       ),
-      avgRevenue: filledRevenueData.reduce(
-        (sum, period) => sum + period.totalRevenue,
-        0
-      ) / Math.max(filledRevenueData.reduce(
-        (sum, period) => sum + period.services.reduce(
-          (serviceSum, service) => serviceSum + service.count, 
-          0
+      avgRevenue:
+        filledRevenueData.reduce(
+          (sum, period) => sum + period.totalRevenue,
+          0,
+        ) /
+        Math.max(
+          filledRevenueData.reduce(
+            (sum, period) =>
+              sum +
+              period.services.reduce(
+                (serviceSum, service) => serviceSum + service.count,
+                0,
+              ),
+            0,
+          ),
+          1,
         ),
-        0
-      ), 1)
     };
-    
+
     return {
       revenue: filledRevenueData,
       serviceSummary,
@@ -1527,31 +1566,37 @@ export class PaymentService {
     // Get country code from the country document
     const countryCode = payment.planId.service?.countries?.[0]?.code || 'XX';
 
-     // Get financial year start and end dates
-  const currentYear = date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;
-  const startOfFinancialYear = new Date(currentYear, 3, 1, 0, 0, 0, 0); // April 1st
-  const endOfFinancialYear = new Date(currentYear + 1, 2, 31, 23, 59, 59, 999); // March 31st
+    // Get financial year start and end dates
+    const currentYear =
+      date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;
+    const startOfFinancialYear = new Date(currentYear, 3, 1, 0, 0, 0, 0); // April 1st
+    const endOfFinancialYear = new Date(
+      currentYear + 1,
+      2,
+      31,
+      23,
+      59,
+      59,
+      999,
+    ); // March 31st
 
-   // Count completed payments for current financial year
-   const completedPaymentsCount = await this.paymentModel.countDocuments({
-    status: PaymentStatus.COMPLETED,
-    createdAt: {
-      $gte: startOfFinancialYear,
-      $lte: endOfFinancialYear
-    }
-  });
+    // Count completed payments for current financial year
+    const completedPaymentsCount = await this.paymentModel.countDocuments({
+      status: PaymentStatus.COMPLETED,
+      createdAt: {
+        $gte: startOfFinancialYear,
+        $lte: endOfFinancialYear,
+      },
+    });
 
-    const sequenceNumber = completedPaymentsCount + 1 ;
+    const sequenceNumber = completedPaymentsCount + 1;
     const inv = `${countryCode}${year}${month}${day}${sequenceNumber}`;
     return inv;
   };
 
-  
-
   async getGSTPayments(getGSTPaymentsDto: GetGSTPaymentsDto) {
     const query: any = {
       status: PaymentStatus.COMPLETED,
-     
     };
 
     if (getGSTPaymentsDto.startDate && getGSTPaymentsDto.endDate) {
@@ -1563,10 +1608,7 @@ export class PaymentService {
 
     if (getGSTPaymentsDto.gst) {
       query['taxDetails.taxNumber'] = getGSTPaymentsDto.gst;
-
     }
-  
-   
 
     const sortOrder = getGSTPaymentsDto.sort === PaymentSort.LATEST ? -1 : 1;
 
@@ -1591,26 +1633,26 @@ export class PaymentService {
       })
       .lean();
 
-      let filteredPayments = payments;
+    let filteredPayments = payments;
 
-
-      
-      if (getGSTPaymentsDto.countryIds && getGSTPaymentsDto.countryIds.length > 0) {
-        filteredPayments = payments.filter(payment => {
-        
-          // Check if the payment has service countries that match any of the requested countryIds
-          const serviceCountries = payment.planId?.service?.countries || [];
-          return serviceCountries.some(country => 
-            getGSTPaymentsDto.countryIds.includes(country._id.toString())
-          );
-        });
-      }
-      const total = filteredPayments.length
-      const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
-      const paginatedPayments = filteredPayments.slice(skip, skip + getGSTPaymentsDto.limit);
-
-
-
+    if (
+      getGSTPaymentsDto.countryIds &&
+      getGSTPaymentsDto.countryIds.length > 0
+    ) {
+      filteredPayments = payments.filter((payment) => {
+        // Check if the payment has service countries that match any of the requested countryIds
+        const serviceCountries = payment.planId?.service?.countries || [];
+        return serviceCountries.some((country) =>
+          getGSTPaymentsDto.countryIds.includes(country._id.toString()),
+        );
+      });
+    }
+    const total = filteredPayments.length;
+    const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
+    const paginatedPayments = filteredPayments.slice(
+      skip,
+      skip + getGSTPaymentsDto.limit,
+    );
 
     const formattedPayments = paginatedPayments.map((payment) => {
       const isMaharashtra = payment.taxDetails?.taxNumber?.startsWith('27');
@@ -1628,7 +1670,6 @@ export class PaymentService {
         // For other states, the entire tax amount is IGST
         igst = totalTaxAmount;
       }
-     
 
       return {
         _id: payment._id,
@@ -1645,12 +1686,51 @@ export class PaymentService {
         sacCode: payment.planId?.sacCode || 'N/A',
       };
     });
-   
+
     return {
       payments: formattedPayments,
       total,
       page: getGSTPaymentsDto.page,
       limit: getGSTPaymentsDto.limit,
     };
+  }
+
+  async getPaymentsByLeadStatusAndType(data: {
+    leadIds: string[];
+    paymentStatus: PaymentStatus;
+    leadType?: LeadType;
+    leadStatus?: NewLeadStatus | WipLeadStatus;
+    startDate?: Date;
+    endDate?: Date;
+  }) {
+    const leadFilter: any = {
+      _id: { $in: data.leadIds.map((id) => new Types.ObjectId(id)) },
+    };
+
+    if (data.leadStatus) {
+      leadFilter.status = data.leadStatus;
+    }
+
+    if (data.leadType) {
+      leadFilter.type = data.leadType;
+    }
+
+    const leads = await this.leadModel.find(leadFilter).select('_id').lean();
+    const leadIds = leads.map((lead) => lead._id);
+
+    const paymentFilter: any = {
+      lead: { $in: leadIds },
+      status: data.paymentStatus,
+    };
+
+    // Add date range filter if both start and end dates are provided
+    if (data.startDate && data.endDate) {
+      paymentFilter.closedAt = {
+        $gte: new Date(data.startDate),
+        $lte: new Date(data.endDate),
+      };
+    }
+
+    return this.paymentModel.find(paymentFilter);
   }
 }

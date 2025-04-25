@@ -461,7 +461,7 @@ export class PartnerOnboardingService {
           hourlyRate: partner.hourlyRate,
           percentageShare: partner.percentageShare,
           isActive: true,
-          reportingManagerId: updateStatusDto.reportingMangerId,
+          reportingManagerId: updateStatusDto.reportingManagerId,
         };
 
         await this.orgUserService.createUser(createOrgUserDto);

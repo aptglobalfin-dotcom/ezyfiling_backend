@@ -1,4 +1,4 @@
-import { IsMongoId, IsOptional, IsString } from 'class-validator';
+import { IsMongoId, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class ReassignLeadDto {
   @IsMongoId()
@@ -7,4 +7,8 @@ export class ReassignLeadDto {
   @IsString()
   @IsOptional()
   comment?: string;
+
+  @IsOptional()
+  @IsNumber()
+  percentageShare?: number;
 }

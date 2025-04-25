@@ -28,5 +28,5 @@ export class UpdateStatusDto {
 
   @IsString()
   @IsNotEmpty()
-  reportingMangerId: string;
+  reportingManagerId: string;
 }

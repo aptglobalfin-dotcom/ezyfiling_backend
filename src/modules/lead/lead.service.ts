@@ -76,7 +76,7 @@ export class LeadService {
     @Inject(forwardRef(() => MailService))
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
-    private readonly chatGateway: ChatGateway, 
+    private readonly chatGateway: ChatGateway,
   ) {}
 
   private async generateLeadNo(
@@ -893,57 +893,86 @@ export class LeadService {
   }
 
   async reassignLead(leadId: string, reassignDto: ReassignLeadDto) {
-    const lead: any = await this.leadModel
-      .findById(leadId)
-      .populate('assignedTo', 'name email')
-      .populate('createdBy', 'fullName')
-      .populate('plan', 'name')
-      .exec();
+    const session = await this.leadModel.startSession();
+    session.startTransaction();
 
-    if (!lead) {
-      throw new NotFoundException('Lead not found');
-    }
+    try {
+      const lead: any = await this.leadModel
+        .findById(leadId)
+        .populate('assignedTo', 'name email')
+        .populate('createdBy', 'fullName')
+        .populate('plan', 'name')
+        .session(session)
+        .exec();
 
-    const previousAssignee = lead.assignedTo;
-    lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
-    await lead.save();
-
-    // Get new assignee details
-    const newAssignee = await this.orgUserService.getUserById(
-      reassignDto.newAssigneeId,
-    );
-
-    // Send email notification
-    if (newAssignee?.data?.email) {
-      try {
-        this.mailService.sendLeadReassignmentEmail(
-          newAssignee?.data?.email,
-          newAssignee?.data?.name,
-          lead.leadNo,
-          formatPlanName(lead.plan?.name) || 'Service',
-          lead.createdBy?.fullName || 'User',
-          formatPlanName(lead.status),
-          this.configService.get<string>('appAdminUrl'),
-        );
-      } catch (error) {
-        console.error('Failed to send lead reassignment email:', error);
+      if (!lead) {
+        throw new NotFoundException('Lead not found');
       }
+
+      const previousAssignee = lead.assignedTo;
+      lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
+      await lead.save({ session });
+
+      // Get new assignee details
+      const newAssignee = await this.orgUserService.getUserById(
+        reassignDto.newAssigneeId,
+      );
+
+      if (reassignDto.percentageShare) {
+        await this.paymentService.createPaymentAssignment(
+          null,
+          {
+            assigneeId: reassignDto.newAssigneeId,
+            percentageShare: reassignDto.percentageShare,
+            leadId: leadId,
+            amount: null,
+          },
+          session,
+        );
+      }
+
+      // Send email notification
+      if (newAssignee?.data?.email) {
+        try {
+          this.mailService.sendLeadReassignmentEmail(
+            newAssignee?.data?.email,
+            newAssignee?.data?.name,
+            lead.leadNo,
+            formatPlanName(lead.plan?.name) || 'Service',
+            lead.createdBy?.fullName || 'User',
+            formatPlanName(lead.status),
+            this.configService.get<string>('appAdminUrl'),
+          );
+        } catch (error) {
+          console.error('Failed to send lead reassignment email:', error);
+        }
+      }
+
+      await this.createTimelineEntry(
+        {
+          lead: lead.id,
+          leadType: lead.type,
+          action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+          performedBy: previousAssignee,
+          performedByType: UserType.ORGANIZATION_USER,
+          metadata: {
+            previousAssignee,
+            newAssignee: reassignDto.newAssigneeId,
+            comment: reassignDto.comment,
+          },
+        },
+        session,
+      );
+
+      await session.commitTransaction();
+      session.endSession();
+
+      return this.getLeadById(leadId);
+    } catch (error) {
+      await session.abortTransaction();
+      session.endSession();
+      throw error;
     }
-
-    await this.createTimelineEntry({
-      lead: lead.id,
-      leadType: lead.type,
-      action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
-      performedBy: previousAssignee,
-      performedByType: UserType.ORGANIZATION_USER,
-      metadata: {
-        previousAssignee,
-        newAssignee: reassignDto.newAssigneeId,
-        comment: reassignDto.comment,
-      },
-    });
-
-    return this.getLeadById(leadId);
   }
 
   async addChatMessage(
@@ -1127,8 +1156,8 @@ export class LeadService {
       matchStage.type = filters.leadType;
     }
 
-     // Handle teamId filter
-     if (filters.teamId) {
+    // Handle teamId filter
+    if (filters.teamId) {
       const teamMemberIds = await this.orgUserService.getAllReportingTeamIds(
         filters.teamId,
       );
@@ -1402,7 +1431,14 @@ export class LeadService {
     );
   }
 
-  async getLeadPaymentSummary(leadId?: string, partnerId?: string) {
+  async getLeadPaymentSummary(
+    leadId?: string,
+    partnerId?: string,
+    leadType?: LeadType,
+    leadStatus?: WipLeadStatus | NewLeadStatus,
+    startDate?: Date,
+    endDate?: Date,
+  ) {
     try {
       let timelineEntries = [];
       let payments = [];
@@ -1433,9 +1469,13 @@ export class LeadService {
       }
 
       // Fetch all payments for the relevant leads
-      payments = await this.paymentService.getPaymentsByLeadIdsAndStatus({
+      payments = await this.paymentService.getPaymentsByLeadStatusAndType({
         leadIds,
         paymentStatus: PaymentStatus.COMPLETED,
+        leadType,
+        leadStatus,
+        startDate,
+        endDate,
       });
 
       // Group payments by lead
