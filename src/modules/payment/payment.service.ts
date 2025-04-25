@@ -1566,15 +1566,13 @@ export class PaymentService {
 
     }
   
-    const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
+   
 
     const sortOrder = getGSTPaymentsDto.sort === PaymentSort.LATEST ? -1 : 1;
 
     let payments: any = await this.paymentModel
       .find(query)
       .sort({ updatedAt: sortOrder })
-      .skip(skip)
-      .limit(getGSTPaymentsDto.limit)
       .populate({
         path: 'planId',
         select: 'name sacCode service',
@@ -1592,8 +1590,13 @@ export class PaymentService {
         select: 'fullName',
       })
       .lean();
+
+      let filteredPayments = payments;
+
+
+      
       if (getGSTPaymentsDto.countryIds && getGSTPaymentsDto.countryIds.length > 0) {
-        payments = payments.filter(payment => {
+        filteredPayments = payments.filter(payment => {
         
           // Check if the payment has service countries that match any of the requested countryIds
           const serviceCountries = payment.planId?.service?.countries || [];
@@ -1602,13 +1605,14 @@ export class PaymentService {
           );
         });
       }
+      const total = filteredPayments.length
+      const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
+      const paginatedPayments = filteredPayments.slice(skip, skip + getGSTPaymentsDto.limit);
 
 
 
-    
-    const total = await this.paymentModel.countDocuments(query);
 
-    const formattedPayments = payments.map((payment) => {
+    const formattedPayments = paginatedPayments.map((payment) => {
       const isMaharashtra = payment.taxDetails?.taxNumber?.startsWith('27');
       const totalTaxAmount = payment.totalTaxAmount || 0;
 
