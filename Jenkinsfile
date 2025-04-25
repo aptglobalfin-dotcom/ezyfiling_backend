@@ -1,3 +1,19 @@
+// Here is the pipeline script without using the GCP credentails 
+
+pipeline {
+    agent any
+
+    stages {
+    	stage('Build & Deploy') {
+            steps {
+                sh """sudo -u ubuntu bash -c 'cd /projects/apt-global-fincon-backend && bash deploy.sh'
+                """
+            }
+        } 
+
+
+
+
 // pipeline {
 //     agent any
 //     environment {
@@ -64,18 +80,7 @@
 // }
 
 
-// Here is the pipeline script without using the GCP credentails 
 
-pipeline {
-    agent any
-
-    stages {
-    	stage('Build & Deploy') {
-            steps {
-                sh """sudo -u ubuntu bash -c 'cd /projects/apt-global-fincon-backend && bash deploy.sh'
-                """
-            }
-        } 
         
     }
 }
