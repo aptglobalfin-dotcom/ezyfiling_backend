@@ -116,4 +116,8 @@ export class GetOrgUsersQueryDto {
   @IsOptional()
   @IsString()
   state?: string;
+
+  @IsOptional()
+  @IsMongoId()
+  teamId?: string;
 }

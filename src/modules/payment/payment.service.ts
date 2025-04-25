@@ -1243,19 +1243,29 @@ export class PaymentService {
     );
 
     const overallSummary = {
-      totalRevenue: serviceSummary.reduce(
-        (sum, service) => sum + service.totalRevenue,
-        0,
+      totalRevenue: filledRevenueData.reduce(
+        (sum, period) => sum + period.totalRevenue,
+        0
       ),
-      totalTransactions: serviceSummary.reduce(
-        (sum, service) => sum + service.totalTransactions,
-        0,
+      totalTransactions: filledRevenueData.reduce(
+        (sum, period) => sum + period.services.reduce(
+          (serviceSum, service) => serviceSum + service.count, 
+          0
+        ),
+        0
       ),
-      avgRevenue:
-        serviceSummary.reduce((sum, service) => sum + service.avgRevenue, 0) /
-        (serviceSummary.length || 1),
+      avgRevenue: filledRevenueData.reduce(
+        (sum, period) => sum + period.totalRevenue,
+        0
+      ) / Math.max(filledRevenueData.reduce(
+        (sum, period) => sum + period.services.reduce(
+          (serviceSum, service) => serviceSum + service.count, 
+          0
+        ),
+        0
+      ), 1)
     };
-
+    
     return {
       revenue: filledRevenueData,
       serviceSummary,

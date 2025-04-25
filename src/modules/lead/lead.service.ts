@@ -1110,6 +1110,27 @@ export class LeadService {
       matchStage.type = filters.leadType;
     }
 
+     // Handle teamId filter
+     if (filters.teamId) {
+      const teamMemberIds = await this.orgUserService.getAllReportingTeamIds(
+        filters.teamId,
+      );
+      if (teamMemberIds.length > 0) {
+        teamMemberIds.push(new Types.ObjectId(filters.teamId));
+        // If assigneeIds already exists, merge with team member IDs
+        if (filters.assigneeIds?.length) {
+          filters.assigneeIds = [
+            ...new Set([
+              ...filters.assigneeIds,
+              ...teamMemberIds.map((id) => id.toString()),
+            ]),
+          ];
+        } else {
+          filters.assigneeIds = teamMemberIds.map((id) => id.toString());
+        }
+      }
+    }
+
     if (filters.assigneeIds?.length) {
       matchStage.assignedTo = {
         $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
