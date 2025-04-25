@@ -54,6 +54,7 @@ import { MailService } from '../../services/mail/mail.service';
 import { ConfigService } from '@nestjs/config';
 import { TicketStatus } from '../../common/enums/ticket.enum';
 import { formatPlanName } from '../../utils/format/format.plan.name';
+import { ChatGateway } from '../../services/socket/chat.gateway';
 @Injectable()
 export class LeadService {
   private readonly logger: Logger = new Logger(LeadService.name);
@@ -75,6 +76,7 @@ export class LeadService {
     @Inject(forwardRef(() => MailService))
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
+    private readonly chatGateway: ChatGateway, 
   ) {}
 
   private async generateLeadNo(
@@ -984,6 +986,21 @@ export class LeadService {
     const chats = await this.leadChatModel
       .find({ leadId: new Types.ObjectId(leadId) })
       .sort({ createdAt: 1 })
+      .populate('senderId', 'name email fullName')
+      .populate({
+        path: 'attachments',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .lean();
+
+    return getSuccessResponse(chats, HttpResponseMessage.OK);
+  }
+  async getLeadChatsv1(leadId: string) {
+    const chats = await this.leadChatModel
+      .find({ leadId: new Types.ObjectId(leadId) })
+      .sort({ createdAt: -1 })
+      .limit(1)
       .populate('senderId', 'name email fullName')
       .populate({
         path: 'attachments',
