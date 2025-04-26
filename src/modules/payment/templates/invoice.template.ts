@@ -19,17 +19,32 @@ export const generateInvoiceHTML = async (data: {
   const subTotal = data.payment.amount || 0;
   const discountAmount = data.payment.discountAmount || 0;
   const taxNumber = data.payment?.taxDetails?.taxNumber;
-  const isMaharashtra = taxNumber ? taxNumber.startsWith('27') : true && true;
+  // const isMaharashtra = taxNumber ? taxNumber.startsWith('27') : true && true;
+
+  // let igst = 0;
+  // let cgst = 0;
+  // let sgst = 0;
+
+  // if (!isMaharashtra) {
+  //   igst = data.payment.totalTaxAmount;
+  // } else {
+  //   cgst = data.payment.totalTaxAmount / 2;
+  //   sgst = data.payment.totalTaxAmount / 2;
+  // }
+
+  const isMaharashtra = data?.payment?.taxDetails?.taxNumber?.startsWith('27');
 
   let igst = 0;
   let cgst = 0;
   let sgst = 0;
 
-  if (!isMaharashtra) {
-    igst = data.payment.totalTaxAmount;
-  } else {
+  if (isMaharashtra) {
+    // For Maharashtra, divide the total tax amount equally between CGST and SGST
     cgst = data.payment.totalTaxAmount / 2;
     sgst = data.payment.totalTaxAmount / 2;
+  } else {
+    // For other states, the entire tax amount is IGST
+    igst = data.payment.totalTaxAmount;
   }
 
   const total = data.payment.finalPrice;
@@ -63,10 +78,10 @@ export const generateInvoiceHTML = async (data: {
     isMaharashtra,
     subTotal,
     discountAmount,
-    igst:igst.toFixed(2),
-    cgst:cgst.toFixed(2),
-    sgst:sgst.toFixed(2),
-    total:total.toFixed(2),
+    igst: igst.toFixed(2),
+    cgst: cgst.toFixed(2),
+    sgst: sgst.toFixed(2),
+    total: total.toFixed(2),
     planName: CONSTANTS[planName],
     planPrice,
     sacCode,

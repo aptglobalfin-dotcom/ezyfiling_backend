@@ -50,8 +50,32 @@ export class OrganizationAuthService {
       .populate('role')
       .populate('designation')
       .populate({
-        path: 'profileImage',
-        model: 'Attachment',
+        path: 'reportingManager',
+        select: '-password -refreshToken',
+        populate: [
+          {
+            path: 'role',
+            model: 'Role',
+          },
+          {
+            path: 'designation',
+            model: 'Designation',
+          },
+          {
+            path: 'profileImage',
+            model: 'Attachment',
+          },
+          {
+            path: 'countries',
+            model: 'Country',
+            select: 'name code identifier',
+          },
+          {
+            path: 'service',
+            model: 'Service',
+            select: 'name',
+          },
+        ],
       })
       .populate({
         path: 'countries',
@@ -93,7 +117,13 @@ export class OrganizationAuthService {
       location: loginDto.location,
     });
 
-    const userResponse = { ...user.toObject() };
+    const userResponse: any = { ...user.toObject() };
+
+    // Handle reportingManager
+    if (userResponse.reportingManager) {
+      userResponse.reportingManagerData = userResponse.reportingManager;
+      userResponse.reportingManager = userResponse.reportingManager._id;
+    }
     delete userResponse.password;
 
     return getSuccessResponse(

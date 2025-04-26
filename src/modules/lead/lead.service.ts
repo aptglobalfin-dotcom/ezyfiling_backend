@@ -518,7 +518,7 @@ export class LeadService {
         leads: [
           {
             $sort: {
-              createdAt: filters.latest ? -1 : 1,
+              updatedAt: filters.latest ? -1 : 1,
             },
           },
           { $skip: (filters.page - 1) * filters.limit },
@@ -1624,6 +1624,8 @@ export class LeadService {
               plan: lead.data.plan,
               status: lead.data.status,
               createdBy: lead.data.createdBy,
+              createdAt: lead.data.createdAt,
+              updatedAt: lead.data.updatedAt,
             },
             totalPayment,
             totalFinalPayment,

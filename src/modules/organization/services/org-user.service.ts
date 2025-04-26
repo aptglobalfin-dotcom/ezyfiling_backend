@@ -663,6 +663,8 @@ export class OrganizationUserService {
         // Include the team lead in the filter
         teamMemberIds.push(new Types.ObjectId(teamId));
         filterQuery._id = { $in: teamMemberIds };
+      } else {
+        filterQuery._id = teamId;
       }
     }
 

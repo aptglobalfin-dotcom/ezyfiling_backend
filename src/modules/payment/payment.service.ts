@@ -1612,12 +1612,12 @@ export class PaymentService {
 
     const sortOrder = getGSTPaymentsDto.sort === PaymentSort.LATEST ? -1 : 1;
 
-    let payments: any = await this.paymentModel
+    const payments: any = await this.paymentModel
       .find(query)
       .sort({ updatedAt: sortOrder })
       .populate({
         path: 'planId',
-        select: 'name sacCode service',
+        select: 'name sacCode service invoiceUrl',
         populate: {
           path: 'service',
           select: 'name countries',
@@ -1678,6 +1678,7 @@ export class PaymentService {
         InvoiceNo: payment.invoiceNo || 'N/A',
         InvoiceDate: payment.invoiceDate || 'N/A',
         InvoiceValue: payment.finalPrice || payment.amount,
+        invoiceUrl: payment.invoiceUrl,
         Rate: payment.taxBreakdown?.[0]?.percentage || 18,
         TaxableValue: payment.amount,
         igst,
@@ -1723,6 +1724,14 @@ export class PaymentService {
       }
     }
 
+    // Add date range filter for leads if both start and end dates are provided
+    if (data.startDate && data.endDate) {
+      leadFilter.updatedAt = {
+        $gte: new Date(data.startDate),
+        $lte: new Date(data.endDate),
+      };
+    }
+
     const leads = await this.leadModel.find(leadFilter).select('_id').lean();
     const leadIds = leads.map((lead) => lead._id);
 
@@ -1731,13 +1740,13 @@ export class PaymentService {
       status: data.paymentStatus,
     };
 
-    // Add date range filter if both start and end dates are provided
-    if (data.startDate && data.endDate) {
-      paymentFilter.closedAt = {
-        $gte: new Date(data.startDate),
-        $lte: new Date(data.endDate),
-      };
-    }
+    // // Add date range filter if both start and end dates are provided
+    // if (data.startDate && data.endDate) {
+    //   paymentFilter.closedAt = {
+    //     $gte: new Date(data.startDate),
+    //     $lte: new Date(data.endDate),
+    //   };
+    // }
 
     return {
       payments: await this.paymentModel.find(paymentFilter),
