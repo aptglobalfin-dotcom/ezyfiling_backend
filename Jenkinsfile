@@ -1,20 +1,24 @@
 // Here is the pipeline script without using the GCP credentails 
 
 pipeline {
-  agent any
+    agent any
 
-  stages {
-    stage('Deploy over SSH') {
-      steps {
-        sh '''
-          sshpass -p "Backe$#@23nd" \
-          ssh -o StrictHostKeyChecking=no ubuntu@192.168.10.19 \
-          bash deploy.sh
-        '''
-      }
+    environment {
+        SSH_USER = credentials('backend-server')
     }
-  }
+
+    stages {
+    	stage('ssh') {
+            steps {
+                sh """sshpass -p 'Backe\$#@23nd' ssh -o StrictHostKeyChecking=no ${SSH_USER_USR}@192.168.10.19  << 'EOF'
+                    cd /home/ubuntu/projects/apt-global-fincon-backend
+                    bash deploy.sh
+                """
+            }
+        }        
+    }
 }
+
 
 
 
