@@ -1702,17 +1702,25 @@ export class PaymentService {
     leadStatus?: NewLeadStatus | WipLeadStatus;
     startDate?: Date;
     endDate?: Date;
-  }) {
+  }): Promise<{ payments: any; leadIds: any }> {
     const leadFilter: any = {
       _id: { $in: data.leadIds.map((id) => new Types.ObjectId(id)) },
     };
 
-    if (data.leadStatus) {
-      leadFilter.status = data.leadStatus;
-    }
-
     if (data.leadType) {
       leadFilter.type = data.leadType;
+    }
+
+    if (data.leadStatus) {
+      if (
+        data.leadStatus === NewLeadStatus.CONVERTED &&
+        data.leadType === LeadType.NEW
+      ) {
+        leadFilter.type = LeadType.WIP;
+        leadFilter.converted = true;
+      } else {
+        leadFilter.status = data.leadStatus;
+      }
     }
 
     const leads = await this.leadModel.find(leadFilter).select('_id').lean();
@@ -1731,6 +1739,9 @@ export class PaymentService {
       };
     }
 
-    return this.paymentModel.find(paymentFilter);
+    return {
+      payments: await this.paymentModel.find(paymentFilter),
+      leadIds: leadIds,
+    };
   }
 }

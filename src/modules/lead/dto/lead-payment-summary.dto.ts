@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsMongoId, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsMongoId, IsOptional } from 'class-validator';
 import { LeadType, NewLeadStatus, WipLeadStatus } from '../enums';
 
 export class LeadPaymentSummaryDto {
@@ -12,11 +12,11 @@ export class LeadPaymentSummaryDto {
   partnerId?: string;
 
   @IsOptional()
-  @IsString()
+  @IsEnum(LeadType)
   leadType?: LeadType;
 
   @IsOptional()
-  @IsString()
+  @IsEnum([...Object.values(WipLeadStatus), ...Object.values(NewLeadStatus)])
   leadStatus?: NewLeadStatus | WipLeadStatus;
 
   @IsOptional()

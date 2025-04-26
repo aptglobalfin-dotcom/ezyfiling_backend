@@ -277,7 +277,23 @@ export class LeadService {
       const teamMemberIds = await this.orgUserService.getAllReportingTeamIds(
         filters.teamId,
       );
-      if (teamMemberIds.length > 0) {
+      teamMemberIds.push(new Types.ObjectId(filters.teamId));
+
+      // If no team members found, return empty assigneeIds
+      if (teamMemberIds.length === 0) {
+        return getSuccessResponse(
+          {
+            leads: [],
+            pagination: {
+              total: 0,
+              page: filters.page,
+              limit: filters.limit,
+              pages: 0,
+            },
+          },
+          HttpResponseMessage.OK,
+        );
+      } else {
         teamMemberIds.push(new Types.ObjectId(filters.teamId));
         // If assigneeIds already exists, merge with team member IDs
         if (filters.assigneeIds?.length) {
@@ -1469,14 +1485,17 @@ export class LeadService {
       }
 
       // Fetch all payments for the relevant leads
-      payments = await this.paymentService.getPaymentsByLeadStatusAndType({
-        leadIds,
-        paymentStatus: PaymentStatus.COMPLETED,
-        leadType,
-        leadStatus,
-        startDate,
-        endDate,
-      });
+      const newPayments =
+        await this.paymentService.getPaymentsByLeadStatusAndType({
+          leadIds,
+          paymentStatus: PaymentStatus.COMPLETED,
+          leadType,
+          leadStatus,
+          startDate,
+          endDate,
+        });
+      payments = newPayments.payments;
+      leadIds = newPayments.leadIds;
 
       // Group payments by lead
       const paymentsByLead = payments.reduce((acc, payment) => {
