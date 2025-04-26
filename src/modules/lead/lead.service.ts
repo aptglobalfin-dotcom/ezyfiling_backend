@@ -271,12 +271,14 @@ export class LeadService {
 
   async getLeads(filters: LeadFilterDto) {
     const matchStage: any = {};
+    const assigneeIds = filters.assigneeIds;
 
     // Handle teamId filter
     if (filters.teamId) {
       const teamMemberIds = await this.orgUserService.getAllReportingTeamIds(
         filters.teamId,
       );
+      // Add the teamId itself to the member list
       teamMemberIds.push(new Types.ObjectId(filters.teamId));
 
       // If no team members found, return empty assigneeIds
@@ -294,7 +296,6 @@ export class LeadService {
           HttpResponseMessage.OK,
         );
       } else {
-        teamMemberIds.push(new Types.ObjectId(filters.teamId));
         // If assigneeIds already exists, merge with team member IDs
         if (filters.assigneeIds?.length) {
           filters.assigneeIds = [
@@ -304,7 +305,14 @@ export class LeadService {
             ]),
           ];
         } else {
+          // Set assigneeIds to the team member IDs
           filters.assigneeIds = teamMemberIds.map((id) => id.toString());
+          // filters.assigneeIds = [
+          //   ...new Set([
+          //     ...filters.teamId,
+          //     ...teamMemberIds.map((id) => id.toString()),
+          //   ]),
+          // ];
         }
       }
     }
@@ -339,7 +347,15 @@ export class LeadService {
     }
 
     // Assignees filter
-    if (filters.assigneeIds?.length) {
+    if (assigneeIds?.length) {
+      // const uniqueAssigneeIds = [
+      //   ...new Set(assigneeIds),
+      //   ...(filters.assigneeIds ? filters.assigneeIds : null),
+      // ];
+      matchStage.assignedTo = {
+        $in: assigneeIds.map((id) => new Types.ObjectId(id)),
+      };
+    } else if (filters?.assigneeIds?.length) {
       matchStage.assignedTo = {
         $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
       };
@@ -546,6 +562,7 @@ export class LeadService {
         totalCount: [{ $count: 'count' }],
       },
     };
+    // console.log('pipeline :>> ', JSON.stringify(pipeline));
 
     pipeline.push(facetStage);
 
@@ -1167,6 +1184,7 @@ export class LeadService {
 
   async getLeadAnalytics(filters: LeadAnalyticsDto) {
     const matchStage: any = {};
+    const assigneeIds = filters.assigneeIds || [];
 
     if (filters.leadType) {
       matchStage.type = filters.leadType;
@@ -1177,7 +1195,22 @@ export class LeadService {
       const teamMemberIds = await this.orgUserService.getAllReportingTeamIds(
         filters.teamId,
       );
-      if (teamMemberIds.length > 0) {
+      teamMemberIds.push(new Types.ObjectId(filters.teamId));
+
+      // If no team members found, return empty assigneeIds
+      if (teamMemberIds.length === 0) {
+        return getSuccessResponse(
+          {
+            analytics: [],
+            total: [],
+            summary: {
+              totalLeads: 0,
+              leadType: filters.leadType,
+            },
+          },
+          HttpResponseMessage.OK,
+        );
+      } else {
         teamMemberIds.push(new Types.ObjectId(filters.teamId));
         // If assigneeIds already exists, merge with team member IDs
         if (filters.assigneeIds?.length) {
@@ -1193,7 +1226,17 @@ export class LeadService {
       }
     }
 
-    if (filters.assigneeIds?.length) {
+    // Assignees filter
+    // Assignees filter
+    if (assigneeIds?.length) {
+      // const uniqueAssigneeIds = [
+      //   ...new Set(assigneeIds),
+      //   ...(filters.assigneeIds ? filters.assigneeIds : null),
+      // ];
+      matchStage.assignedTo = {
+        $in: assigneeIds.map((id) => new Types.ObjectId(id)),
+      };
+    } else if (filters?.assigneeIds?.length) {
       matchStage.assignedTo = {
         $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
       };
@@ -1530,9 +1573,19 @@ export class LeadService {
         leadIds.map(async (leadId) => {
           const lead = await this.getLeadById(leadId);
           const leadPayments = paymentsByLead[leadId] || [];
-          const totalPayment = leadPayments.reduce(
-            (sum, payment) => sum + payment.amountShare,
-            0,
+          const totalFinalPayment = Number(
+            leadPayments
+              .reduce((sum, payment) => sum + payment.finalPrice, 0)
+              .toFixed(2),
+          );
+          const totalPayment = Number(
+            leadPayments
+              .reduce(
+                (sum, payment) =>
+                  sum + (payment.finalPrice - payment.totalTaxAmount),
+                0,
+              )
+              .toFixed(2),
           );
 
           // Calculate partner share for this lead
@@ -1573,6 +1626,7 @@ export class LeadService {
               createdBy: lead.data.createdBy,
             },
             totalPayment,
+            totalFinalPayment,
             partnerShare,
             payments: leadPayments.map((payment) => ({
               paymentId: payment._id,
