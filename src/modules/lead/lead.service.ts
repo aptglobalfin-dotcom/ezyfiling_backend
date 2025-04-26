@@ -943,6 +943,9 @@ export class LeadService {
       }
 
       const previousAssignee = lead.assignedTo;
+      if (lead.type === LeadType.WIP) {
+        lead.status = WipLeadStatus.ON_GOING;
+      }
       lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
       await lead.save({ session });
 
