@@ -30,7 +30,8 @@ export class UserController {
     @Body('dob') dob?: Date,
     @Body('anniversary') anniversary?: Date,
     @Body('phone') phone?: string,
+    @Body('address') address?: string,
   ) {
-    return this.userService.updateDob(userId, dob, anniversary, phone);
+    return this.userService.updateDob(userId, dob, anniversary, phone,address);
   }
 }

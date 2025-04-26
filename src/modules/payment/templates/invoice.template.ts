@@ -10,6 +10,7 @@ export const generateInvoiceHTML = async (data: {
     name: string;
     phone: string;
     email: string;
+    address:string;
   };
 }) => {
   const backgroundImage =
