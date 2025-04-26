@@ -556,7 +556,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload if you have any other document',},
   ],
-  [PlanName.FEMA_CONSULTING]: [],
+  [PlanName.FEMA_CONSULTING]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
   [PlanName.ANNUAL_FILING_COMPANY]: [
     {
       name: 'Copy of Audited Financial Statement',
@@ -668,7 +670,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload if you have any other document',},
   ],
-  [PlanName.OTHERS_FORMS_FILING_REGULAR]: [],
+  [PlanName.OTHERS_FORMS_FILING_REGULAR]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
   [PlanName.WINDING_UP]: [
     {
       name: 'Incorporation Certificate',
@@ -734,7 +738,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload if you have any other document',},
   ],
-  [PlanName.ANY_LEGAL_CONSULTING_FOR_ROC]: [],
+  [PlanName.ANY_LEGAL_CONSULTING_FOR_ROC]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
   [PlanName.LLP_FORMATION]: [
     {
       name: '2 Names for the proposed LLP',
@@ -1135,8 +1141,12 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload if you have any other document',},
   ],
-  [PlanName.OFFICE_SETUP]: [],
-  [PlanName.GIFT_CITY_STRUCTURING]: [],
+  [PlanName.OFFICE_SETUP]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
+  [PlanName.GIFT_CITY_STRUCTURING]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
   [PlanName.BUSINESS_REGULAR]: [
     {
       name: 'PAN Card',
