@@ -12,8 +12,7 @@ pipeline {
             steps {
                 sh """
                 sshpass -p 'Backe\$#@23nd' ssh -o StrictHostKeyChecking=no ubuntu@192.168.10.19 '
-                    cd /home/ubuntu/projects/apt-global-fincon-backend &&
-                    bash deploy.sh
+                    sudo -u ubuntu bash -c 'cd /home/antino/apt_global_admin && bash deploy.sh
                 '
                 """
             }
