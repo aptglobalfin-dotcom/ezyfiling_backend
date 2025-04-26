@@ -93,6 +93,46 @@ export const ITR_FILING_COMMON_DOCUMENTS = [
 ];
 
 export const PLAN_DOCUMENTS = {
+  [PlanName.GST_REFUND]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.GST_MODIFICATION]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.BUSINESS_GROWTH_PLANNING_AND_STRATEGIES]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.M_AND_A_AND_FUNDRAISING]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.VIRTUAL_CFO]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.SUPER_PREMIUM_PLAN]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.ADVANCE_PLAN]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.BASIC_PLAN]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.STARTUP_PLAN]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.PROFESSIONAL_CONSULTATION]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
   [PlanName.INCOME_BELOW_50L]: [...ITR_FILING_COMMON_DOCUMENTS,
     {  name: 'Other documents',
     inputType: DocumentInputType.FILE,
@@ -2354,6 +2394,7 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload if you have any other document',},
   ],
+
 
   // Add more plans as needed
 };
