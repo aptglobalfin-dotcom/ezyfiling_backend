@@ -19,33 +19,33 @@ export const generateInvoiceHTML = async (data: {
   const subTotal = data.payment.amount || 0;
   const discountAmount = data.payment.discountAmount || 0;
   const taxNumber = data.payment?.taxDetails?.taxNumber;
-  // const isMaharashtra = taxNumber ? taxNumber.startsWith('27') : true && true;
-
-  // let igst = 0;
-  // let cgst = 0;
-  // let sgst = 0;
-
-  // if (!isMaharashtra) {
-  //   igst = data.payment.totalTaxAmount;
-  // } else {
-  //   cgst = data.payment.totalTaxAmount / 2;
-  //   sgst = data.payment.totalTaxAmount / 2;
-  // }
-
-  const isMaharashtra = data?.payment?.taxDetails?.taxNumber?.startsWith('27');
+  const isMaharashtra = taxNumber ? taxNumber.startsWith('27') : true && true;
 
   let igst = 0;
   let cgst = 0;
   let sgst = 0;
 
-  if (isMaharashtra) {
-    // For Maharashtra, divide the total tax amount equally between CGST and SGST
+  if (!isMaharashtra) {
+    igst = data.payment.totalTaxAmount;
+  } else {
     cgst = data.payment.totalTaxAmount / 2;
     sgst = data.payment.totalTaxAmount / 2;
-  } else {
-    // For other states, the entire tax amount is IGST
-    igst = data.payment.totalTaxAmount;
   }
+
+  // const isMaharashtra = data?.payment?.taxDetails?.taxNumber?.startsWith('27');
+
+  // let igst = 0;
+  // let cgst = 0;
+  // let sgst = 0;
+
+  // if (isMaharashtra) {
+  //   // For Maharashtra, divide the total tax amount equally between CGST and SGST
+  //   cgst = data.payment.totalTaxAmount / 2;
+  //   sgst = data.payment.totalTaxAmount / 2;
+  // } else {
+  //   // For other states, the entire tax amount is IGST
+  //   igst = data.payment.totalTaxAmount;
+  // }
 
   const total = data.payment.finalPrice;
   const plan = data.serviceDetails;

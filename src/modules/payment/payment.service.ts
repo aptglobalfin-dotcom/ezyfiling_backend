@@ -1655,20 +1655,34 @@ export class PaymentService {
     );
 
     const formattedPayments = paginatedPayments.map((payment) => {
-      const isMaharashtra = payment.taxDetails?.taxNumber?.startsWith('27');
+      // const isMaharashtra = payment.taxDetails?.taxNumber?.startsWith('27');
+
+      // let igst = 0;
+      // let cgst = 0;
+      // let sgst = 0;
+
+      // if (isMaharashtra) {
+      //   // For Maharashtra, divide the total tax amount equally between CGST and SGST
+      //   cgst = totalTaxAmount / 2;
+      //   sgst = totalTaxAmount / 2;
+      // } else {
+      //   // For other states, the entire tax amount is IGST
+      //   igst = totalTaxAmount;
+      // }
+      const isMaharashtra = payment.taxDetails?.taxNumber
+        ? payment.taxDetails?.taxNumber.startsWith('27')
+        : true && true;
       const totalTaxAmount = payment.totalTaxAmount || 0;
 
       let igst = 0;
       let cgst = 0;
       let sgst = 0;
 
-      if (isMaharashtra) {
-        // For Maharashtra, divide the total tax amount equally between CGST and SGST
+      if (!isMaharashtra) {
+        igst = totalTaxAmount;
+      } else {
         cgst = totalTaxAmount / 2;
         sgst = totalTaxAmount / 2;
-      } else {
-        // For other states, the entire tax amount is IGST
-        igst = totalTaxAmount;
       }
 
       return {
