@@ -1,23 +1,21 @@
 // Here is the pipeline script without using the GCP credentails 
 
 pipeline {
-    agent any
+  agent any
 
-    environment {
-        SSH_USER = credentials('backend-server') // Assumes a secret with username and password
-    }
-
-    stages {
-        stage('Deploy over SSH') {
-           sh '''
+  stages {
+    stage('Deploy over SSH') {
+      steps {
+        sh '''
           sshpass -p "Backe$#@23nd" \
-            ssh -o StrictHostKeyChecking=no ubuntu@192.168.10.19 \
-            bash deploy.sh
+          ssh -o StrictHostKeyChecking=no ubuntu@192.168.10.19 \
+          bash deploy.sh
         '''
-            
-        }
+      }
     }
+  }
 }
+
 
 
 
