@@ -57,6 +57,9 @@ export class OrganizationUser extends Document {
 
   @Prop({ type: String })
   refreshToken: string;
+
+  @Prop({ unique: true })
+  employee_id: string;
 }
 
 export const OrganizationUserSchema =
