@@ -44,7 +44,7 @@ export const organizationSeedData = {
     // Partners - Rank 8
     // { name: DesignationName.CHANNEL_PARTNER, grade: 8 },
 
-    { name: DesignationName.PARTNERS, grade: 4 },
+    { name: DesignationName.PARTNERS, grade: Number.MAX_SAFE_INTEGER },
   ],
 
   superAdmin: {

@@ -500,6 +500,37 @@ export class LeadService {
             },
           ]
         : []),
+      {
+        $lookup: {
+          from: 'leadtimelines',
+          localField: 'timeline',
+          foreignField: '_id',
+          as: 'timeline',
+          pipeline: [
+            {
+              $lookup: {
+                from: 'organizationusers',
+                localField: 'performedBy',
+                foreignField: '_id',
+                as: 'performedBy',
+                pipeline: [{ $project: { name: 1, email: 1 } }],
+              },
+            },
+            {
+              $unwind: {
+                path: '$performedBy',
+                preserveNullAndEmptyArrays: true,
+              },
+            },
+            {
+              $sort: { createdAt: -1 }, // Sort timeline entries by createdAt in descending order
+            },
+            {
+              $limit: 1, // Limit to the latest timeline entry
+            },
+          ],
+        },
+      },
     ];
 
     // Service filter
@@ -880,9 +911,7 @@ export class LeadService {
       }
     }
 
-    await lead.save();
-
-    await this.createTimelineEntry({
+    const timelineEntry = await this.createTimelineEntry({
       lead: lead.id,
       leadType: lead.type,
       action: LeadTimelineAction.STATUS_UPDATED,
@@ -894,6 +923,8 @@ export class LeadService {
         comment: updateStatusDto.comment,
       },
     });
+    lead.timeline.push(timelineEntry._id);
+    await lead.save();
 
     return this.getLeadById(leadId);
   }
