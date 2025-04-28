@@ -158,7 +158,6 @@ export class UserService {
     dob?: Date,
     anniversary?: Date,
     phone?: string,
-    address?: string,
   ): Promise<any> {
     const user = await this.userModel.findById(userId);
 
@@ -176,9 +175,36 @@ export class UserService {
     if (phone) {
       user.phone = phone;
     }
-    if(address){
-      user.address=address
+
+    await user.save();
+
+    return getSuccessResponse(user, HttpResponseMessage.OK);
+  }
+
+  async updateAddress(
+    userId: string,
+    address?: string,
+    country?: string,
+    state?: string,
+  ): Promise<any> {
+    const user = await this.userModel.findById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
+
+    if (address) {
+      user.address = address;
+    }
+
+    if (state) {
+      user.state = state;
+    }
+    
+    if (country) {
+      user.country = country;
+    }
+   
 
     await user.save();
 

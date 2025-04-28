@@ -13,6 +13,8 @@ export class InvoiceGeneratorService {
       phone: string;
       email: string;
       address:string;
+      country:string;
+      state:string;
     };
   }): Promise<Buffer> {
     const html = await generateInvoiceHTML({

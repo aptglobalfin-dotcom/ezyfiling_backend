@@ -276,9 +276,9 @@
             <h3>Bill To,</h3>   
             <p><%= customerDetails?.name || 'Customer Name' %></p>
             <p>GSTIN: <%= taxNumber || 'NA' %></p>
-            <!-- <p>Address Line: <%= customerDetails?.address || '_____________' %></p>
-            <p>City: _____________ State: _____________</p>
-            <p>Pin Code: _____________</p> -->
+            <p>Address: <%= customerDetails?.address || '_____________' %></p>
+            <p>State: <%= customerDetails?.state || '_____________' %></p>
+            <p>Country: <%= customerDetails?.country || '_____________' %></p>
         </div>
 
         <table class="invoice-table">
