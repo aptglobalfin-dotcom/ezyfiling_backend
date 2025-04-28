@@ -324,7 +324,9 @@ export class LeadController {
 
       const createOrderDto: CreateOrderDto = {
         amount: totalBaseAmount,
-        amountShare: Math.floor(monthlyPriceBreakdown.finalPrice / monthsDiff),
+        amountShare: parseFloat(
+          (monthlyPriceBreakdown.finalPrice / monthsDiff).toFixed(2),
+        ),
         planId: createLeadDto.planId,
         userId: userId,
         currency: monthlyPriceBreakdown.currency,
