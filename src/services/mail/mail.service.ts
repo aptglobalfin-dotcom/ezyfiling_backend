@@ -545,7 +545,7 @@ export class MailService {
       this.logger.error('SendGrid Error:', error);
     }
   }
-
+  
   async sendUserWelcomeEmail(to: string, name: string, loginLink: string) {
     const subject =
       'Welcome to ezyfiling.com – Your Account is Successfully Created!';
