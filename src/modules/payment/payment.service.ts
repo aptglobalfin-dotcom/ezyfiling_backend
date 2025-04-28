@@ -1039,7 +1039,6 @@ export class PaymentService {
   ) {
     const start = new Date(startDate);
     const end = new Date(endDate);
-
     const matchStage: any = {
       status: PaymentStatus.COMPLETED,
       updatedAt: { $gte: start, $lte: end },
@@ -1111,16 +1110,13 @@ export class PaymentService {
         },
       });
     }
-
+    
     pipeline.push(
       {
         $group: {
           _id: {
             date: {
-              $dateToString: {
-                format: dateFormat[filters.timeAggregation],
-                date: '$updatedAt',
-              },
+              $dateToString: { format:dateFormat[filters.timeAggregation], date: "$updatedAt", timezone: "Asia/Kolkata" },
             },
             serviceId: '$service._id',
             serviceName: '$service.name',
@@ -1162,15 +1158,14 @@ export class PaymentService {
             let periodStart: Date;
             let periodEnd: Date;
             let periodId: string;
-
             switch (filters.timeAggregation) {
               case TimeAggregation.DAILY:
-                periodStart = new Date(period);
-                periodEnd = new Date(periodStart);
-                periodEnd.setDate(periodEnd.getDate() + 1);
-                periodId = periodStart.toISOString();
+              periodStart = new Date(period);
+              periodEnd = new Date(periodStart);
+              periodEnd.setTime(periodEnd.getTime() + 24 * 60 * 60 * 1000); // Add 24 hours in milliseconds
+              periodId = periodStart.toISOString();
 
-                break;
+              break;
 
               case TimeAggregation.WEEKLY:
                 periodStart = new Date(period);
@@ -1311,6 +1306,8 @@ export class PaymentService {
       overallSummary,
     };
   }
+ 
+  
 
   async updatePaymentLeads(paymentId: string, leadId: string) {
     const payment = await this.paymentModel.findById(paymentId);
