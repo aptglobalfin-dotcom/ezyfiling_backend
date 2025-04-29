@@ -181,6 +181,36 @@ export class UserService {
     return getSuccessResponse(user, HttpResponseMessage.OK);
   }
 
+  async updateAddress(
+    userId: string,
+    address?: string,
+    country?: string,
+    state?: string,
+  ): Promise<any> {
+    const user = await this.userModel.findById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (address) {
+      user.address = address;
+    }
+
+    if (state) {
+      user.state = state;
+    }
+    
+    if (country) {
+      user.country = country;
+    }
+   
+
+    await user.save();
+
+    return getSuccessResponse(user, HttpResponseMessage.OK);
+  }
+
   async hasUserPurchased(userId: string): Promise<boolean> {
     // Check if the user has any payments in the payment service
     const payment = await this.paymentService.findPaymentByUserId(userId);

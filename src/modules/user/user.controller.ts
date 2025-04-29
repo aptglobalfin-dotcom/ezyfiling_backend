@@ -33,4 +33,14 @@ export class UserController {
   ) {
     return this.userService.updateDob(userId, dob, anniversary, phone);
   }
+
+  @Patch('update-address')
+  async updateAddress(
+    @ExtractUserId() userId: string,
+    @Body('address') address?: string,
+    @Body('state') state?: string,
+    @Body('country') country?: string,
+  ) {
+    return this.userService.updateAddress(userId,address, country,state);
+  }
 }

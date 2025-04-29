@@ -650,6 +650,9 @@ export class PaymentService {
         name: user.data.user.fullName,
         phone: user.data.user.phone || '',
         email: user.data.user.email,
+        address:user.data.user.address || '',
+        state:user.data.user.state || '',
+        country:user.data.user.country || '',
       };
       const invoicePdf = await this.invoiceGenerator.generateInvoice({
         payment,
