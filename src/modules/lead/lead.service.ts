@@ -1220,7 +1220,12 @@ export class LeadService {
     const matchStage: any = {};
     const assigneeIds = filters.assigneeIds || [];
 
-    if (filters.leadType) {
+    if (filters.leadType === LeadType.NEW) {
+      matchStage.$or = [
+        { type: LeadType.NEW },
+        { type: LeadType.WIP, converted: true },
+      ];
+    } else {
       matchStage.type = filters.leadType;
     }
 
@@ -1261,12 +1266,7 @@ export class LeadService {
     }
 
     // Assignees filter
-    // Assignees filter
     if (assigneeIds?.length) {
-      // const uniqueAssigneeIds = [
-      //   ...new Set(assigneeIds),
-      //   ...(filters.assigneeIds ? filters.assigneeIds : null),
-      // ];
       matchStage.assignedTo = {
         $in: assigneeIds.map((id) => new Types.ObjectId(id)),
       };
@@ -1341,11 +1341,31 @@ export class LeadService {
     ]);
 
     // Get count of converted NEW_LEADs (which are now WIP_LEADs with converted=true)
-    if (filters.leadType === LeadType.NEW) {
-      const convertedCount = await this.leadModel.countDocuments({
+    if (filters?.leadType === LeadType.NEW) {
+      const convertedCountQuery: any = {
         type: LeadType.WIP,
         converted: true,
-      });
+      };
+      if (filters?.assigneeIds?.length) {
+        convertedCountQuery.assignedTo = {
+          $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
+        };
+      }
+
+      if (filters?.serviceIds?.length) {
+        convertedCountQuery['plan.service'] = {
+          $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+        };
+      }
+
+      if (filters?.countryIds?.length) {
+        convertedCountQuery['plan.service.countries'] = {
+          $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+        };
+      }
+
+      const convertedCount =
+        await this.leadModel.countDocuments(convertedCountQuery);
 
       overallStatusCounts.push({
         _id: NewLeadStatus.CONVERTED,
