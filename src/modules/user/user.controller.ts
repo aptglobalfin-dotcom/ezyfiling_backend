@@ -41,6 +41,6 @@ export class UserController {
     @Body('state') state?: string,
     @Body('country') country?: string,
   ) {
-    return this.userService.updateAddress(userId,address,state,country);
+    return this.userService.updateAddress(userId,address, country,state);
   }
 }

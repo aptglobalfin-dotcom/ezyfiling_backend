@@ -277,7 +277,9 @@
             <p><%= customerDetails?.name || 'Customer Name' %></p>
             <p>GSTIN: <%= taxNumber || 'NA' %></p>
             <p>Address: <%= customerDetails?.address || '_____________' %></p>
-            <p>State: <%= customerDetails?.state || '_____________' %></p>
+            <% if (customerDetails?.state) { %>
+                <p>State: <%= customerDetails.state %></p>
+              <% } %>
             <p>Country: <%= customerDetails?.country || '_____________' %></p>
         </div>
 
