@@ -53,7 +53,7 @@ import { UserService } from '../user/services/user.service';
 import { MailService } from '../../services/mail/mail.service';
 import { ConfigService } from '@nestjs/config';
 import { TicketStatus } from '../../common/enums/ticket.enum';
-import { formatPlanName } from '../../utils/format/format.plan.name';
+import { CONSTANTS,formatPlanName } from '../../utils/format/format.plan.name';
 import { ChatGateway } from '../../services/socket/chat.gateway';
 @Injectable()
 export class LeadService {
@@ -832,7 +832,7 @@ export class LeadService {
           user.data.user.email,
           user.data.user.fullName,
           {
-            serviceName: formatPlanName(lead.plan?.name) || 'Service',
+            serviceName: CONSTANTS[lead.plan?.name] || 'Service',
             documentName: document.name,
             reason: verifyDocumentDto.remarks,
             uploadLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.id.toString()}`,
@@ -1005,7 +1005,7 @@ export class LeadService {
             newAssignee?.data?.email,
             newAssignee?.data?.name,
             lead.leadNo,
-            formatPlanName(lead.plan?.name) || 'Service',
+            CONSTANTS[lead.plan?.name] || 'Service',
             lead.createdBy?.fullName || 'User',
             formatPlanName(lead.status),
             this.configService.get<string>('appAdminUrl'),

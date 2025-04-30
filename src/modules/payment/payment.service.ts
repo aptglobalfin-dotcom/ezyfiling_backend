@@ -43,7 +43,7 @@ import { TimeAggregation } from './enums';
 import { IRazorpayWebhookData } from './interfaces/razorpay-webhook.interface';
 import { MailService } from '../../services/mail/mail.service';
 import { UserService } from '../user/services/user.service';
-import { formatPlanName } from '../../utils/format/format.plan.name';
+import { formatPlanName,CONSTANTS} from '../../utils/format/format.plan.name';
 import { RedisService } from '../../services/redis/redis.service';
 import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
 import { TaxService } from './services/tax.service';
@@ -342,7 +342,7 @@ export class PaymentService {
           user?.data?.user?.email,
           user?.data?.user?.fullName,
           {
-            serviceName: formatPlanName(updatedPayment.planId.name),
+            serviceName: CONSTANTS[updatedPayment.planId.name],
             orderId: updatedPayment.orderId,
             amount: updatedPayment.finalPrice || updatedPayment.amount,
             dashboardLink: `${this.configService.get('APP_URL')}/dashboard`,
@@ -847,7 +847,7 @@ export class PaymentService {
           user.data.user.email,
           user.data.user.fullName,
           {
-            serviceName: formatPlanName(lead.data.plan.name),
+            serviceName: CONSTANTS[lead.data.plan.name],
             orderId: lead.data.leadNo || order.id,
             amount: priceBreakdown.finalPrice, // Send final amount including tax
             paymentLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.data._id}`,
@@ -1698,6 +1698,7 @@ export class PaymentService {
         cgst,
         sgst,
         sacCode: payment.planId?.sacCode || 'N/A',
+        couponDiscount: payment.discountAmount || 'N/A',
       };
     });
 
