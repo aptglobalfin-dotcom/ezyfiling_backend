@@ -1615,7 +1615,7 @@ export class PaymentService {
     const payments: any = await this.paymentModel
       .find(query)
       .sort({ updatedAt: sortOrder })
-      .populate({
+      .populate([{
         path: 'planId',
         select: 'name sacCode service invoiceUrl',
         populate: {
@@ -1626,7 +1626,10 @@ export class PaymentService {
             select: '_id name code',
           },
         },
-      })
+      },{
+        path:'coupon',
+        select: 'code type value expiryDate'
+      }])
       .populate({
         path: 'userId',
         select: 'fullName',
@@ -1699,6 +1702,7 @@ export class PaymentService {
         cgst,
         sgst,
         sacCode: payment.planId?.sacCode || 'N/A',
+        couponCode: payment.coupon?.code || 'N/A',
       };
     });
 
