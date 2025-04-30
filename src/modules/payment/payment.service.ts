@@ -1788,28 +1788,30 @@ export class PaymentService {
       console.log("userid>>", user._id);
       const userId = user._id.toString();
       // Get all completed payments for this user
-      const payments:IPayment = await this.paymentModel.find({
+      const payments:any= await this.paymentModel.find({
         userId: userId,
         status: PaymentStatus.COMPLETED
       })
       .populate({
         path: 'planId',
         model:'Plan',
+        select: 'name service',
         populate: {
           path: 'service',
           model:'Service',
           select: 'name'
         }
       });
-
-      console.log('payments:', payments.planId?.service);
+      // const test=payments.amount
+      // console.log('payments>>>:', payments);
+      // console.log('paymentstest:', test);
       
       // // Extract unique services from payments
-      // const serviceNames = [...new Set(
-      //   payments
-      //     .filter(payment => payment.planId && payment?.planId?.service)
-      //     .map(payment => payment?.planId?.service?.name)
-      // )];
+      const serviceNames = [...new Set(
+        payments
+          .filter(payment => payment.planId && payment?.planId?.service)
+          .map(payment => payment?.planId?.service?.name)
+      )];
       
       // Calculate total payment amount
       const totalPayment = payments.reduce((sum, payment) => {
@@ -1825,10 +1827,10 @@ export class PaymentService {
           phoneNumber: user.phone || 'N/A',
           address: user.address || 'N/A',
           country: user.country|| 'N/A',
-          state: user.state || 'N/A'
+          state: user.state || 'N/A',
+          serviceNames
         },
         paymentInfo: {
-          // serviceNames,
           payments: payments.map(payment => ({
             id: payment._id,
             orderId: payment.orderId,
@@ -1837,7 +1839,9 @@ export class PaymentService {
             paymentMethod: payment.paymentMethod || 'N/A',
             invoiceNo: payment.invoiceNo || 'N/A',
             gstNumber: payment.taxDetails?.taxNumber || 'N/A',
-            // serviceName: payment.planId?.service?.name || 'N/A'
+            serviceName:payment?.planId?.service?.name || 'N/A',
+            planName: payment?.planId?.name || 'N/A',
+            
           })),
           totalPayment,
           gstNumber: payments.length > 0 ? (payments[0].taxDetails?.taxNumber || 'N/A') : 'N/A'
