@@ -1,17 +1,22 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import SendGrid from '@sendgrid/mail';
 import * as ejs from 'ejs';
 import * as path from 'path';
 import { promises as fs } from 'fs';
+// const Brevo = require('@getbrevo/brevo');
+import * as Brevo from '@getbrevo/brevo';
+
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private sendGridFromMail: string;
+  private brevoFromMail: string;
+  private apiInstance: Brevo.TransactionalEmailsApi;
   constructor(private readonly configService: ConfigService) {
-    SendGrid.setApiKey(this.configService.get<string>('sendGridApiKey'));
-    this.sendGridFromMail = this.configService.get<string>('sendGridFromEmail');
+    const apiKey = Brevo.ApiClient.instance.authentications['api-key'];
+    apiKey.apiKey = this.configService.get<string>('brevoApiKey'); 
+    this.apiInstance = new Brevo.TransactionalEmailsApi();
+    this.brevoFromMail = this.configService.get<string>('brevoFromEmail');
   }
 
   private async renderTemplate(templateName: string, data: any): Promise<any> {
@@ -39,16 +44,19 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
     // console.log('mail :>> ', mail);
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -59,16 +67,19 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
     // console.log('mail :>> ', mail);
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -92,15 +103,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -126,15 +140,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -149,15 +166,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -173,15 +193,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -202,15 +225,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
   async sendTicketAssignedEmail(
@@ -236,15 +262,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      console.log('Failed to send ticket assignment email:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -267,17 +296,43 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
+  // async sendEmail({
+  //   to,
+  //   subject,
+  //   html,
+  // }: {
+  //   to: string | string[];
+  //   subject: string;
+  //   html: string;
+  // }) {
+  //   const mail = {
+  //     to,
+  //     subject,
+  //     from: this.sendGridFromMail,
+  //     html,
+  //   };
+
+  //   try {
+  //     const transport = await SendGrid.send(mail);
+  //     return transport;
+  //   } catch (error) {
+  //     this.logger.error('SendGrid Error:', error);
+  //   }
+  // }
   async sendEmail({
     to,
     subject,
@@ -287,20 +342,35 @@ export class MailService {
     subject: string;
     html: string;
   }) {
-    const mail = {
-      to,
-      subject,
-      from: this.sendGridFromMail,
-      html,
+    const sendSmtpEmail = new Brevo.SendSmtpEmail();
+    
+    // Set up sender
+    sendSmtpEmail.sender = {
+      name: 'ezyfiling',
+      email: this.brevoFromMail,
     };
+    
+    // Set up recipient(s)
+    if (Array.isArray(to)) {
+      sendSmtpEmail.to = to.map(email => ({ email }));
+    } else {
+      sendSmtpEmail.to = [{ email: to }];
+    }
+    
+    // Set subject and content
+    sendSmtpEmail.subject = subject;
+    sendSmtpEmail.htmlContent = html;
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      const response = await this.apiInstance.sendTransacEmail(sendSmtpEmail);
+      this.logger.log(`Email sent successfully to ${to}`);
+      return response;
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
+      throw error;
     }
   }
+
 
   async sendServicePurchaseConfirmation(
     to: string,
@@ -325,15 +395,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
   async sendPaymentLinkEmail(
@@ -355,15 +428,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -385,15 +461,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -407,15 +486,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -438,15 +520,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -472,15 +557,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -502,15 +590,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 
@@ -534,15 +625,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
   
@@ -559,15 +653,18 @@ export class MailService {
     const mail = {
       to,
       subject,
-      from: this.sendGridFromMail,
+      from: this.brevoFromMail,
       html: htmlContent,
     };
 
     try {
-      const transport = await SendGrid.send(mail);
-      return transport;
+      return await this.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        html: mail.html
+      });
     } catch (error) {
-      this.logger.error('SendGrid Error:', error);
+      this.logger.error('Brevo Error:', error);
     }
   }
 }

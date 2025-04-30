@@ -436,13 +436,14 @@ export const PLAN_DOCUMENTS = {
       name: 'Capital Structure',
       description: 'Capital structure and shareholding details',
       docLink:
-        'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511630-List_of_Directors.xlsx',
+      'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511632-Capital_Structure_and_Shareholding.xlsx',
+       
     },
     {
       inputType: DocumentInputType.RELEVANT,
       name: 'List of Directors',
       docLink:
-        'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511632-Capital_Structure_and_Shareholding.xlsx',
+      'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511630-List_of_Directors.xlsx',
       description: 'Complete list of directors',
     },
     {  name: 'Other documents',

@@ -37,4 +37,6 @@ export default () => ({
   ADMIN_JWT_ACCESS_TOKEN_SECRET: Joi.string().required(),
   ADMIN_JWT_ACCESS_TOKEN_EXPIRES_IN: Joi.string().required(),
   ADMIN_JWT_REFRESH_TOKEN_SECRET: Joi.string().required(),
+  BREVO_API_KEY: Joi.string().required(),
+  BREVO_FROM_EMAIL: Joi.string().required(),
 });

@@ -1124,7 +1124,7 @@ export class PaymentService {
             serviceId: '$service._id',
             serviceName: '$service.name',
           },
-          totalRevenue: { $sum: '$amount' },
+          totalRevenue: { $sum: '$finalPrice' },
           count: { $sum: 1 },
         },
       },
@@ -1260,9 +1260,9 @@ export class PaymentService {
           serviceId: '$service._id',
           serviceName: '$service.name',
         },
-        totalRevenue: { $sum: '$amount' },
+        totalRevenue: { $sum: '$finalPrice' },
         totalTransactions: { $sum: 1 },
-        avgRevenue: { $avg: '$amount' },
+        avgRevenue: { $avg: '$finalPrice' },
       },
     });
 
@@ -1684,7 +1684,6 @@ export class PaymentService {
         cgst = totalTaxAmount / 2;
         sgst = totalTaxAmount / 2;
       }
-
       return {
         _id: payment._id,
         GSTIN: payment.taxDetails?.taxNumber || 'N/A',
