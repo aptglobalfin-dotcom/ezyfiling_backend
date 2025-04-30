@@ -1796,7 +1796,6 @@ export class PaymentService {
         select: 'name service',
         populate: {
           path: 'service',
-          model: 'Service',
           select: 'name'
         }
       })
