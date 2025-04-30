@@ -1788,7 +1788,7 @@ export class PaymentService {
       console.log("userid>>", user._id);
       // Get all completed payments for this user
       const payments = await this.paymentModel.find({
-        userId: user._id,
+        userId: user._id.toString(),
         status: PaymentStatus.COMPLETED
       })
       .populate({
@@ -1796,6 +1796,7 @@ export class PaymentService {
         select: 'name service',
         populate: {
           path: 'service',
+          model: 'Service',
           select: 'name'
         }
       })
@@ -1812,7 +1813,7 @@ export class PaymentService {
       
       // Calculate total payment amount
       const totalPayment = payments.reduce((sum, payment) => {
-        return sum + (payment.finalPrice || payment.amount || 0);
+        return sum + (payment.finalPrice || 0);
       }, 0);
       
       // Format the response
