@@ -1786,24 +1786,25 @@ export class PaymentService {
   const clients = await Promise.all(
     users.map(async (user) => {
       console.log("userid>>", user._id);
+      const userId = user._id.toString();
       // Get all completed payments for this user
-      const payments = await this.paymentModel.find({
-        userId: user._id.toString(),
+      const payments:IPayment = await this.paymentModel.find({
+        userId: userId,
         status: PaymentStatus.COMPLETED
       })
       .populate({
         path: 'planId',
-        select: 'name service',
+        model:'Plan',
         populate: {
           path: 'service',
+          model:'Service',
           select: 'name'
         }
-      })
-      .lean();
+      });
 
-      console.log('payments:', payments);
+      console.log('payments:', payments.planId?.service);
       
-      // Extract unique services from payments
+      // // Extract unique services from payments
       // const serviceNames = [...new Set(
       //   payments
       //     .filter(payment => payment.planId && payment?.planId?.service)
