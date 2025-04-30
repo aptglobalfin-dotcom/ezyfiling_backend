@@ -4,7 +4,7 @@ pipeline {
     agent any
 
     environment {
-        SSH_USER = credentials('backend-server')
+        SSH_USER_USR = 'ubuntu'
     }
 
     stages {
