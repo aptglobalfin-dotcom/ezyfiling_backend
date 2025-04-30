@@ -53,6 +53,8 @@ import { GetGSTPaymentsDto } from './dto/get-gst-payments.dto';
 import moment from 'moment-timezone';
 import ct from 'countries-and-timezones';
 import { Lead } from '../lead/schemas/lead.schema';
+import { User } from '../user/schemas/user.schema';
+import { GetClientInformationDto } from './dto/get-client-information.dto';
 
 @Injectable()
 export class PaymentService {
@@ -67,6 +69,7 @@ export class PaymentService {
     @InjectModel(Lead.name) private leadModel: Model<Lead>,
     @InjectModel(PaymentAssignment.name)
     private paymentAssignmentModel: Model<PaymentAssignment>,
+    @InjectModel(User.name) private userModel: Model<User>,
     private configService: ConfigService,
     @Inject(forwardRef(() => LeadService))
     private readonly leadService: LeadService,
@@ -1767,4 +1770,94 @@ export class PaymentService {
       leadIds: leadIds,
     };
   }
-}
+
+  async getClientInformation(getClientInformationDto: GetClientInformationDto) {
+    try {
+      // Get all users
+    const users = await this.userModel.find()
+    .select('-password -refreshToken')
+    .lean();
+  
+  if (!users || users.length === 0) {
+    return { clients: [], totalCount: 0 };
+  }
+  
+  // Process each user to get their payment information
+  const clients = await Promise.all(
+    users.map(async (user) => {
+      console.log("userid>>", user._id);
+      // Get all completed payments for this user
+      const payments = await this.paymentModel.find({
+        userId: user._id,
+        status: PaymentStatus.COMPLETED
+      })
+      .populate({
+        path: 'planId',
+        select: 'name service',
+        populate: {
+          path: 'service',
+          select: 'name'
+        }
+      })
+      .lean();
+
+      console.log('payments:', payments);
+      
+      // Extract unique services from payments
+      // const serviceNames = [...new Set(
+      //   payments
+      //     .filter(payment => payment.planId && payment?.planId?.service)
+      //     .map(payment => payment?.planId?.service?.name)
+      // )];
+      
+      // Calculate total payment amount
+      const totalPayment = payments.reduce((sum, payment) => {
+        return sum + (payment.finalPrice || payment.amount || 0);
+      }, 0);
+      
+      // Format the response
+      return {
+        personalInfo: {
+          id: user._id,
+          name: user.fullName || 'N/A',
+          email: user.email || 'N/A',
+          phoneNumber: user.phone || 'N/A',
+          address: user.address || 'N/A',
+          country: user.country|| 'N/A',
+          state: user.state || 'N/A'
+        },
+        paymentInfo: {
+          // serviceNames,
+          payments: payments.map(payment => ({
+            id: payment._id,
+            orderId: payment.orderId,
+            amount: payment.finalPrice || payment.amount,
+            date: payment.updatedAt || payment.createdAt,
+            paymentMethod: payment.paymentMethod || 'N/A',
+            invoiceNo: payment.invoiceNo || 'N/A',
+            gstNumber: payment.taxDetails?.taxNumber || 'N/A',
+            // serviceName: payment.planId?.service?.name || 'N/A'
+          })),
+          totalPayment,
+          gstNumber: payments.length > 0 ? (payments[0].taxDetails?.taxNumber || 'N/A') : 'N/A'
+        }
+      };
+    })
+  );
+  
+  return { 
+    clients,
+    totalCount: clients.length
+  };
+  }
+     
+    catch(error) {
+      this.logger.error('Error fetching client information:', error);
+    // throw error instanceof HttpException 
+    //   ? error 
+    //   : new InternalServerErrorException('Failed to fetch client information');
+  }
+
+    }
+  
+  }

@@ -20,6 +20,7 @@ import { RevenueAnalyticsDto } from './dto/revenue-analytics.dto';
 import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
 import { UpdateTaxDetailsDto } from './dto/update-tax-details.dto';
 import { GetGSTPaymentsDto } from './dto/get-gst-payments.dto';
+import { GetClientInformationDto } from './dto/get-client-information.dto';
 
 @Controller({
   path: 'payments',
@@ -100,6 +101,13 @@ export class PaymentController {
   async getGSTPayments(@Query() query: GetGSTPaymentsDto) {
     return await getSuccessResponse(
       await this.paymentService.getGSTPayments(query),
+      HttpResponseMessage.OK,
+    );
+  }
+  @Get('client-information')
+  async getClientInformation(@Query() getClientInformation:GetClientInformationDto) {
+    return await getSuccessResponse(
+      await this.paymentService.getClientInformation(getClientInformation),
       HttpResponseMessage.OK,
     );
   }
