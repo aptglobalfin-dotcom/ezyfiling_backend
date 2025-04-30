@@ -57,7 +57,7 @@
             <p>📝 <strong>Order Details:</strong></p>
             <p>✔ <strong>Service:</strong> <%= serviceName %></p>
             <p>✔ <strong>Order ID:</strong> <%= orderId %></p>
-            <p>✔ <strong>Amount Paid:</strong> ₹<%= amount %></p>
+            <p>✔ <strong>Amount Paid:</strong> ₹<%= amount.toLocaleString('en-IN') %></p>
         </div>
         <p>📌 <strong>Next Steps:</strong></p>
         <ul>
