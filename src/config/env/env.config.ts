@@ -29,4 +29,6 @@ export default () => ({
   adminJwtAccessTokenSecret: process.env.ADMIN_JWT_ACCESS_TOKEN_SECRET,
   adminJwtAccessTokenExpiresIn: process.env.ADMIN_JWT_ACCESS_TOKEN_EXPIRES_IN,
   adminJwtRefreshTokenSecret: process.env.ADMIN_JWT_REFRESH_TOKEN_SECRET,
+  brevoApiKey: process.env.BREVO_API_KEY,
+  brevoFromEmail: process.env.BREVO_FROM_EMAIL,
 });
