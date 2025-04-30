@@ -45,7 +45,7 @@
         <p>Dear <strong><%= name %></strong>,</p>
         <p>A payment link has been generated for your <strong><%= serviceName %></strong> request.</p>
         <div class="details">
-            <p>💰 <strong>Amount:</strong> ₹<%= amount %></p>
+            <p>💰 <strong>Amount:</strong> ₹<%= amount.toLocaleString('en-IN') %></p>
             <p>📌 <strong>Ticket Link:</strong> <a href="<%= paymentLink %>"><%= paymentLink %></a></p>
         </div>
         <p>Please complete the payment to proceed further.</p>

@@ -45,7 +45,7 @@
         <p>Dear Admin/Super Admin,</p>
         <p>A payment link has been generated for Ticket ID <strong><%= ticketNo %></strong>.</p>
         <div class="details">
-            <p>💰 <strong>Amount:</strong> ₹<%= amount %></p>
+            <p>💰 <strong>Amount:</strong> ₹<%= amount.toLocaleString('en-IN') %></p>
             <p>📌 <strong>User:</strong> <%= userName %></p>
             <p>🔗 <strong>Admin Panel Link:</strong> <a href="<%= adminPanelLink %>"><%= adminPanelLink %></a></p>
         </div>
