@@ -1,8 +1,6 @@
 #!/bin/bash
 
-set -x
-
-#git checkout develop
+cd /home/ubuntu/projects/apt-global-fincon-backend
 
 git pull origin develop
 
