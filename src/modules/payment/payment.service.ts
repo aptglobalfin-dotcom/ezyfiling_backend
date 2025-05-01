@@ -1871,7 +1871,6 @@ export class PaymentService {
   let filteredClients = allClients;
   if (getClientInformationDto.serviceIds && getClientInformationDto.serviceIds.length > 0) {
     filteredClients = allClients.filter(client => {
-      // Check if any of the client's services match the requested service IDs
       return getClientInformationDto.serviceIds.every((serviceId:string) => 
         client.clientInfo.serviceIds.includes(serviceId)
       );
