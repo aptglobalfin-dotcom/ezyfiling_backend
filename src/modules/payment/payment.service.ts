@@ -7,6 +7,7 @@ import {
   Inject,
   InternalServerErrorException,
   Logger,
+  HttpException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
@@ -1773,24 +1774,35 @@ export class PaymentService {
 
   async getClientInformation(getClientInformationDto: GetClientInformationDto) {
     try {
-      // Get all users
-    const users = await this.userModel.find()
+
+      // Build query based on filters
+    const userQuery: any = {};
+     // Date filter - if provided, filter users created within the date range
+     if (getClientInformationDto.startDate && getClientInformationDto.endDate) {
+      userQuery.createdAt = {
+        $gte: new Date(getClientInformationDto.startDate),
+        $lte: new Date(getClientInformationDto.endDate)
+      };
+    }
+    
+      // Get all users matcng the query
+    const users = await this.userModel.find(userQuery)
     .select('-password -refreshToken')
     .lean();
   
   if (!users || users.length === 0) {
-    return { clients: [], totalCount: 0 };
+    return { clients: [], totalCount: 0 ,  page: getClientInformationDto.page || 1,
+      limit: getClientInformationDto.limit || 10,
+      totalPages: 0};
   }
   
   // Process each user to get their payment information
-  const clients = await Promise.all(
+  const allClients = await Promise.all(
     users.map(async (user) => {
-      console.log("userid>>", user._id);
       const userId = user._id.toString();
       // Get all completed payments for this user
       const payments:any= await this.paymentModel.find({
         userId: userId,
-        status: PaymentStatus.COMPLETED
       })
       .populate({
         path: 'planId',
@@ -1799,28 +1811,33 @@ export class PaymentService {
         populate: {
           path: 'service',
           model:'Service',
-          select: 'name'
+          select: 'name _id'
         }
       });
-      // const test=payments.amount
-      // console.log('payments>>>:', payments);
-      // console.log('paymentstest:', test);
-      
       // // Extract unique services from payments
       const serviceNames = [...new Set(
         payments
           .filter(payment => payment.planId && payment?.planId?.service)
           .map(payment => payment?.planId?.service?.name)
       )];
+
+      const serviceIds = [...new Set(
+        payments
+          .filter(payment => payment.planId && payment?.planId?.service)
+          .map(payment => payment?.planId?.service?._id.toString())
+      )];
       
       // Calculate total payment amount
       const totalPayment = payments.reduce((sum, payment) => {
         return sum + (payment.finalPrice || 0);
       }, 0);
+
+      // Determine payment status based on total payment
+      const paymentStatus = totalPayment > 0 ? 'paid' : 'unpaid';
       
       // Format the response
       return {
-        personalInfo: {
+        clientInfo: {
           id: user._id,
           name: user.fullName || 'N/A',
           email: user.email || 'N/A',
@@ -1828,39 +1845,67 @@ export class PaymentService {
           address: user.address || 'N/A',
           country: user.country|| 'N/A',
           state: user.state || 'N/A',
-          serviceNames
+          serviceNames,
+          serviceIds,
+          totalPayment,
+          paymentStatus
         },
         paymentInfo: {
           payments: payments.map(payment => ({
             id: payment._id,
-            orderId: payment.orderId,
             amount: payment.finalPrice || payment.amount,
             date: payment.updatedAt || payment.createdAt,
-            paymentMethod: payment.paymentMethod || 'N/A',
-            invoiceNo: payment.invoiceNo || 'N/A',
             gstNumber: payment.taxDetails?.taxNumber || 'N/A',
             serviceName:payment?.planId?.service?.name || 'N/A',
             planName: payment?.planId?.name || 'N/A',
             
           })),
           totalPayment,
-          gstNumber: payments.length > 0 ? (payments[0].taxDetails?.taxNumber || 'N/A') : 'N/A'
+          paymentStatus
         }
       };
     })
   );
-  
+
+  // Apply service filter if provided
+  let filteredClients = allClients;
+  if (getClientInformationDto.serviceIds && getClientInformationDto.serviceIds.length > 0) {
+    filteredClients = allClients.filter(client => {
+      // Check if any of the client's services match the requested service IDs
+      return getClientInformationDto.serviceIds.every((serviceId:string) => 
+        client.clientInfo.serviceIds.includes(serviceId)
+      );
+    });
+  }
+  // Apply payment status filter if provided
+  if (getClientInformationDto.paymentStatus) {
+    filteredClients = filteredClients.filter(client => 
+      client.paymentInfo.paymentStatus === getClientInformationDto.paymentStatus
+    );
+  }
+
+    // Apply pagination
+    const page = getClientInformationDto.page || 1;
+    const limit = getClientInformationDto.limit || 10;
+    const totalCount = filteredClients.length;
+    const totalPages = Math.ceil(totalCount / limit);
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+    const paginatedClients = filteredClients.slice(startIndex, endIndex);
   return { 
-    clients,
-    totalCount: clients.length
+    clients:paginatedClients,
+    totalCount,
+    page,
+    limit,
+    totalPages
   };
   }
      
     catch(error) {
       this.logger.error('Error fetching client information:', error);
-    // throw error instanceof HttpException 
-    //   ? error 
-    //   : new InternalServerErrorException('Failed to fetch client information');
+    throw error instanceof HttpException 
+      ? error 
+      : new InternalServerErrorException('Failed to fetch client information');
   }
 
     }
