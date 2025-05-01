@@ -1785,7 +1785,8 @@ export class PaymentService {
       };
     }
     
-      // Get all users matcng the query
+      // Get all users matchi
+      // ng the query
     const users = await this.userModel.find(userQuery)
     .select('-password -refreshToken')
     .lean();
@@ -1804,7 +1805,7 @@ export class PaymentService {
       const payments:any= await this.paymentModel.find({
         userId: userId,
       })
-      .populate({
+      .populate([{
         path: 'planId',
         model:'Plan',
         select: 'name service',
@@ -1813,7 +1814,12 @@ export class PaymentService {
           model:'Service',
           select: 'name _id'
         }
-      });
+      },{
+        path: 'lead',
+        model:'Lead',
+        select: 'leadNo',
+        
+      }]);
       // // Extract unique services from payments
       const serviceNames = [...new Set(
         payments
@@ -1853,6 +1859,7 @@ export class PaymentService {
         paymentInfo: {
           payments: payments.map(payment => ({
             id: payment._id,
+            leadNo: payment.lead?.leadNo || 'N/A',
             amount: payment.finalPrice || payment.amount,
             date: payment.updatedAt || payment.createdAt,
             gstNumber: payment.taxDetails?.taxNumber || 'N/A',
