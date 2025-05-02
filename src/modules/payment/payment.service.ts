@@ -7,6 +7,7 @@ import {
   Inject,
   InternalServerErrorException,
   Logger,
+  HttpException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
@@ -53,6 +54,8 @@ import { GetGSTPaymentsDto } from './dto/get-gst-payments.dto';
 import moment from 'moment-timezone';
 import ct from 'countries-and-timezones';
 import { Lead } from '../lead/schemas/lead.schema';
+import { User } from '../user/schemas/user.schema';
+import { GetClientInformationDto } from './dto/get-client-information.dto';
 
 @Injectable()
 export class PaymentService {
@@ -67,6 +70,7 @@ export class PaymentService {
     @InjectModel(Lead.name) private leadModel: Model<Lead>,
     @InjectModel(PaymentAssignment.name)
     private paymentAssignmentModel: Model<PaymentAssignment>,
+    @InjectModel(User.name) private userModel: Model<User>,
     private configService: ConfigService,
     @Inject(forwardRef(() => LeadService))
     private readonly leadService: LeadService,
@@ -1767,4 +1771,149 @@ export class PaymentService {
       leadIds: leadIds,
     };
   }
-}
+
+  async getClientInformation(getClientInformationDto: GetClientInformationDto) {
+    try {
+
+      // Build query based on filters
+    const userQuery: any = {};
+     // Date filter - if provided, filter users created within the date range
+     if (getClientInformationDto.startDate && getClientInformationDto.endDate) {
+      userQuery.createdAt = {
+        $gte: new Date(getClientInformationDto.startDate),
+        $lte: new Date(getClientInformationDto.endDate)
+      };
+    }
+    
+      // Get all users matchi
+      // ng the query
+    const users = await this.userModel.find(userQuery)
+    .select('-password -refreshToken')
+    .lean();
+  
+  if (!users || users.length === 0) {
+    return { clients: [], totalCount: 0 ,  page: getClientInformationDto.page || 1,
+      limit: getClientInformationDto.limit || 10,
+      totalPages: 0};
+  }
+  
+  // Process each user to get their payment information
+  const allClients = await Promise.all(
+    users.map(async (user) => {
+      const userId = user._id.toString();
+      // Get all completed payments for this user
+      const payments:any= await this.paymentModel.find({
+        userId: userId,
+      })
+      .populate([{
+        path: 'planId',
+        model:'Plan',
+        select: 'name service',
+        populate: {
+          path: 'service',
+          model:'Service',
+          select: 'name _id'
+        }
+      },{
+        path: 'lead',
+        model:'Lead',
+        select: 'leadNo',
+        
+      }]);
+      // // Extract unique services from payments
+      const serviceNames = [...new Set(
+        payments
+          .filter(payment => payment.planId && payment?.planId?.service)
+          .map(payment => payment?.planId?.service?.name)
+      )];
+
+      const serviceIds = [...new Set(
+        payments
+          .filter(payment => payment.planId && payment?.planId?.service)
+          .map(payment => payment?.planId?.service?._id.toString())
+      )];
+      
+      // Calculate total payment amount
+      const totalPayment = payments.reduce((sum, payment) => {
+        return sum + (payment.finalPrice || 0);
+      }, 0);
+
+      // Determine payment status based on total payment
+      const paymentStatus = totalPayment > 0 ? 'paid' : 'unpaid';
+      
+      // Format the response
+      return {
+        clientInfo: {
+          id: user._id,
+          name: user.fullName || 'N/A',
+          email: user.email || 'N/A',
+          phoneNumber: user.phone || 'N/A',
+          address: user.address || 'N/A',
+          country: user.country|| 'N/A',
+          state: user.state || 'N/A',
+          serviceNames,
+          serviceIds,
+          totalPayment,
+          paymentStatus
+        },
+        paymentInfo: {
+          payments: payments.map(payment => ({
+            id: payment._id,
+            leadNo: payment.lead?.leadNo || 'N/A',
+            amount: payment.finalPrice || payment.amount,
+            date: payment.updatedAt || payment.createdAt,
+            gstNumber: payment.taxDetails?.taxNumber || 'N/A',
+            serviceName:payment?.planId?.service?.name || 'N/A',
+            planName: payment?.planId?.name || 'N/A',
+            
+          })),
+          totalPayment,
+          paymentStatus
+        }
+      };
+    })
+  );
+
+  // Apply service filter if provided
+  let filteredClients = allClients;
+  if (getClientInformationDto.serviceIds && getClientInformationDto.serviceIds.length > 0) {
+    filteredClients = allClients.filter(client => {
+      return getClientInformationDto.serviceIds.every((serviceId:string) => 
+        client.clientInfo.serviceIds.includes(serviceId)
+      );
+    });
+  }
+  // Apply payment status filter if provided
+  if (getClientInformationDto.paymentStatus) {
+    filteredClients = filteredClients.filter(client => 
+      client.paymentInfo.paymentStatus === getClientInformationDto.paymentStatus
+    );
+  }
+
+    // Apply pagination
+    const page = getClientInformationDto.page || 1;
+    const limit = getClientInformationDto.limit || 10;
+    const totalCount = filteredClients.length;
+    const totalPages = Math.ceil(totalCount / limit);
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+    const paginatedClients = filteredClients.slice(startIndex, endIndex);
+  return { 
+    clients:paginatedClients,
+    totalCount,
+    page,
+    limit,
+    totalPages
+  };
+  }
+     
+    catch(error) {
+      this.logger.error('Error fetching client information:', error);
+    throw error instanceof HttpException 
+      ? error 
+      : new InternalServerErrorException('Failed to fetch client information');
+  }
+
+    }
+  
+  }
