@@ -22,9 +22,6 @@ pipeline {
 }
 
 
-// h3
-
-
 
 // pipeline {
 //     agent any
