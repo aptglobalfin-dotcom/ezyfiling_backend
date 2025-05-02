@@ -27,6 +27,7 @@ import { LeadModule } from '../lead/lead.module';
 import { PartnerOnboardingModule } from '../partner-onboarding/partner-onboarding.module';
 import { PaymentModule } from '../payment/payment.module';
 import { ReminderJob } from '../../services/cron/reminder.job';
+import { ChatModule } from '../../services/socket/chat.module';
 
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
@@ -59,6 +60,7 @@ import { ReminderJob } from '../../services/cron/reminder.job';
     PartnerOnboardingModule,
     PaymentModule,
     ScheduleModule.forRoot(),
+    ChatModule
   ],
   controllers: [AppController],
   providers: [

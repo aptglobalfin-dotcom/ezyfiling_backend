@@ -1,14 +1,21 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Attachment } from './schemas/attachment.schema';
 import { GcpStorageService } from '../../services/storage/gcp-storage.service';
+import { AwsS3StorageService } from '../../services/storage/aws-s3-storage.service';
+import { ConfigService } from '@nestjs/config';
+
 
 @Injectable()
 export class AttachmentService {
+  private readonly logger = new Logger(AttachmentService.name);
+
   constructor(
     @InjectModel(Attachment.name) private attachmentModel: Model<Attachment>,
     private gcpStorageService: GcpStorageService,
+    private s3StorageService: AwsS3StorageService,
+    private configService: ConfigService
   ) {}
 
   async uploadFiles(
@@ -30,25 +37,47 @@ export class AttachmentService {
     const fileName = `${Date.now()}-${file.originalname}`;
     const bucketPath = `uploads/${referenceType || 'temp'}/${fileName}`;
 
-    const fileUrl = await this.gcpStorageService.uploadFile(file, bucketPath);
-    // const fileUrl = 'https://example.com/file.pdf'; // Replace with actual URL
+    try {
+      if(this.configService.get("NODE_ENV")==="production"){
+      const fileUrl = await this.s3StorageService.uploadFile(file, bucketPath);
+      const attachment = new this.attachmentModel({
+        fileName: file.originalname,
+        fileUrl,
+        mimeType: file.mimetype,
+        size: file.size,
+        bucketPath,
+      });
+      if (referenceType === 'ticket' && referenceId) {
+        attachment.ticketId = new Types.ObjectId(referenceId);
+      } else if (referenceType === 'chat' && referenceId) {
+        attachment.chatMessageId = new Types.ObjectId(referenceId);
+      }
+      await attachment.save();
+      return attachment;
+      }
+      else{
+        const fileUrl = await this.gcpStorageService.uploadFile(file, bucketPath);
+        const attachment = new this.attachmentModel({
+          fileName: file.originalname,
+          fileUrl,
+          mimeType: file.mimetype,
+          size: file.size,
+          bucketPath,
+        });
+        if (referenceType === 'ticket' && referenceId) {
+          attachment.ticketId = new Types.ObjectId(referenceId);
+        } else if (referenceType === 'chat' && referenceId) {
+          attachment.chatMessageId = new Types.ObjectId(referenceId);
+        }
+        await attachment.save();
+        return attachment;
+      }
 
-    const attachment = new this.attachmentModel({
-      fileName: file.originalname,
-      fileUrl,
-      mimeType: file.mimetype,
-      size: file.size,
-      bucketPath,
-    });
-
-    if (referenceType === 'ticket' && referenceId) {
-      attachment.ticketId = new Types.ObjectId(referenceId);
-    } else if (referenceType === 'chat' && referenceId) {
-      attachment.chatMessageId = new Types.ObjectId(referenceId);
+      } catch (error) {
+      this.logger.error(`Failed to upload file: ${error.message}`, error.stack);
+      throw new BadRequestException('Failed to upload file');
     }
-
-    await attachment.save();
-    return attachment;
+    
   }
 
   async getAttachments(ids: string[]) {

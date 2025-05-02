@@ -65,21 +65,22 @@ export const countryTaxConfig = {
   },
 };
 
+export const countries = [
+  CountryIdentifier.INDIA,
+  CountryIdentifier.KUWAIT,
+  CountryIdentifier.OMAN,
+  CountryIdentifier.QATAR,
+  CountryIdentifier.SAUDI_ARABIA,
+  CountryIdentifier.SINGAPORE,
+  CountryIdentifier.UAE,
+];
+
 export const seedData = {
   services: [
     {
       name: ServiceType.ITR_SERVICE,
       description: 'Income Tax Return Filing Services',
-      countries: [
-        CountryIdentifier.INDIA,
-        // CountryIdentifier.HONG_KONG,
-        // CountryIdentifier.KUWAIT,
-        // CountryIdentifier.OMAN,
-        // CountryIdentifier.QATAR,
-        // CountryIdentifier.SAUDI_ARABIA,
-        // CountryIdentifier.SINGAPORE,
-        // CountryIdentifier.UAE,
-      ], // Array of supported countries
+      countries: [CountryIdentifier.INDIA], // Array of supported countries
       planGroups: [
         {
           type: PlanGroupType.ITR_FILING,
@@ -103,6 +104,12 @@ export const seedData = {
               ],
               price: 999,
               questions: [
+                {
+                  questionId: QuestionId.FINANCIAL_YEAR,
+                  text: 'Choose the Financial Year',
+                  type: QuestionType.SINGLE_CHOICE,
+                  options: ['2024-2025', '2023-2024', '2022-2023'],
+                },
                 {
                   questionId: QuestionId.RESIDENTIAL_STATUS,
                   text: 'Whether your Residential Status is RESIDENT during the financial year?',
@@ -527,7 +534,7 @@ export const seedData = {
                 'Expert assisted TDS / TCS Return filing',
                 'Periodic reminder for TDS / TCS Payable and Return filing',
                 'Free Expert Consultation for Queries related to TDS / TCS Return filing ',
-                'TDS/TCS certificates will be made available in due course'
+                'TDS/TCS certificates will be made available in due course',
               ],
               price: 1999,
               ctaType: ctaType.BUYNOW,
@@ -1075,7 +1082,7 @@ export const seedData = {
             'Free GST Consultation for Filing',
           ],
           icon: 'gst-modification-icon.svg',
-          requiredDocuments: [], // No documents required
+          requiredDocuments: PLAN_DOCUMENTS.GST_MODIFICATION, // No documents required
         },
         {
           name: PlanName.GST_NIL_RETURN,
@@ -1247,7 +1254,7 @@ export const seedData = {
           ],
           icon: 'gst-refund-icon.svg',
           countries: [CountryIdentifier.INDIA],
-          requiredDocuments: [], // No documents required
+          requiredDocuments: PLAN_DOCUMENTS.GST_REFUND, // No documents required
         },
         {
           name: PlanName.GST_APPEAL,
@@ -1707,7 +1714,7 @@ export const seedData = {
           features: ['Expert Consultation', 'Online Support'],
           icon: 'consultation-icon.svg',
           logic: '',
-          requiredDocuments: [],
+          requiredDocuments: PLAN_DOCUMENTS.PROFESSIONAL_CONSULTATION,
           notes: [
             'User should provide Short Summary of Requirements',
             'Callback or Chat will be arranged',
@@ -1751,7 +1758,7 @@ export const seedData = {
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments: [],
+          requiredDocuments:  PLAN_DOCUMENTS.STARTUP_PLAN,
         },
         {
           name: PlanName.BASIC_PLAN,
@@ -1779,7 +1786,7 @@ export const seedData = {
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments: [],
+          requiredDocuments: PLAN_DOCUMENTS.BASIC_PLAN,
         },
         {
           name: PlanName.ADVANCE_PLAN,
@@ -1807,8 +1814,7 @@ export const seedData = {
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments: [],
-          
+          requiredDocuments: PLAN_DOCUMENTS.ADVANCE_PLAN,
         },
         {
           name: PlanName.SUPER_PREMIUM_PLAN,
@@ -1836,7 +1842,7 @@ export const seedData = {
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments: [],
+          requiredDocuments: PLAN_DOCUMENTS.SUPER_PREMIUM_PLAN,
         },
         {
           name: PlanName.VIRTUAL_CFO,
@@ -1858,7 +1864,7 @@ export const seedData = {
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments: [],
+          requiredDocuments:PLAN_DOCUMENTS.VIRTUAL_CFO,
         },
         {
           name: PlanName.M_AND_A_AND_FUNDRAISING,
@@ -1880,7 +1886,7 @@ export const seedData = {
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments: [],
+          requiredDocuments: PLAN_DOCUMENTS.M_AND_A_AND_FUNDRAISING,
         },
         {
           name: PlanName.BUSINESS_GROWTH_PLANNING_AND_STRATEGIES,
@@ -1902,7 +1908,7 @@ export const seedData = {
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments: [],
+          requiredDocuments: PLAN_DOCUMENTS.BUSINESS_GROWTH_PLANNING_AND_STRATEGIES,
         },
         {
           name: PlanName.PROFESSIONAL_CONSULTATION,
@@ -1926,7 +1932,7 @@ export const seedData = {
           ],
           icon: 'fema-compliance-basic-icon.svg',
           logic: '',
-          requiredDocuments: [],
+          requiredDocuments: PLAN_DOCUMENTS.PROFESSIONAL_CONSULTATION,
         },
       ],
       planGroups: [

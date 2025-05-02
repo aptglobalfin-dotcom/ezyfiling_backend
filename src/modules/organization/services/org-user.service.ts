@@ -71,6 +71,32 @@ export class OrganizationUserService {
           throw new NotFoundException('Reporting manager not found');
         }
       }
+      // Generate employee_id based on role
+      const isPartner = role.name === RoleName.PARTNERS;
+      const prefix = isPartner ? 'EZYP' : 'EZYE';
+
+       // Count users based on role type
+    let count;
+    if (isPartner) {
+      // Count partners - find the partner role and count users with that role
+      const partnerRole = await this.roleModel.findOne({ name: RoleName.PARTNERS });
+      count = await this.orgUserModel.countDocuments({
+        role: partnerRole ? partnerRole._id : { $exists: false }
+      });
+    } else {
+      // Count non-partners - find all roles except PARTNERS and count users
+      const partnerRole = await this.roleModel.findOne({ name: RoleName.PARTNERS });
+      count = await this.orgUserModel.countDocuments({
+        role: { $ne: partnerRole ? partnerRole._id : { $exists: false } }
+      });
+    }
+    
+    // Generate the next number (count + 1)
+    const nextNumber = count + 1;
+    
+    // Format with leading zeros (4 digits)
+    const employee_id = `${prefix}${nextNumber.toString().padStart(4, '0')}`;
+      
 
       // Get service names if serviceIds are provided
       let serviceNames: string[] = [];
@@ -85,6 +111,7 @@ export class OrganizationUserService {
 
       const user = await this.orgUserModel.create({
         ...createOrgUserDto,
+        employee_id,
         profileImage: new Types.ObjectId(createOrgUserDto.profileImageId),
         reportingManager: new Types.ObjectId(
           createOrgUserDto.reportingManagerId,
@@ -143,14 +170,16 @@ export class OrganizationUserService {
           ),
         );
         // Send notification to reporting manager if exists
-        emailPromises.push(
-          this.mailService.sendUserCreationNotification(
-            reportingManager.email,
-            user.name,
-            user.email,
-            roleName,
-          ),
-        );
+        if (reportingManager && reportingManager.email) {
+          emailPromises.push(
+            this.mailService.sendUserCreationNotification(
+              reportingManager.email,
+              user.name,
+              user.email,
+              roleName,
+            ),
+          );
+        }
       }
 
       // Send notification to reporting manager if exists
@@ -533,6 +562,7 @@ export class OrganizationUserService {
       state,
       serviceIds,
       roleIds,
+      teamId,
     } = query;
 
     const skip = (page - 1) * limit;
@@ -623,6 +653,19 @@ export class OrganizationUserService {
     // Add state filter
     if (state) {
       filterQuery.state = { $regex: state, $options: 'i' };
+    }
+
+    // Add team filter
+    if (teamId) {
+      // Get all team members including the team lead
+      const teamMemberIds = await this.getAllReportingTeamIds(teamId);
+      if (teamMemberIds.length > 0) {
+        // Include the team lead in the filter
+        teamMemberIds.push(new Types.ObjectId(teamId));
+        filterQuery._id = { $in: teamMemberIds };
+      } else {
+        filterQuery._id = teamId;
+      }
     }
 
     const [users, total] = await Promise.all([

@@ -53,7 +53,8 @@ import { UserService } from '../user/services/user.service';
 import { MailService } from '../../services/mail/mail.service';
 import { ConfigService } from '@nestjs/config';
 import { TicketStatus } from '../../common/enums/ticket.enum';
-import { formatPlanName } from '../../utils/format/format.plan.name';
+import { CONSTANTS,formatPlanName } from '../../utils/format/format.plan.name';
+import { ChatGateway } from '../../services/socket/chat.gateway';
 @Injectable()
 export class LeadService {
   private readonly logger: Logger = new Logger(LeadService.name);
@@ -75,6 +76,7 @@ export class LeadService {
     @Inject(forwardRef(() => MailService))
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
+    private readonly chatGateway: ChatGateway,
   ) {}
 
   private async generateLeadNo(
@@ -269,14 +271,31 @@ export class LeadService {
 
   async getLeads(filters: LeadFilterDto) {
     const matchStage: any = {};
+    const assigneeIds = filters.assigneeIds;
 
     // Handle teamId filter
     if (filters.teamId) {
       const teamMemberIds = await this.orgUserService.getAllReportingTeamIds(
         filters.teamId,
       );
-      if (teamMemberIds.length > 0) {
-        teamMemberIds.push(new Types.ObjectId(filters.teamId));
+      // Add the teamId itself to the member list
+      teamMemberIds.push(new Types.ObjectId(filters.teamId));
+
+      // If no team members found, return empty assigneeIds
+      if (teamMemberIds.length === 0) {
+        return getSuccessResponse(
+          {
+            leads: [],
+            pagination: {
+              total: 0,
+              page: filters.page,
+              limit: filters.limit,
+              pages: 0,
+            },
+          },
+          HttpResponseMessage.OK,
+        );
+      } else {
         // If assigneeIds already exists, merge with team member IDs
         if (filters.assigneeIds?.length) {
           filters.assigneeIds = [
@@ -286,7 +305,14 @@ export class LeadService {
             ]),
           ];
         } else {
+          // Set assigneeIds to the team member IDs
           filters.assigneeIds = teamMemberIds.map((id) => id.toString());
+          // filters.assigneeIds = [
+          //   ...new Set([
+          //     ...filters.teamId,
+          //     ...teamMemberIds.map((id) => id.toString()),
+          //   ]),
+          // ];
         }
       }
     }
@@ -321,7 +347,15 @@ export class LeadService {
     }
 
     // Assignees filter
-    if (filters.assigneeIds?.length) {
+    if (assigneeIds?.length) {
+      // const uniqueAssigneeIds = [
+      //   ...new Set(assigneeIds),
+      //   ...(filters.assigneeIds ? filters.assigneeIds : null),
+      // ];
+      matchStage.assignedTo = {
+        $in: assigneeIds.map((id) => new Types.ObjectId(id)),
+      };
+    } else if (filters?.assigneeIds?.length) {
       matchStage.assignedTo = {
         $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
       };
@@ -466,6 +500,37 @@ export class LeadService {
             },
           ]
         : []),
+      {
+        $lookup: {
+          from: 'leadtimelines',
+          localField: 'timeline',
+          foreignField: '_id',
+          as: 'timeline',
+          pipeline: [
+            {
+              $lookup: {
+                from: 'organizationusers',
+                localField: 'performedBy',
+                foreignField: '_id',
+                as: 'performedBy',
+                pipeline: [{ $project: { name: 1, email: 1 } }],
+              },
+            },
+            {
+              $unwind: {
+                path: '$performedBy',
+                preserveNullAndEmptyArrays: true,
+              },
+            },
+            {
+              $sort: { createdAt: -1 }, // Sort timeline entries by createdAt in descending order
+            },
+            {
+              $limit: 1, // Limit to the latest timeline entry
+            },
+          ],
+        },
+      },
     ];
 
     // Service filter
@@ -484,7 +549,7 @@ export class LeadService {
         leads: [
           {
             $sort: {
-              createdAt: filters.latest ? -1 : 1,
+              updatedAt: filters.latest ? -1 : 1,
             },
           },
           { $skip: (filters.page - 1) * filters.limit },
@@ -528,6 +593,7 @@ export class LeadService {
         totalCount: [{ $count: 'count' }],
       },
     };
+    // console.log('pipeline :>> ', JSON.stringify(pipeline));
 
     pipeline.push(facetStage);
 
@@ -766,7 +832,7 @@ export class LeadService {
           user.data.user.email,
           user.data.user.fullName,
           {
-            serviceName: formatPlanName(lead.plan?.name) || 'Service',
+            serviceName: CONSTANTS[lead.plan?.name] || 'Service',
             documentName: document.name,
             reason: verifyDocumentDto.remarks,
             uploadLink: `${this.configService.get('APP_URL')}/dashboard/services/service-details/${lead.id.toString()}`,
@@ -845,9 +911,7 @@ export class LeadService {
       }
     }
 
-    await lead.save();
-
-    await this.createTimelineEntry({
+    const timelineEntry = await this.createTimelineEntry({
       lead: lead.id,
       leadType: lead.type,
       action: LeadTimelineAction.STATUS_UPDATED,
@@ -859,6 +923,8 @@ export class LeadService {
         comment: updateStatusDto.comment,
       },
     });
+    lead.timeline.push(timelineEntry._id);
+    await lead.save();
 
     return this.getLeadById(leadId);
   }
@@ -891,57 +957,89 @@ export class LeadService {
   }
 
   async reassignLead(leadId: string, reassignDto: ReassignLeadDto) {
-    const lead: any = await this.leadModel
-      .findById(leadId)
-      .populate('assignedTo', 'name email')
-      .populate('createdBy', 'fullName')
-      .populate('plan', 'name')
-      .exec();
+    const session = await this.leadModel.startSession();
+    session.startTransaction();
 
-    if (!lead) {
-      throw new NotFoundException('Lead not found');
-    }
+    try {
+      const lead: any = await this.leadModel
+        .findById(leadId)
+        .populate('assignedTo', 'name email')
+        .populate('createdBy', 'fullName')
+        .populate('plan', 'name')
+        .session(session)
+        .exec();
 
-    const previousAssignee = lead.assignedTo;
-    lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
-    await lead.save();
-
-    // Get new assignee details
-    const newAssignee = await this.orgUserService.getUserById(
-      reassignDto.newAssigneeId,
-    );
-
-    // Send email notification
-    if (newAssignee?.data?.email) {
-      try {
-        this.mailService.sendLeadReassignmentEmail(
-          newAssignee?.data?.email,
-          newAssignee?.data?.name,
-          lead.leadNo,
-          formatPlanName(lead.plan?.name) || 'Service',
-          lead.createdBy?.fullName || 'User',
-          formatPlanName(lead.status),
-          this.configService.get<string>('appAdminUrl'),
-        );
-      } catch (error) {
-        console.error('Failed to send lead reassignment email:', error);
+      if (!lead) {
+        throw new NotFoundException('Lead not found');
       }
+
+      const previousAssignee = lead.assignedTo;
+      if (lead.type === LeadType.WIP) {
+        lead.status = WipLeadStatus.ON_GOING;
+      }
+      lead.assignedTo = new Types.ObjectId(reassignDto.newAssigneeId);
+      await lead.save({ session });
+
+      // Get new assignee details
+      const newAssignee = await this.orgUserService.getUserById(
+        reassignDto.newAssigneeId,
+      );
+
+      if (reassignDto.percentageShare) {
+        await this.paymentService.createPaymentAssignment(
+          null,
+          {
+            assigneeId: reassignDto.newAssigneeId,
+            percentageShare: reassignDto.percentageShare,
+            leadId: leadId,
+            amount: null,
+          },
+          session,
+        );
+      }
+
+      // Send email notification
+      if (newAssignee?.data?.email) {
+        try {
+          this.mailService.sendLeadReassignmentEmail(
+            newAssignee?.data?.email,
+            newAssignee?.data?.name,
+            lead.leadNo,
+            CONSTANTS[lead.plan?.name] || 'Service',
+            lead.createdBy?.fullName || 'User',
+            formatPlanName(lead.status),
+            this.configService.get<string>('appAdminUrl'),
+          );
+        } catch (error) {
+          console.error('Failed to send lead reassignment email:', error);
+        }
+      }
+
+      await this.createTimelineEntry(
+        {
+          lead: lead.id,
+          leadType: lead.type,
+          action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
+          performedBy: previousAssignee,
+          performedByType: UserType.ORGANIZATION_USER,
+          metadata: {
+            previousAssignee,
+            newAssignee: reassignDto.newAssigneeId,
+            comment: reassignDto.comment,
+          },
+        },
+        session,
+      );
+
+      await session.commitTransaction();
+      session.endSession();
+
+      return this.getLeadById(leadId);
+    } catch (error) {
+      await session.abortTransaction();
+      session.endSession();
+      throw error;
     }
-
-    await this.createTimelineEntry({
-      lead: lead.id,
-      leadType: lead.type,
-      action: LeadTimelineAction.ASSIGNED_TO_CHANGED,
-      performedBy: previousAssignee,
-      performedByType: UserType.ORGANIZATION_USER,
-      metadata: {
-        previousAssignee,
-        newAssignee: reassignDto.newAssigneeId,
-        comment: reassignDto.comment,
-      },
-    });
-
-    return this.getLeadById(leadId);
   }
 
   async addChatMessage(
@@ -984,6 +1082,21 @@ export class LeadService {
     const chats = await this.leadChatModel
       .find({ leadId: new Types.ObjectId(leadId) })
       .sort({ createdAt: 1 })
+      .populate('senderId', 'name email fullName')
+      .populate({
+        path: 'attachments',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      })
+      .lean();
+
+    return getSuccessResponse(chats, HttpResponseMessage.OK);
+  }
+  async getLeadChatsv1(leadId: string) {
+    const chats = await this.leadChatModel
+      .find({ leadId: new Types.ObjectId(leadId) })
+      .sort({ createdAt: -1 })
+      .limit(1)
       .populate('senderId', 'name email fullName')
       .populate({
         path: 'attachments',
@@ -1105,12 +1218,59 @@ export class LeadService {
 
   async getLeadAnalytics(filters: LeadAnalyticsDto) {
     const matchStage: any = {};
+    const assigneeIds = filters.assigneeIds || [];
 
-    if (filters.leadType) {
+    if (filters.leadType === LeadType.NEW) {
+      matchStage.$or = [
+        { type: LeadType.NEW },
+        { type: LeadType.WIP, converted: true },
+      ];
+    } else {
       matchStage.type = filters.leadType;
     }
 
-    if (filters.assigneeIds?.length) {
+    // Handle teamId filter
+    if (filters.teamId) {
+      const teamMemberIds = await this.orgUserService.getAllReportingTeamIds(
+        filters.teamId,
+      );
+      teamMemberIds.push(new Types.ObjectId(filters.teamId));
+
+      // If no team members found, return empty assigneeIds
+      if (teamMemberIds.length === 0) {
+        return getSuccessResponse(
+          {
+            analytics: [],
+            total: [],
+            summary: {
+              totalLeads: 0,
+              leadType: filters.leadType,
+            },
+          },
+          HttpResponseMessage.OK,
+        );
+      } else {
+        teamMemberIds.push(new Types.ObjectId(filters.teamId));
+        // If assigneeIds already exists, merge with team member IDs
+        if (filters.assigneeIds?.length) {
+          filters.assigneeIds = [
+            ...new Set([
+              ...filters.assigneeIds,
+              ...teamMemberIds.map((id) => id.toString()),
+            ]),
+          ];
+        } else {
+          filters.assigneeIds = teamMemberIds.map((id) => id.toString());
+        }
+      }
+    }
+
+    // Assignees filter
+    if (assigneeIds?.length) {
+      matchStage.assignedTo = {
+        $in: assigneeIds.map((id) => new Types.ObjectId(id)),
+      };
+    } else if (filters?.assigneeIds?.length) {
       matchStage.assignedTo = {
         $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
       };
@@ -1181,11 +1341,31 @@ export class LeadService {
     ]);
 
     // Get count of converted NEW_LEADs (which are now WIP_LEADs with converted=true)
-    if (filters.leadType === LeadType.NEW) {
-      const convertedCount = await this.leadModel.countDocuments({
+    if (filters?.leadType === LeadType.NEW) {
+      const convertedCountQuery: any = {
         type: LeadType.WIP,
         converted: true,
-      });
+      };
+      if (filters?.assigneeIds?.length) {
+        convertedCountQuery.assignedTo = {
+          $in: filters.assigneeIds.map((id) => new Types.ObjectId(id)),
+        };
+      }
+
+      if (filters?.serviceIds?.length) {
+        convertedCountQuery['plan.service'] = {
+          $in: filters.serviceIds.map((id) => new Types.ObjectId(id)),
+        };
+      }
+
+      if (filters?.countryIds?.length) {
+        convertedCountQuery['plan.service.countries'] = {
+          $in: filters.countryIds.map((id) => new Types.ObjectId(id)),
+        };
+      }
+
+      const convertedCount =
+        await this.leadModel.countDocuments(convertedCountQuery);
 
       overallStatusCounts.push({
         _id: NewLeadStatus.CONVERTED,
@@ -1364,7 +1544,14 @@ export class LeadService {
     );
   }
 
-  async getLeadPaymentSummary(leadId?: string, partnerId?: string) {
+  async getLeadPaymentSummary(
+    leadId?: string,
+    partnerId?: string,
+    leadType?: LeadType,
+    leadStatus?: WipLeadStatus | NewLeadStatus,
+    startDate?: Date,
+    endDate?: Date,
+  ) {
     try {
       let timelineEntries = [];
       let payments = [];
@@ -1395,10 +1582,17 @@ export class LeadService {
       }
 
       // Fetch all payments for the relevant leads
-      payments = await this.paymentService.getPaymentsByLeadIdsAndStatus({
-        leadIds,
-        paymentStatus: PaymentStatus.COMPLETED,
-      });
+      const newPayments =
+        await this.paymentService.getPaymentsByLeadStatusAndType({
+          leadIds,
+          paymentStatus: PaymentStatus.COMPLETED,
+          leadType,
+          leadStatus,
+          startDate,
+          endDate,
+        });
+      payments = newPayments.payments;
+      leadIds = newPayments.leadIds;
 
       // Group payments by lead
       const paymentsByLead = payments.reduce((acc, payment) => {
@@ -1433,9 +1627,19 @@ export class LeadService {
         leadIds.map(async (leadId) => {
           const lead = await this.getLeadById(leadId);
           const leadPayments = paymentsByLead[leadId] || [];
-          const totalPayment = leadPayments.reduce(
-            (sum, payment) => sum + payment.amountShare,
-            0,
+          const totalFinalPayment = Number(
+            leadPayments
+              .reduce((sum, payment) => sum + payment.finalPrice, 0)
+              .toFixed(2),
+          );
+          const totalPayment = Number(
+            leadPayments
+              .reduce(
+                (sum, payment) =>
+                  sum + (payment.finalPrice - payment.totalTaxAmount),
+                0,
+              )
+              .toFixed(2),
           );
 
           // Calculate partner share for this lead
@@ -1474,8 +1678,11 @@ export class LeadService {
               plan: lead.data.plan,
               status: lead.data.status,
               createdBy: lead.data.createdBy,
+              createdAt: lead.data.createdAt,
+              updatedAt: lead.data.updatedAt,
             },
             totalPayment,
+            totalFinalPayment,
             partnerShare,
             payments: leadPayments.map((payment) => ({
               paymentId: payment._id,

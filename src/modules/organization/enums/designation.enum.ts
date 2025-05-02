@@ -1,5 +1,6 @@
 export enum DesignationName {
   COUNTRY_HEAD = 'Country Head',
+  SENIOR_CONSULTANT = 'Senior Consultant',
   REGIONAL_MANAGER = 'Regional Manager',
   AREA_MANAGER = 'Area Manager',
   BRANCH_MANAGER = 'Branch Manager',

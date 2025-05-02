@@ -6,4 +6,7 @@ export enum Permission {
   // REVIEW = 'REVIEW',
   MARK_PRIORITY = 'MARK_PRIORITY',
   // APPROVAL = 'APPROVAL',
+  PARTNER_APPROVAL = 'PARTNER_APPROVAL',
+
+  INVOICE = 'INVOICE',
 }

@@ -93,7 +93,50 @@ export const ITR_FILING_COMMON_DOCUMENTS = [
 ];
 
 export const PLAN_DOCUMENTS = {
-  [PlanName.INCOME_BELOW_50L]: [...ITR_FILING_COMMON_DOCUMENTS],
+  [PlanName.GST_REFUND]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.GST_MODIFICATION]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.BUSINESS_GROWTH_PLANNING_AND_STRATEGIES]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.M_AND_A_AND_FUNDRAISING]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.VIRTUAL_CFO]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.SUPER_PREMIUM_PLAN]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.ADVANCE_PLAN]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.BASIC_PLAN]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.STARTUP_PLAN]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.PROFESSIONAL_CONSULTATION]: [
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
+  [PlanName.INCOME_BELOW_50L]: [...ITR_FILING_COMMON_DOCUMENTS,
+    {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',}],
   [PlanName.INCOME_ABOVE_50L]: [
     ...ITR_FILING_COMMON_DOCUMENTS,
     {
@@ -162,9 +205,15 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload documents showing liabilities related to assets',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.FOREIGN_INCOME_AND_ASSETS]: [
     ...ITR_FILING_COMMON_DOCUMENTS,
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
     {
       name: 'Realised Summary of Foreign Broker',
       inputType: DocumentInputType.FILE,
@@ -226,6 +275,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Upload documents showing financial interest in foreign companies',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.ADVANCE_TAX_BASIC]: [
     {
@@ -263,6 +315,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload all TDS certificates received',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.ADVANCE_TAX_ADVANCED]: [
     {
@@ -291,6 +346,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload all TDS certificates received',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.COMPANY_FORMATION]: [
     {
@@ -378,15 +436,19 @@ export const PLAN_DOCUMENTS = {
       name: 'Capital Structure',
       description: 'Capital structure and shareholding details',
       docLink:
-        'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511630-List_of_Directors.xlsx',
+      'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511632-Capital_Structure_and_Shareholding.xlsx',
+       
     },
     {
       inputType: DocumentInputType.RELEVANT,
       name: 'List of Directors',
       docLink:
-        'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511632-Capital_Structure_and_Shareholding.xlsx',
+      'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511630-List_of_Directors.xlsx',
       description: 'Complete list of directors',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.ODI_ANNUAL_FILLING]: [
     {
@@ -425,6 +487,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Summary of the operations of the Joint Venture (JV) or Wholly Owned Subsidiary (WOS) in recent years.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.FDI_ANNUAL_FILLING]: [
     {
@@ -481,6 +546,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Explanation for any delay in the submission or completion of required processes or documentation.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.ODI_FDI_REMITTANCE_FILLING]: [
     {
@@ -525,8 +593,13 @@ export const PLAN_DOCUMENTS = {
       description:
         'Declaration as per the Foreign Exchange Management Act (FEMA) requirements related to the transaction.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
-  [PlanName.FEMA_CONSULTING]: [],
+  [PlanName.FEMA_CONSULTING]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
   [PlanName.ANNUAL_FILING_COMPANY]: [
     {
       name: 'Copy of Audited Financial Statement',
@@ -558,6 +631,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Statement containing the details of subsidiaries as per Form AOC-1, as per regulatory requirements (if applicable).',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.ANNUAL_FILING_11_LLP]: [
     {
@@ -602,6 +678,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Residential status of the partners, indicating whether they are residents or non-residents for taxation purposes.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.ANNUAL_FILING_8_LLP]: [
     {
@@ -628,8 +707,13 @@ export const PLAN_DOCUMENTS = {
       description:
         'Details of any contingent liabilities the company may be subject to in the future.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
-  [PlanName.OTHERS_FORMS_FILING_REGULAR]: [],
+  [PlanName.OTHERS_FORMS_FILING_REGULAR]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
   [PlanName.WINDING_UP]: [
     {
       name: 'Incorporation Certificate',
@@ -691,8 +775,13 @@ export const PLAN_DOCUMENTS = {
       description:
         'Acknowledgement receipt for the latest Income Tax Return (ITR) filed by the company or its partners.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
-  [PlanName.ANY_LEGAL_CONSULTING_FOR_ROC]: [],
+  [PlanName.ANY_LEGAL_CONSULTING_FOR_ROC]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
   [PlanName.LLP_FORMATION]: [
     {
       name: '2 Names for the proposed LLP',
@@ -801,6 +890,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Place of birth of all partners for identity and demographic verification.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.STARTUP_INDIA]: [
     {
@@ -881,6 +973,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Proof of funding or investments raised by the company, including venture capital, loans, or other sources of capital.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.PTRC_PTEC_REGISTRATION]: [
     {
@@ -948,6 +1043,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Cancelled cheque to verify the business bank account details.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.PARTNERSHIP_FIRM_REGISTRATION]: [
     {
@@ -968,6 +1066,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Letter granting authority to a person to act on behalf of the partners or company for specific legal or business actions.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.MSME_UDYAM_REGISTRATION]: [
     {
@@ -1036,6 +1137,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Certificate of incorporation for the company or LLP confirming its legal existence.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.IMPORT_EXPORT_CODE]: [
     {
@@ -1074,9 +1178,16 @@ export const PLAN_DOCUMENTS = {
       description:
         'Certificate of incorporation for an LLP confirming its legal existence.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
-  [PlanName.OFFICE_SETUP]: [],
-  [PlanName.GIFT_CITY_STRUCTURING]: [],
+  [PlanName.OFFICE_SETUP]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
+  [PlanName.GIFT_CITY_STRUCTURING]: [ {  name: 'Other documents',
+    inputType: DocumentInputType.FILE,
+    description: 'Upload if you have any other document',},],
   [PlanName.BUSINESS_REGULAR]: [
     {
       name: 'PAN Card',
@@ -1214,6 +1325,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Report on cryptocurrency trading activities for income and tax verification.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.BUSINESS_BASIC]: [
     {
@@ -1277,6 +1391,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Details of all gross cash receipts for financial and tax verification.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.CAPITAL_GAINS]: [
     ...ITR_FILING_COMMON_DOCUMENTS,
@@ -1310,6 +1427,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Details of any other assets sold, such as jewelry, artwork, or antiques, for tax and financial record-keeping.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.NRI_PREMIUM]: [
     {
@@ -1408,6 +1528,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Certificate for housing loan repayment for tax and financial purposes.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.TDS_BASIC]: [
     {
@@ -1453,6 +1576,9 @@ export const PLAN_DOCUMENTS = {
       docLink:
         'https://storage.googleapis.com/apt-bkt/uploads/temp/1739193132352-3. TDS - Other than Salary Return Draft file 1.xlsm',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.TAX_PLANNING_BASIC]: [
     {
@@ -1496,6 +1622,7 @@ export const PLAN_DOCUMENTS = {
       description:
         'Tax Deducted at Source (TDS) certificates showing the tax deducted by the payer and paid to the government.',
     },
+
   ],
   [PlanName.TAX_PLANNING_ADVANCED]: [
     {
@@ -1528,6 +1655,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Tax Deducted at Source (TDS) certificates showing the tax deducted by the payer and paid to the government.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.FOREIGN_REMITTANCE]: [
     {
@@ -1569,6 +1699,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'A declaration regarding the existence of a permanent establishment in the country for tax purposes.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.TDS_IMMOVABLE_PROPERTY]: [
     {
@@ -1603,6 +1736,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'The allotment letter issued for the transaction or investment.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.LOWER_TAX_DEDUCTION_CERTIFICATE]: [
     {
@@ -1689,6 +1825,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.TEXT,
       description: 'Specify if there was any TDS default (Yes / No).',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.TAX_AUDIT]: [
     {
@@ -1776,6 +1915,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Any supporting financial workings or documents for the filings.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.REPLY_TO_NOTICE_BASIC]: [
     {
@@ -1795,6 +1937,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Email correspondence related to the notice of an e-campaign or promotional activity.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.REPLY_TO_NOTICE_ADVANCED]: [
     {
@@ -1831,6 +1976,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Email correspondence related to the notice of an e-campaign or promotional activity.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.REPLY_TO_NOTICE_SCRUTINY]: [
     {
@@ -1845,6 +1993,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Notice issued for re-assessment under section 148A/148 for the respective assessment year.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.APPEAL_CIT_A]: [
     {
@@ -1871,6 +2022,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Any submissions made in response to the notices issued by the tax authorities.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.APPEAL_ITAT]: [
     {
@@ -1915,6 +2069,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Detailed grounds of appeal outlining the reasons for contesting the tax assessment or demand.',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.GST_REGISTRATION]: [
     {
@@ -2015,6 +2172,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload resolution for appointing authorised person',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.GST_CANCELLATION]: [
     {
@@ -2038,6 +2198,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Enter Balance Input Tax Credit of Inventory and Capital Goods',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.GST_NIL_RETURN]: [
     {
@@ -2046,6 +2209,9 @@ export const PLAN_DOCUMENTS = {
       description:
         'Upload declaration for no sales and purchases during the month',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.GST_RETURN_NORMAL]: [
     {
@@ -2089,6 +2255,9 @@ export const PLAN_DOCUMENTS = {
       description: 'Provide GSTR1 draft file for reference',
       docLink: 'https://example.com/gstr1-template', // Example link to template
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.GST_LUT]: [
     {
@@ -2101,6 +2270,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload KYC details of 2 witnesses',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.GSTR_9_9C]: [
     {
@@ -2138,6 +2310,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload Complete Signed Set of Financials file',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.GST_RETURN_COMPOSITE]: [
     {
@@ -2165,6 +2340,10 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload file with details for any adjustment required',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
+
   ],
   [PlanName.GST_ANNUAL_RETURN_COMPOSITE]: [
     {
@@ -2192,6 +2371,9 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload Credit Note Register file',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
   [PlanName.GST_APPEAL]: [
     {
@@ -2209,7 +2391,11 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.FILE,
       description: 'Upload supporting documents already submitted',
     },
+    {  name: 'Other documents',
+      inputType: DocumentInputType.FILE,
+      description: 'Upload if you have any other document',},
   ],
+
 
   // Add more plans as needed
 };

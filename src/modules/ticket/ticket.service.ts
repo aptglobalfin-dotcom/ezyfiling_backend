@@ -429,7 +429,7 @@ export class TicketService {
         createChatDto.attachmentIds?.map((id) => new Types.ObjectId(id)) || [],
     });
 
-    await chatMessage.save();
+   const savedChat= await chatMessage.save();
 
     // Update attachment references
     if (createChatDto.attachmentIds?.length) {
@@ -473,6 +473,24 @@ export class TicketService {
         model: 'Attachment',
         select: 'fileName fileUrl mimeType size',
       });
+
+    return getSuccessResponse(chat, HttpResponseMessage.OK);
+  }
+
+  async getTicketChatsv1(ticketId: string, userId: string) {
+    await this.getTicketById(ticketId, userId);
+
+    const chat = await this.chatModel
+      .find({ ticketId: new Types.ObjectId(ticketId) })
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('senderId', 'fullName email name')
+      .populate({
+        path: 'attachments',
+        model: 'Attachment',
+        select: 'fileName fileUrl mimeType size',
+      });
+      
 
     return getSuccessResponse(chat, HttpResponseMessage.OK);
   }

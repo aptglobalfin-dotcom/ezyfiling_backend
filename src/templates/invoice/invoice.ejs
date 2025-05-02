@@ -276,9 +276,11 @@
             <h3>Bill To,</h3>   
             <p><%= customerDetails?.name || 'Customer Name' %></p>
             <p>GSTIN: <%= taxNumber || 'NA' %></p>
-            <!-- <p>Address Line: <%= customerDetails?.address || '_____________' %></p>
-            <p>City: _____________ State: _____________</p>
-            <p>Pin Code: _____________</p> -->
+            <p>Address: <%= customerDetails?.address || '_____________' %></p>
+            <% if (customerDetails?.state) { %>
+                <p>State: <%= customerDetails.state %></p>
+              <% } %>
+            <p>Country: <%= customerDetails?.country || '_____________' %></p>
         </div>
 
         <table class="invoice-table">
@@ -319,15 +321,15 @@
             <div class="tax-details">
                 <p class="total-invoice"><span>Taxable Amount</span><span><%= (subTotal - discountAmount)?.toLocaleString('en-IN')+'.00' || '1,799.00' %></span></p>
                 <% if (!isMaharashtra) { %>
-                    <p class="total-invoice"><span>IGST 18%</span><span><%= igst?.toLocaleString('en-IN') || 'N/A' %></span></p>
+                    <p class="total-invoice"><span>IGST 18%</span><span><%= igst != null ? Number(igst).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : 'N/A' %></span></p>
                     <!-- <p class="total-invoice"><span>CGST 9.00%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
                     <!-- <p class="total-invoice"><span>SGST 9.00%</span><span><%= sgst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
                 <% } else { %>
-                    <p class="total-invoice"><span>CGST 9%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
-                    <p class="total-invoice"><span>SGST 9%</span><span><%= sgst?.toLocaleString('en-IN') || 'N/A' %></span></p>
+                    <p class="total-invoice"><span>CGST 9%</span><span><%= cgst != null ? Number(cgst).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : 'N/A' %></span></p>
+                    <p class="total-invoice"><span>SGST 9%</span><span><%= sgst != null ? Number(sgst).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : 'N/A' %></span></p>
                 <% } %>
                 <!-- <p class="total-invoice"><span>Round Off</span><span>0.18</span></p> -->
-                <p class="total-invoice"><span>Total Invoice Value</span><span><%= total?.toLocaleString('en-IN') || 'N/A' %></span></p>
+                <p class="total-invoice"><span>Total Invoice Value</span><span><%= total != null ? Number(total).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : 'N/A' %></span></p>
             </div>
         </div>
 

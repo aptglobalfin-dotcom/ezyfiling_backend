@@ -29,4 +29,8 @@ export class LeadAnalyticsDto {
   )
   @IsArray()
   serviceIds?: string[];
+
+  @IsOptional()
+  @IsMongoId()
+  teamId?: string;
 }

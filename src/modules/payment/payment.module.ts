@@ -16,13 +16,17 @@ import { OrganizationModule } from '../organization/organization.module';
 import { UserModule } from '../user/user.module';
 import { TaxService } from './services/tax.service';
 import { Country, CountrySchema } from '../service/schemas/country.schema';
+import { Lead, LeadSchema } from '../lead/schemas/lead.schema';
+import { User,UserSchema } from '../user/schemas/user.schema';
 @Module({
   imports: [
     ConfigModule,
     MongooseModule.forFeature([
       { name: Payment.name, schema: PaymentSchema },
       { name: PaymentAssignment.name, schema: PaymentAssignmentSchema },
+      { name: User.name, schema: UserSchema },
       { name: Country.name, schema: CountrySchema },
+      { name: Lead.name, schema: LeadSchema },
     ]),
     forwardRef(() => LeadModule),
     forwardRef(() => ServiceModule),

@@ -15,6 +15,17 @@ export class User extends Document {
   @Prop({ default: null })
   anniversary?: Date;
 
+  @Prop({ default: null })
+  address?: string;
+
+  @Prop({ default: null })
+  country?: string;
+
+  @Prop({ default: null })
+  state?: string;
+
+  
+
   // @Prop()
   // firstName?: string;
 

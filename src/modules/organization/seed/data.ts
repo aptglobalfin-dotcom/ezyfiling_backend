@@ -30,21 +30,21 @@ export const organizationSeedData = {
     { name: DesignationName.COUNTRY_HEAD, grade: 1 },
 
     // Admin - Rank 2,3,4
-    { name: DesignationName.REGIONAL_MANAGER, grade: 2 },
-    { name: DesignationName.AREA_MANAGER, grade: 3 },
-    { name: DesignationName.BRANCH_MANAGER, grade: 4 },
+    { name: DesignationName.SENIOR_CONSULTANT, grade: 2 },
+    // { name: DesignationName.AREA_MANAGER, grade: 3 },
+    // { name: DesignationName.BRANCH_MANAGER, grade: 4 },
 
     // Employee - Rank 5,6
-    { name: DesignationName.TEAM_LEAD, grade: 5 },
-    { name: DesignationName.SALES_EXECUTIVE, grade: 6 },
+    { name: DesignationName.TEAM_LEAD, grade: 3 },
+    // { name: DesignationName.SALES_EXECUTIVE, grade: 6 },
 
     // Analytics - Rank 7
-    { name: DesignationName.DATA_ANALYST, grade: 7 },
+    // { name: DesignationName.DATA_ANALYST, grade: 7 },
 
     // Partners - Rank 8
-    { name: DesignationName.CHANNEL_PARTNER, grade: 8 },
+    // { name: DesignationName.CHANNEL_PARTNER, grade: 8 },
 
-    { name: DesignationName.PARTNERS, grade: 9 },
+    { name: DesignationName.PARTNERS, grade: Number.MAX_SAFE_INTEGER },
   ],
 
   superAdmin: {

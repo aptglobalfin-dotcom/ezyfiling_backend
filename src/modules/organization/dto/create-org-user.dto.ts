@@ -83,4 +83,8 @@ export class CreateOrgUserDto {
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
+
+  @IsString()
+  @IsOptional()
+  employee_id?: string;
 }

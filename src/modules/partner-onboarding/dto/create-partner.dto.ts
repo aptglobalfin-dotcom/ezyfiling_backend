@@ -44,11 +44,9 @@ class PaymentDetailsDto {
 }
 
 class CertificateDto {
-
   @IsOptional()
   @IsString()
   ICAIMembershipNumber: string;
-
 
   @IsOptional()
   @IsString()
@@ -71,31 +69,29 @@ class ExperienceDto {
   @IsOptional()
   @IsString()
   previousProjectsOrClients?: string;
-
 }
 
 class LegalDto {
-
   @IsOptional()
   @IsBoolean()
   undertakingAttachmentId: boolean;
 
   @IsString()
   @IsNotEmpty()
-  companyOrPersonalProfileAttachmentId : string;
+  companyOrPersonalProfileAttachmentId: string;
 }
 
 class gstDto {
   @IsOptional()
   @IsString()
   gstNo: string;
-  
+
   @IsOptional()
   @IsString()
   gstAttachmentId?: string;
 }
 
-export class  CreatePartnerDto {
+export class CreatePartnerDto {
   @IsString()
   @IsNotEmpty()
   fullName: string;
@@ -156,7 +152,7 @@ export class  CreatePartnerDto {
   @ValidateNested()
   @Type(() => gstDto)
   gstDetails: gstDto;
- 
+
   @IsOptional()
   @ValidateNested()
   @Type(() => ExperienceDto)
@@ -171,14 +167,15 @@ export class  CreatePartnerDto {
   @Type(() => LegalDto)
   legal: LegalDto;
 
-  @IsStrongPassword({
-    minLength: 8,
-    minLowercase: 1,
-    minUppercase: 1,
-    minNumbers: 1,
-    minSymbols: 1,
-  })
-  password: string;
+  // @IsStrongPassword({
+  //   minLength: 8,
+  //   minLowercase: 1,
+  //   minUppercase: 1,
+  //   minNumbers: 1,
+  //   minSymbols: 1,
+  // })
+  // @IsOptional()
+  // password?: string;
 
   @IsNumber()
   @IsOptional()

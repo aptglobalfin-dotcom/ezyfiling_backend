@@ -33,7 +33,6 @@ export class PartnerOnboardingController {
   async download() {
     return this.partnerOnboardingService.findAllUsers();
   }
-
   @Get(':id')
   async findById(@Param('id') id: string) {
     return this.partnerOnboardingService.findById(id);
