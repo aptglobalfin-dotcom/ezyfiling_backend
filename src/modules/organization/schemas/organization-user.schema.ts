@@ -49,6 +49,9 @@ export class OrganizationUser extends Document {
   @Prop({ default: true })
   isActive: boolean;
 
+  @Prop({ default: false })
+  isDeleted: boolean;
+
   @Prop({ type: Number })
   hourlyRate: number;
 
