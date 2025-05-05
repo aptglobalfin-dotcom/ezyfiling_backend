@@ -631,6 +631,10 @@ export class PartnerOnboardingService {
 
     const skip = (page - 1) * limit;
 
+  // Create a base query without status filter to use for status-specific counts
+  const baseQueryForCounts = { ...query };
+  delete baseQueryForCounts.status; // Remove status filter if present
+
     const [partners, total, totalPartners, 
       verifiedPartners, 
       unverifiedPartners, 
@@ -668,10 +672,10 @@ export class PartnerOnboardingService {
         .lean()
         .exec(),
       this.partnerModel.countDocuments(query),
-      this.partnerModel.countDocuments({}), // Total partners
-      this.partnerModel.countDocuments({ status: PartnerStatus.VERIFIED }), // Verified partners
-      this.partnerModel.countDocuments({ status: PartnerStatus.UNVERIFIED }), // Unverified partners
-      this.partnerModel.countDocuments({ status: PartnerStatus.REJECTED }), // Rejected partners
+      this.partnerModel.countDocuments(baseQueryForCounts), // Total partners
+      this.partnerModel.countDocuments({...baseQueryForCounts, status: PartnerStatus.VERIFIED }), // Verified partners
+      this.partnerModel.countDocuments({...baseQueryForCounts, status: PartnerStatus.UNVERIFIED }), // Unverified partners
+      this.partnerModel.countDocuments({...baseQueryForCounts, status: PartnerStatus.REJECTED }), // Rejected partners
     ]);
 
     return getSuccessResponse(
