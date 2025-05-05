@@ -631,7 +631,10 @@ export class PartnerOnboardingService {
 
     const skip = (page - 1) * limit;
 
-    const [partners, total] = await Promise.all([
+    const [partners, total, totalPartners, 
+      verifiedPartners, 
+      unverifiedPartners, 
+      rejectedPartners] = await Promise.all([
       this.partnerModel
         .find(query)
         .populate({
@@ -665,6 +668,10 @@ export class PartnerOnboardingService {
         .lean()
         .exec(),
       this.partnerModel.countDocuments(query),
+      this.partnerModel.countDocuments({}), // Total partners
+      this.partnerModel.countDocuments({ status: PartnerStatus.VERIFIED }), // Verified partners
+      this.partnerModel.countDocuments({ status: PartnerStatus.UNVERIFIED }), // Unverified partners
+      this.partnerModel.countDocuments({ status: PartnerStatus.REJECTED }), // Rejected partners
     ]);
 
     return getSuccessResponse(
@@ -676,6 +683,12 @@ export class PartnerOnboardingService {
           limit,
           pages: Math.ceil(total / limit),
         },
+        counts: {
+          totalPartners,
+          verifiedPartners,
+          unverifiedPartners,
+          rejectedPartners,
+        }
       },
       HttpResponseMessage.OK,
     );
