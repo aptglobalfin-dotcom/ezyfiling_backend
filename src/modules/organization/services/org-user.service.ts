@@ -668,7 +668,16 @@ export class OrganizationUserService {
       }
     }
 
-    const [users, total] = await Promise.all([
+    // Create a base query without isDeleted filter to count all users
+    const baseQueryForCounts = { ...filterQuery };
+
+    // Add isDeleted: false to the main query to exclude deleted users from results
+    filterQuery.isDeleted = { $ne: true };
+
+    const [users, total, totalUsers, 
+      activeUsers, 
+      inactiveUsers, 
+      deletedUsers] = await Promise.all([
       this.orgUserModel
         .find(filterQuery)
         .populate({
@@ -703,6 +712,10 @@ export class OrganizationUserService {
         .limit(limit)
         .lean(),
       this.orgUserModel.countDocuments(filterQuery),
+      this.orgUserModel.countDocuments(baseQueryForCounts), // Total users (including deleted)
+    this.orgUserModel.countDocuments({ ...baseQueryForCounts, isActive: true, isDeleted: { $ne: true } }), // Active users
+    this.orgUserModel.countDocuments({ ...baseQueryForCounts, isActive: false, isDeleted: { $ne: true } }), // Inactive users
+    this.orgUserModel.countDocuments({ ...baseQueryForCounts, isDeleted: true }), // Deleted users
     ]);
 
     return getSuccessResponse(
@@ -714,6 +727,12 @@ export class OrganizationUserService {
           limit,
           pages: Math.ceil(total / limit),
         },
+        counts: {
+          totalUsers,
+          activeUsers,
+          inactiveUsers,
+          deletedUsers,
+        }
       },
       HttpResponseMessage.OK,
     );
@@ -757,12 +776,16 @@ export class OrganizationUserService {
   }
 
   async deleteUser(id: string) {
-    const user = await this.orgUserModel.findByIdAndDelete(
+    const user = await this.orgUserModel.findById(
       new Types.ObjectId(id),
     );
     if (!user) {
       throw new NotFoundException('User not found');
     }
+    await this.orgUserModel.findByIdAndUpdate(
+      new Types.ObjectId(id),
+      { isDeleted: true }
+    );
     await this.orgUserModel.findByIdAndUpdate(user.reportingManager, {
       $pull: {
         reportingTeam: new Types.ObjectId(user.id),
