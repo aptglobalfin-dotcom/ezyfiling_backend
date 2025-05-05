@@ -319,7 +319,8 @@
             </div>
             
             <div class="tax-details">
-                <p class="total-invoice"><span>Taxable Amount</span><span><%= (subTotal - discountAmount)?.toLocaleString('en-IN')+'.00' || '1,799.00' %></span></p>
+                <p class="total-invoice"><span>Taxable Amount</span><span><%= (Number(subTotal - discountAmount)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                    || '1,799.00' %></span></p>
                 <% if (!isMaharashtra) { %>
                     <p class="total-invoice"><span>IGST 18%</span><span><%= igst != null ? Number(igst).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : 'N/A' %></span></p>
                     <!-- <p class="total-invoice"><span>CGST 9.00%</span><span><%= cgst?.toLocaleString('en-IN') || 'N/A' %></span></p> -->
