@@ -56,6 +56,7 @@ import ct from 'countries-and-timezones';
 import { Lead } from '../lead/schemas/lead.schema';
 import { User } from '../user/schemas/user.schema';
 import { GetClientInformationDto } from './dto/get-client-information.dto';
+import { UpdateTaxDetailDto } from './dto/update-tax-detail.dto';
 
 @Injectable()
 export class PaymentService {
@@ -756,7 +757,7 @@ export class PaymentService {
             lead: new Types.ObjectId(generatePaymentDto.leadId),
             taxBreakdown: priceBreakdown.taxBreakdown,
             totalTaxAmount: priceBreakdown.totalTaxAmount,
-            // taxDetails: generatePaymentDto.taxDetails, // Include tax details
+            taxDetails: generatePaymentDto.taxDetails, // Include tax details
             finalPrice: priceBreakdown.finalPrice,
           },
         ],
@@ -1916,4 +1917,25 @@ export class PaymentService {
 
     }
   
+    async updateTaxDetail(updatetaxDetailDto:UpdateTaxDetailDto){
+
+      const { orderId, taxDetails } = updatetaxDetailDto;
+
+      if (!orderId) {
+        throw new BadRequestException('Order ID is required');
+      }
+
+
+      const payment = await this.paymentModel.findOne({orderId});
+      if(!payment){
+        throw new NotFoundException('Payment not found');
+      }
+      if (taxDetails){
+      payment.taxDetails =taxDetails;
+      }
+      await payment.save();
+      return payment;
+
+    }
+
   }
