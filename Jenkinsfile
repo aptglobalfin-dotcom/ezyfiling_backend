@@ -1,5 +1,3 @@
-// Here is the pipeline script without using the GCP credentails 
-
 pipeline {
     agent any
 
