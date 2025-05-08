@@ -23,13 +23,13 @@ export const generateInvoiceHTML = async (data: {
   const discountAmount = data.payment.discountAmount || 0;
   const taxNumber = data.payment?.taxDetails?.taxNumber;
   const state=data.customerDetails.state;
-  const isMaharashtra = taxNumber ? taxNumber.startsWith('27') : true && true;
+  let isMaharashtra = taxNumber ? taxNumber.startsWith('27') : true && true;
 
   let igst = 0;
   let cgst = 0;
   let sgst = 0;
-
   if (!isMaharashtra || state.toLowerCase() != 'maharashtra') {
+    isMaharashtra = false;
     igst = data.payment.totalTaxAmount;
   } else {
     cgst = data.payment.totalTaxAmount / 2;
