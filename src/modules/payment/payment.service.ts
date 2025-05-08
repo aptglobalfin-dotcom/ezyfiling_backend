@@ -1860,6 +1860,7 @@ export class PaymentService {
         paymentInfo: {
           payments: payments.map(payment => ({
             id: payment._id,
+            leadId: payment.lead?._id || 'N/A',
             leadNo: payment.lead?.leadNo || 'N/A',
             amount: payment.finalPrice || payment.amount,
             date: payment.updatedAt || payment.createdAt,
