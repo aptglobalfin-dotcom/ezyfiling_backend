@@ -54,11 +54,15 @@ async handleSendMessage(
   @MessageBody() payload: { ticketId: string, message: string,senderType: UserType,senderId:string,attachmentIds?: string[] },
   @ConnectedSocket() client: Socket,
 ) {
+
+   // First, mark all previous messages as seen
+  await this.ticketService.markAllTicketMessagesAsSeen(payload.ticketId, payload.senderId);
   const createChatDto: CreateChatMessageDto = {
         ticketId: payload.ticketId,
         message: payload.message,
         senderType: payload.senderType,
-        attachmentIds: payload.attachmentIds || []
+        attachmentIds: payload.attachmentIds || [],
+
       };
 
   const room = `ticket-${payload.ticketId}`;
@@ -74,6 +78,9 @@ async handleSendMessagev1(
   @MessageBody() payload: { leadId: string, message: string,senderType: UserType,senderId:string,attachmentIds?: string[] },
   @ConnectedSocket() client: Socket,
 ) {
+
+  // First, mark all previous messages as seen
+  await this.leadService.markAllLeadMessagesAsSeen(payload.leadId, payload.senderId);
   const createChatDto: CreateLeadChatDto = {
         message: payload.message,
         senderType: payload.senderType,

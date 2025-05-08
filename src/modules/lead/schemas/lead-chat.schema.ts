@@ -32,6 +32,9 @@ export class LeadChat extends Document {
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Attachment' }] })
   attachments?: Types.ObjectId[];
+
+  @Prop({ default: false })
+  isSeen: boolean;
 }
 
 export const LeadChatSchema = SchemaFactory.createForClass(LeadChat);

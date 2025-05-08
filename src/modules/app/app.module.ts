@@ -28,7 +28,7 @@ import { PartnerOnboardingModule } from '../partner-onboarding/partner-onboardin
 import { PaymentModule } from '../payment/payment.module';
 import { ReminderJob } from '../../services/cron/reminder.job';
 import { ChatModule } from '../../services/socket/chat.module';
-
+import{ NotificationModule } from '../notification/notification.module';
 // The AppModule is the root module of the application.
 // It imports other modules such as RoleModule, AuthModule, and UserModule,
 // and configures global settings like ConfigModule, CacheModule, and MongooseModule.
@@ -60,7 +60,8 @@ import { ChatModule } from '../../services/socket/chat.module';
     PartnerOnboardingModule,
     PaymentModule,
     ScheduleModule.forRoot(),
-    ChatModule
+    ChatModule,
+    NotificationModule,
   ],
   controllers: [AppController],
   providers: [

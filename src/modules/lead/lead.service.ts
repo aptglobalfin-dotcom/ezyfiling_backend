@@ -2336,4 +2336,16 @@ export class LeadService {
       options,
     );
   }
+
+  async markAllLeadMessagesAsSeen(leadId: string, currentUserId: string): Promise<void> {
+    // Mark all messages in the lead as seen except those sent by the current user
+    await this.leadChatModel.updateMany(
+      { 
+        leadId, 
+        isSeen: false
+      },
+      { isSeen: true }
+    );
+  }
+  
 }

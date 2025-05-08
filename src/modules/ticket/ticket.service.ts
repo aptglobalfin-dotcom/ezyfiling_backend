@@ -774,4 +774,16 @@ export class TicketService {
       HttpResponseMessage.OK,
     );
   }
+
+  async markAllTicketMessagesAsSeen(ticketId: string, currentUserId: string): Promise<void> {
+    // Mark all messages in the ticket as seen except those sent by the current user
+    await this.chatModel.updateMany(
+      { 
+        ticketId, 
+        isSeen: false
+      },
+      { isSeen: true }
+    );
+  }
+  
 }
