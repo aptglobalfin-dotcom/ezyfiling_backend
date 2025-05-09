@@ -1854,10 +1854,7 @@ export class PaymentService {
           state: user.state || 'N/A',
           serviceNames,
           serviceIds,
-          totalPayment:totalPayment.toLocaleString('en-IN', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          }),
+          totalPayment,
           paymentStatus
         },
         paymentInfo: {
@@ -1865,19 +1862,14 @@ export class PaymentService {
             id: payment._id,
             leadId: payment.lead?._id || 'N/A',
             leadNo: payment.lead?.leadNo || 'N/A',
-            amount: payment.finalPrice.toLocaleString('en-IN', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2}),
+            amount: payment.finalPrice,
             date: payment.updatedAt || payment.createdAt,
             gstNumber: payment.taxDetails?.taxNumber || 'N/A',
             serviceName:payment?.planId?.service?.name || 'N/A',
             planName: payment?.planId?.name || 'N/A',
             
           })),
-          totalPayment:totalPayment.toLocaleString('en-IN', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          }),
+          totalPayment,
           paymentStatus
         }
       };

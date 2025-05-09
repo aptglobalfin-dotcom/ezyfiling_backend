@@ -28,7 +28,7 @@ export const generateInvoiceHTML = async (data: {
   let igst = 0;
   let cgst = 0;
   let sgst = 0;
-  if (!isMaharashtra || state.toLowerCase() != 'maharashtra') {
+  if (!isMaharashtra || state.toLowerCase() != 'maharashtra' || !state) {
     isMaharashtra = false;
     igst = data.payment.totalTaxAmount;
   } else {

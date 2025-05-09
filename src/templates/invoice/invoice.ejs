@@ -342,6 +342,9 @@
             <ul style="font-size: 9px">
             <li>Thank you for the business.</li>
             <li>This is system generated tax invoice; hence signature is not required.</li>
+            <% if (customerDetails?.country && customerDetails.country.toLowerCase() !== 'india') { %>
+                <li>We have submitted the LUT and are exporting services without charging tax, in accordance with GST provisions.</li>
+                <% } %>
             </ul>
             <br>
             <p><strong  style="font-size: 11px">Terms & Conditions:</strong></p>
