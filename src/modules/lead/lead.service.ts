@@ -2337,15 +2337,26 @@ export class LeadService {
     );
   }
 
-  async markAllLeadMessagesAsSeen(leadId: string, currentUserId: string): Promise<void> {
-    // Mark all messages in the lead as seen except those sent by the current user
-    await this.leadChatModel.updateMany(
+  async markAllLeadMessagesAsSeen(leadId: string): Promise<void> {
+    // Mark all messages in the lead as seen 
+  const leadObjectId = new Types.ObjectId(leadId);
+   await this.leadChatModel.updateMany(
       { 
-        leadId, 
+        leadId:leadObjectId, 
         isSeen: false
       },
-      { isSeen: true }
+      { $set: { isSeen: true }  }
     );
+
   }
-  
+  async getLeadMessages(leadId: string, page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const messages = await this.leadChatModel
+      .find({ leadId })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .exec();
+    return messages;
+  }
 }

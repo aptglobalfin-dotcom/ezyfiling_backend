@@ -34,7 +34,7 @@ export class NotificationService {
         select: 'name'
       }
     });
-    console.log(userLeads,"<<userleads");
+    // console.log(userLeads,"<<userleads");
     // Step 2: Find all tickets associated with this user
     const userTickets = await this.ticketModel.find({
       $or: [
@@ -43,7 +43,7 @@ export class NotificationService {
       ]
     }).select('_id ticketNo title').populate('service', 'name');
     
-    console.log(userTickets,"<<userTickets");
+    // console.log(userTickets,"<<userTickets");
     // Step 3: Get all unseen lead chat messages
     const unseenLeadMessages = await this.leadChatModel.find({
       leadId: { $in: userLeads.map(lead => lead._id) },
@@ -64,7 +64,7 @@ export class NotificationService {
         }
       }
     }).sort({ createdAt: -1 });
-    console.log(unseenLeadMessages,"<<unseenLeadMessages");
+    // console.log(unseenLeadMessages,"<<unseenLeadMessages");
     
     // Step 4: Get all unseen ticket chat messages
     const unseenTicketMessages = await this.chatMessageModel.find({
@@ -82,7 +82,7 @@ export class NotificationService {
         select: 'name'
       }
     }).sort({ createdAt: -1 });
-    console.log(unseenTicketMessages,"<<unseenTicketMessages");
+    // console.log(unseenTicketMessages,"<<unseenTicketMessages");
     // Step 5: Format the lead messages
     const formattedLeadMessages = unseenLeadMessages.map(msg => {
       // Use type assertion and optional chaining to safely access properties
@@ -104,7 +104,7 @@ export class NotificationService {
         createdAt: msgDoc.createdAt || new Date() // Use the casted document to access createdAt
       };
     });
-    console.log(formattedLeadMessages,"<<formattedLeadMessages");
+    // console.log(formattedLeadMessages,"<<formattedLeadMessages");
     
     // Step 6: Format the ticket messages
     const formattedTicketMessages = unseenTicketMessages.map(msg => {
@@ -127,14 +127,14 @@ export class NotificationService {
         createdAt: msgDoc.createdAt || new Date() // Use the casted document to access createdAt
       };
     });
-    console.log(formattedTicketMessages,"<<formattedTicketMessages");
+    // console.log(formattedTicketMessages,"<<formattedTicketMessages");
     
     // Step 7: Combine and sort all messages by creation date
     const allMessages = [
       ...formattedLeadMessages,
       ...formattedTicketMessages
     ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    console.log(allMessages,"<<allMessages");
+    // console.log(allMessages,"<<allMessages");
     // Step 8: Return the formatted response
     return getSuccessResponse({
       totalCount: allMessages.length,
@@ -143,4 +143,54 @@ export class NotificationService {
       messages: allMessages
     }, HttpResponseMessage.OK);
   }
+
+  // Add this method to the NotificationService class
+
+async markAllMessagesSeen(userId: string) {
+    const userObjectId = new Types.ObjectId(userId);
+    
+    // Step 1: Find all leads associated with this user
+    const userLeads = await this.leadModel.find({
+      $or: [
+        { createdBy: userObjectId },
+        { assignedTo: userObjectId }
+      ]
+    }).select('_id');
+    
+    // Step 2: Find all tickets associated with this user
+    const userTickets = await this.ticketModel.find({
+      $or: [
+        { createdBy: userObjectId },
+        { assignedTo: userObjectId }
+      ]
+    }).select('_id');
+    
+    // Step 3: Mark all unseen lead chat messages as seen
+    const leadChatResult = await this.leadChatModel.updateMany(
+      {
+        leadId: { $in: userLeads.map(lead => lead._id) },
+        isSeen: false,
+        senderId: { $ne: userObjectId }
+      },
+      { $set: { isSeen: true } }
+    );
+    
+    // Step 4: Mark all unseen ticket chat messages as seen
+    const ticketChatResult = await this.chatMessageModel.updateMany(
+      {
+        ticketId: { $in: userTickets.map(ticket => ticket._id) },
+        isSeen: false,
+        senderId: { $ne: userObjectId }
+      },
+      { $set: { isSeen: true } }
+    );
+    
+    // Return the result with counts of updated messages
+    return getSuccessResponse({
+      leadMessagesMarkedSeen: leadChatResult.modifiedCount,
+      ticketMessagesMarkedSeen: ticketChatResult.modifiedCount,
+      totalMessagesMarkedSeen: leadChatResult.modifiedCount + ticketChatResult.modifiedCount
+    }, HttpResponseMessage.OK);
+  }
+  
 }

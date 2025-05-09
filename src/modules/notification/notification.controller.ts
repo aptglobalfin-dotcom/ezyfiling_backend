@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Post } from '@nestjs/common';
 import { NotificationService } from './notification.service';
 import { ExtractUserId } from '../../common/decorators/extract-userid';
 @Controller({
@@ -12,5 +12,10 @@ export class NotificationController {
   @Get('unseen-messages')
   async getUnseenMessages(@ExtractUserId() userId: string) {
     return this.notificationService.getUnseenMessages(userId);
+  }
+
+  @Post('mark-all-seen')
+  async markAllMessagesSeen(@ExtractUserId() userId: string) {
+    return this.notificationService.markAllMessagesSeen(userId);
   }
 }

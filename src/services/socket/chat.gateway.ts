@@ -23,14 +23,16 @@ export class ChatGateway implements OnGatewayConnection {
   @WebSocketServer()
   server: Server;
 
-  handleConnection(client: Socket) {
+  async handleConnection(client: Socket) {
     const leadId = client.handshake.query.leadId as string;
     const ticketId = client.handshake.query.ticketId as string;
     if (leadId) {
+      await this.leadService.markAllLeadMessagesAsSeen(leadId);
       client.join(leadId);
       console.log(`Client joined room: ${leadId}`);
     }
     if (ticketId) {
+      await this.ticketService.markAllTicketMessagesAsSeen(ticketId);
       client.join(`ticket-${ticketId}`);
       console.log(`Client joined ticket room: ticket-${ticketId}`);
     }
@@ -56,7 +58,7 @@ async handleSendMessage(
 ) {
 
    // First, mark all previous messages as seen
-  await this.ticketService.markAllTicketMessagesAsSeen(payload.ticketId, payload.senderId);
+  await this.ticketService.markAllTicketMessagesAsSeen(payload.ticketId);
   const createChatDto: CreateChatMessageDto = {
         ticketId: payload.ticketId,
         message: payload.message,
@@ -80,7 +82,7 @@ async handleSendMessagev1(
 ) {
 
   // First, mark all previous messages as seen
-  await this.leadService.markAllLeadMessagesAsSeen(payload.leadId, payload.senderId);
+  await this.leadService.markAllLeadMessagesAsSeen(payload.leadId);
   const createChatDto: CreateLeadChatDto = {
         message: payload.message,
         senderType: payload.senderType,

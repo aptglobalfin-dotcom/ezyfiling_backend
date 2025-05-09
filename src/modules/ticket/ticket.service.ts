@@ -775,14 +775,15 @@ export class TicketService {
     );
   }
 
-  async markAllTicketMessagesAsSeen(ticketId: string, currentUserId: string): Promise<void> {
+  async markAllTicketMessagesAsSeen(ticketId: string): Promise<void> {
     // Mark all messages in the ticket as seen except those sent by the current user
+    const ticketObjectId = new Types.ObjectId(ticketId);
     await this.chatModel.updateMany(
       { 
-        ticketId, 
+        ticketId:ticketObjectId, 
         isSeen: false
       },
-      { isSeen: true }
+      { $set: { isSeen: true }  }
     );
   }
   
