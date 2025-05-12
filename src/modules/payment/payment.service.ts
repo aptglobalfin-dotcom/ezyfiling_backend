@@ -116,21 +116,32 @@ export class PaymentService {
         finalPrice,
       } = createOrderDto;
       const orderAmount = finalPrice * 100;
-      let IGST=0;
-      let CGST=0;
-      let SGST=0;
+      let IGST = 0;
+      let CGST = 0;
+      let SGST = 0;
+
       const response = await this.userService.findById(userId);
       const user = response.data.user;
-      if(user.state){
+
+      // Prefer taxNumber if present
+      const taxNumber = taxDetails?.taxNumber;
+      if (taxNumber && taxNumber.startsWith("27")) {
+        // Maharashtra via GSTIN
+        CGST = totalTaxAmount / 2;
+        SGST = totalTaxAmount / 2;
+      } else if (taxNumber) {
+        // Other state via GSTIN
+        IGST = totalTaxAmount;
+      } else if (user.state) {
         const state = user.state.toLowerCase();
-        if(state!=="maharashtra"){
-          IGST=0.18*amount;
-        }
-        else{
-          CGST=0.09*amount;
-          SGST=0.09*amount;
+        if (state === "maharashtra") {
+          CGST = totalTaxAmount / 2;
+          SGST = totalTaxAmount / 2;
+        } else {
+          IGST = totalTaxAmount;
         }
       }
+
 
       // Create Razorpay order
       const order = await this.razorpay.orders.create({
@@ -222,6 +233,40 @@ export class PaymentService {
       if (payment.status === PaymentStatus.COMPLETED) {
         return getSuccessResponse({ verified: true }, HttpResponseMessage.OK);
       }
+
+        // Calculate tax distribution based on user's state or GST number
+      let IGST = 0;
+      let CGST = 0;
+      let SGST = 0;
+      const totalTaxAmount = payment.totalTaxAmount || 0;
+
+      // Get user details to determine state
+      const response = await this.userService.findById(userId);
+      const user = response?.data?.user;
+
+      // Prefer taxNumber if present
+      const taxNumber = payment.taxDetails?.taxNumber;
+      if (taxNumber && taxNumber.startsWith("27")) {
+        // Maharashtra via GSTIN
+        CGST = totalTaxAmount / 2;
+        SGST = totalTaxAmount / 2;
+      } else if (taxNumber) {
+        // Other state via GSTIN
+        IGST = totalTaxAmount;
+      } else if (user?.state) {
+        const state = user.state.toLowerCase();
+        if (state === "maharashtra") {
+          CGST = totalTaxAmount / 2;
+          SGST = totalTaxAmount / 2;
+        } else {
+          IGST = totalTaxAmount;
+        }
+      }
+
+      // Update payment with tax distribution
+      payment.IGST = IGST;
+      payment.CGST = CGST;
+      payment.SGST = SGST;
 
       payment.invoiceNo = await this.generateInvoiceNumber(payment as any);
       payment.invoiceDate = new Date().toISOString();
@@ -729,19 +774,29 @@ export class PaymentService {
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
-    let IGST=0;
-    let CGST=0;
-    let SGST=0;
+    let IGST = 0;
+    let CGST = 0;
+    let SGST = 0;
+
     const response = await this.userService.findById(userId);
     const user = response.data.user;
-    if(user.state){
+
+    // Prefer taxNumber if present
+    const taxNumber = generatePaymentDto.taxDetails?.taxNumber;
+    if (taxNumber && taxNumber.startsWith("27")) {
+      // Maharashtra via GSTIN
+      CGST = generatePaymentDto.amount * 0.09;
+      SGST = generatePaymentDto.amount * 0.09;
+    } else if (taxNumber) {
+      // Other state via GSTIN
+      IGST = generatePaymentDto.amount * 0.18;
+    } else if (user.state) {
       const state = user.state.toLowerCase();
-      if(state!=="maharashtra"){
-        IGST=0.18*generatePaymentDto.amount;
-      }
-      else{
-        CGST=0.09*generatePaymentDto.amount;
-        SGST=0.09*generatePaymentDto.amount;
+      if (state === "maharashtra") {
+        CGST = generatePaymentDto.amount * 0.09;
+        SGST = generatePaymentDto.amount * 0.09;
+      } else {
+        IGST = generatePaymentDto.amount * 0.18;
       }
     }
  
