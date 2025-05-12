@@ -1634,7 +1634,7 @@ export class PaymentService {
       })
       .populate({
         path: 'userId',
-        select: 'fullName',
+        select: 'fullName country state',
       })
       .lean();
 
@@ -1674,6 +1674,7 @@ export class PaymentService {
       //   // For other states, the entire tax amount is IGST
       //   igst = totalTaxAmount;
       // }
+      const ismaharashtra= payment.userId?.state?.toLowerCase() === 'maharashtra';
       const isMaharashtra = payment.taxDetails?.taxNumber
         ? payment.taxDetails?.taxNumber.startsWith('27')
         : true && true;
@@ -1683,7 +1684,7 @@ export class PaymentService {
       let cgst = 0;
       let sgst = 0;
 
-      if (!isMaharashtra) {
+      if (!ismaharashtra || !isMaharashtra) {
         igst = totalTaxAmount;
       } else {
         cgst = totalTaxAmount / 2;
