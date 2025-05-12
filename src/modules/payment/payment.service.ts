@@ -140,6 +140,10 @@ export class PaymentService {
         } else {
           IGST = totalTaxAmount;
         }
+       
+      }
+      else{
+        IGST = totalTaxAmount;
       }
 
 
@@ -262,6 +266,10 @@ export class PaymentService {
           IGST = totalTaxAmount;
         }
       }
+      else {
+        IGST = totalTaxAmount;
+      }
+      
 
       // Update payment with tax distribution
       payment.IGST = IGST;
@@ -798,6 +806,9 @@ export class PaymentService {
       } else {
         IGST = generatePaymentDto.amount * 0.18;
       }
+    }
+    else{
+      IGST =generatePaymentDto.amount * 0.18;
     }
  
     const session = await this.paymentModel.startSession();
