@@ -80,6 +80,15 @@ export class Payment extends Document {
   @Prop({ type: Number, default: 0 })
   totalTaxAmount: number;
 
+  @Prop({ type: Number, default: 0 })
+  IGST?: number;
+
+  @Prop({ type: Number, default: 0 })
+  CGST?: number;
+
+  @Prop({ type: Number, default: 0 })
+  SGST?: number;
+
   @Prop({
     type: {
       taxNumber: { type: String },
