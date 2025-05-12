@@ -53,6 +53,18 @@ export class CreateOrderDto {
 
   @IsNumber()
   @IsOptional()
+  IGST?: number;
+
+  @IsNumber()
+  @IsOptional()
+  CGST?: number;
+
+  @IsNumber()
+  @IsOptional()
+  SGST?: number;
+
+  @IsNumber()
+  @IsOptional()
   finalPrice: number;
 
   @IsOptional()

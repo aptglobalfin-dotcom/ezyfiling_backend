@@ -116,6 +116,21 @@ export class PaymentService {
         finalPrice,
       } = createOrderDto;
       const orderAmount = finalPrice * 100;
+      let IGST=0;
+      let CGST=0;
+      let SGST=0;
+      const response = await this.userService.findById(userId);
+      const user = response.data.user;
+      if(user.state){
+        const state = user.state.toLowerCase();
+        if(state!=="maharashtra"){
+          IGST=0.18*amount;
+        }
+        else{
+          CGST=0.09*amount;
+          SGST=0.09*amount;
+        }
+      }
 
       // Create Razorpay order
       const order = await this.razorpay.orders.create({
@@ -135,6 +150,9 @@ export class PaymentService {
         discountAmount: discountAmount || 0,
         taxBreakdown,
         totalTaxAmount,
+        IGST,
+        SGST,
+        CGST,
         taxDetails,
         planMetadata,
         status: PaymentStatus.PENDING,
@@ -148,6 +166,9 @@ export class PaymentService {
         discountAmount: discountAmount || 0,
         taxBreakdown,
         totalTaxAmount,
+        IGST,
+        SGST,
+        CGST,
       };
     } catch (error) {
       this.logger.error('Error creating order:', error);
@@ -708,7 +729,22 @@ export class PaymentService {
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
-
+    let IGST=0;
+    let CGST=0;
+    let SGST=0;
+    const response = await this.userService.findById(userId);
+    const user = response.data.user;
+    if(user.state){
+      const state = user.state.toLowerCase();
+      if(state!=="maharashtra"){
+        IGST=0.18*generatePaymentDto.amount;
+      }
+      else{
+        CGST=0.09*generatePaymentDto.amount;
+        SGST=0.09*generatePaymentDto.amount;
+      }
+    }
+ 
     const session = await this.paymentModel.startSession();
     session.startTransaction();
 
@@ -726,6 +762,7 @@ export class PaymentService {
           throw new BadRequestException('Invalid tax number format');
         }
       }
+
 
       // Calculate taxes using TaxService
       const priceBreakdown = await this.taxService.calculateTaxes(
@@ -759,6 +796,9 @@ export class PaymentService {
             totalTaxAmount: priceBreakdown.totalTaxAmount,
             taxDetails: generatePaymentDto.taxDetails, // Include tax details
             finalPrice: priceBreakdown.finalPrice,
+            IGST,
+            CGST,
+            SGST,
           },
         ],
         { session },
@@ -1700,9 +1740,9 @@ export class PaymentService {
         invoiceUrl: payment.invoiceUrl,
         Rate: payment.taxBreakdown?.[0]?.percentage || 18,
         TaxableValue: payment.amount,
-        igst,
-        cgst,
-        sgst,
+        igst:payment?.IGST ?? igst ,
+        cgst:payment?.CGST ?? cgst,
+        sgst:payment?.SGST ?? sgst,
         sacCode: payment.planId?.sacCode || 'N/A',
         couponDiscount: payment.discountAmount || 'N/A',
       };
