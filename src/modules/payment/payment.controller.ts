@@ -65,10 +65,13 @@ export class PaymentController {
     @ExtractUserId() userId,
     @Body() generatePaymentDto: GeneratePaymentDto,
   ) {
+    
     const response = await this.paymentService.generatePayment(
       userId,
       generatePaymentDto,
     );
+   
+
     return getSuccessResponse(response, HttpResponseMessage.OK);
   }
 

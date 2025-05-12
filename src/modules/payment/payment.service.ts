@@ -782,34 +782,7 @@ export class PaymentService {
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
-    let IGST = 0;
-    let CGST = 0;
-    let SGST = 0;
 
-    const response = await this.userService.findById(userId);
-    const user = response.data.user;
-
-    // Prefer taxNumber if present
-    const taxNumber = generatePaymentDto.taxDetails?.taxNumber;
-    if (taxNumber && taxNumber.startsWith("27")) {
-      // Maharashtra via GSTIN
-      CGST = generatePaymentDto.amount * 0.09;
-      SGST = generatePaymentDto.amount * 0.09;
-    } else if (taxNumber) {
-      // Other state via GSTIN
-      IGST = generatePaymentDto.amount * 0.18;
-    } else if (user.state) {
-      const state = user.state.toLowerCase();
-      if (state === "maharashtra") {
-        CGST = generatePaymentDto.amount * 0.09;
-        SGST = generatePaymentDto.amount * 0.09;
-      } else {
-        IGST = generatePaymentDto.amount * 0.18;
-      }
-    }
-    else{
-      IGST =generatePaymentDto.amount * 0.18;
-    }
  
     const session = await this.paymentModel.startSession();
     session.startTransaction();
