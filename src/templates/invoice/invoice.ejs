@@ -277,10 +277,12 @@
             <p><%= customerDetails?.name || 'Customer Name' %></p>
             <p>GSTIN: <%= taxNumber || 'NA' %></p>
             <p>Address: <%= customerDetails?.address || '_____________' %></p>
-            <% if (customerDetails?.state) { %>
+            <% if (!customerDetails?.usingTaxDetails && customerDetails?.state) { %>
                 <p>State: <%= customerDetails.state %></p>
-              <% } %>
-            <p>Country: <%= customerDetails?.country || '_____________' %></p>
+            <% } %>
+            <% if (!customerDetails?.usingTaxDetails || !taxNumber) { %>
+                <p>Country: <%= customerDetails?.country || '_____________' %></p>
+            <% } %>
         </div>
 
         <table class="invoice-table">

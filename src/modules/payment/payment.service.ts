@@ -140,6 +140,10 @@ export class PaymentService {
         } else {
           IGST = totalTaxAmount;
         }
+       
+      }
+      else{
+        IGST = totalTaxAmount;
       }
 
 
@@ -262,6 +266,10 @@ export class PaymentService {
           IGST = totalTaxAmount;
         }
       }
+      else {
+        IGST = totalTaxAmount;
+      }
+      
 
       // Update payment with tax distribution
       payment.IGST = IGST;
@@ -774,32 +782,7 @@ export class PaymentService {
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
-    let IGST = 0;
-    let CGST = 0;
-    let SGST = 0;
 
-    const response = await this.userService.findById(userId);
-    const user = response.data.user;
-
-    // Prefer taxNumber if present
-    const taxNumber = generatePaymentDto.taxDetails?.taxNumber;
-    if (taxNumber && taxNumber.startsWith("27")) {
-      // Maharashtra via GSTIN
-      CGST = generatePaymentDto.amount * 0.09;
-      SGST = generatePaymentDto.amount * 0.09;
-    } else if (taxNumber) {
-      // Other state via GSTIN
-      IGST = generatePaymentDto.amount * 0.18;
-    } else if (user.state) {
-      const state = user.state.toLowerCase();
-      if (state === "maharashtra") {
-        CGST = generatePaymentDto.amount * 0.09;
-        SGST = generatePaymentDto.amount * 0.09;
-      } else {
-        IGST = generatePaymentDto.amount * 0.18;
-      }
-    }
- 
     const session = await this.paymentModel.startSession();
     session.startTransaction();
 
@@ -817,7 +800,6 @@ export class PaymentService {
           throw new BadRequestException('Invalid tax number format');
         }
       }
-
 
       // Calculate taxes using TaxService
       const priceBreakdown = await this.taxService.calculateTaxes(
@@ -849,11 +831,8 @@ export class PaymentService {
             lead: new Types.ObjectId(generatePaymentDto.leadId),
             taxBreakdown: priceBreakdown.taxBreakdown,
             totalTaxAmount: priceBreakdown.totalTaxAmount,
-            taxDetails: generatePaymentDto.taxDetails, // Include tax details
+            // taxDetails: generatePaymentDto.taxDetails, // Include tax details
             finalPrice: priceBreakdown.finalPrice,
-            IGST,
-            CGST,
-            SGST,
           },
         ],
         { session },
@@ -983,6 +962,7 @@ export class PaymentService {
       session.endSession();
     }
   }
+
 
   async createPaymentAssignment(
     paymentId: Types.ObjectId | null,
