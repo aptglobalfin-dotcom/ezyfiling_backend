@@ -783,7 +783,6 @@ export class PaymentService {
       throw new NotFoundException('Lead not found');
     }
 
- 
     const session = await this.paymentModel.startSession();
     session.startTransaction();
 
@@ -801,7 +800,6 @@ export class PaymentService {
           throw new BadRequestException('Invalid tax number format');
         }
       }
-
 
       // Calculate taxes using TaxService
       const priceBreakdown = await this.taxService.calculateTaxes(
@@ -833,11 +831,8 @@ export class PaymentService {
             lead: new Types.ObjectId(generatePaymentDto.leadId),
             taxBreakdown: priceBreakdown.taxBreakdown,
             totalTaxAmount: priceBreakdown.totalTaxAmount,
-            taxDetails: generatePaymentDto.taxDetails, // Include tax details
+            // taxDetails: generatePaymentDto.taxDetails, // Include tax details
             finalPrice: priceBreakdown.finalPrice,
-            IGST,
-            CGST,
-            SGST,
           },
         ],
         { session },
@@ -967,6 +962,7 @@ export class PaymentService {
       session.endSession();
     }
   }
+
 
   async createPaymentAssignment(
     paymentId: Types.ObjectId | null,
