@@ -30,10 +30,15 @@ export class ChatGateway implements OnGatewayConnection {
       await this.leadService.markAllLeadMessagesAsSeen(leadId);
       client.join(leadId);
       console.log(`Client joined room: ${leadId}`);
+      // Join notification room for this lead
+      client.join(`notification-lead-${leadId}`);
     }
     if (ticketId) {
       await this.ticketService.markAllTicketMessagesAsSeen(ticketId);
       client.join(`ticket-${ticketId}`);
+
+      // Join notification room for this ticket
+      client.join(`notification-ticket-${ticketId}`);
       console.log(`Client joined ticket room: ticket-${ticketId}`);
     }
   }
@@ -68,11 +73,33 @@ async handleSendMessage(
       };
 
   const room = `ticket-${payload.ticketId}`;
+  const notificationRoom = `notification-ticket-${payload.ticketId}`;
   await this.ticketService.addChatMessage(payload.senderId, createChatDto);
   const res= await this.ticketService.getTicketChatsv1(payload.ticketId, payload.senderId)
   this.server.to(room).emit('newMessage', {
     res
   });
+    // Emit to the notification room - notification format
+    this.server.to(notificationRoom).emit('ticketNotification', {
+      type: 'NEW_MESSAGE',
+      ticketId: payload.ticketId,
+      senderId: payload.senderId,
+      senderType: payload.senderType,
+      message: this.truncateMessage(payload.message),
+      timestamp: new Date().toISOString(),
+      hasAttachments: payload.attachmentIds && payload.attachmentIds.length > 0,
+      // Include a preview of the message for notification
+      preview: this.truncateMessage(payload.message, 100)
+    });
+  
+  
+  
+}
+// Helper method to truncate message for notifications
+private truncateMessage(message: string, maxLength: number = 50): string {
+  if (!message) return '';
+  if (message.length <= maxLength) return message;
+  return message.substring(0, maxLength) + '...';
 }
 
 @SubscribeMessage('sendLeadMessage')
@@ -89,10 +116,24 @@ async handleSendMessagev1(
         attachmentIds: payload.attachmentIds || []
       };
   const room =payload.leadId;
+  const notificationRoom = `notification-lead-${payload.leadId}`;
   await this.leadService.addChatMessage(payload.leadId,payload.senderId, createChatDto);
   const res= await this.leadService.getLeadChatsv1(payload.leadId)
   this.server.to(room).emit('getLeadMessage', {
     res
+  });
+
+  // Emit to the notification room - notification format
+  this.server.to(notificationRoom).emit('leadNotification', {
+    type: 'NEW_LEAD_MESSAGE',
+    leadId: payload.leadId,
+    senderId: payload.senderId,
+    senderType: payload.senderType,
+    message: this.truncateMessage(payload.message),
+    timestamp: new Date().toISOString(),
+    hasAttachments: payload.attachmentIds && payload.attachmentIds.length > 0,
+    // Include a preview of the message for notification
+    preview: this.truncateMessage(payload.message, 100)
   });
 }
 
