@@ -85,14 +85,14 @@ export const seedData = {
         {
           type: PlanGroupType.ITR_FILING,
           name: 'ITR Filing',
-          description: 'For individual tax payers',
+          description: 'For tax payers',
           lumpsum: true,
           price: 999,
           subGroups: [
             {
               type: PlanGroupType.ITR_FILING,
               name: 'Others',
-              description: 'For individual tax payers',
+              description: 'For tax payers',
               lumpsum: true,
               ctaType: ctaType.FILENOW,
               features: [
@@ -328,7 +328,7 @@ export const seedData = {
             {
               type: PlanGroupType.ITR_FILING,
               name: 'NRI',
-              description: 'For individual tax payers',
+              description: 'For tax payers',
               lumpsum: false,
               features: [
                 'Computation of Income will be provided',
