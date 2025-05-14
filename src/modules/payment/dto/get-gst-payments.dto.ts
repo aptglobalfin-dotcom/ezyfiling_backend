@@ -26,6 +26,10 @@ export class GetGSTPaymentsDto {
   endDate?: string;
 
   @IsOptional()
+  @IsMongoId()
+  leadId?: string;
+
+  @IsOptional()
   @Transform(({ value }) => 
     typeof value === 'string' ? value.split(',') : value
   )

@@ -1690,6 +1690,11 @@ export class PaymentService {
       query['taxDetails.taxNumber'] = getGSTPaymentsDto.gst;
     }
 
+    if (getGSTPaymentsDto.leadId) {
+      query.lead = new Types.ObjectId(getGSTPaymentsDto.leadId);
+    }
+    
+
     const sortOrder = getGSTPaymentsDto.sort === PaymentSort.LATEST ? -1 : 1;
 
     const payments: any = await this.paymentModel
