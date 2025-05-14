@@ -62,4 +62,8 @@ export class GetGSTPaymentsDto {
   @IsOptional()
   @IsEnum(PaymentSort)
   sort?: PaymentSort = PaymentSort.LATEST;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
 }

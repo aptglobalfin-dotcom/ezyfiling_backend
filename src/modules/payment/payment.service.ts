@@ -1732,6 +1732,13 @@ export class PaymentService {
         );
       });
     }
+    // Apply search filter by user's full name
+  if (getGSTPaymentsDto.search) {
+    const searchRegex = new RegExp(getGSTPaymentsDto.search, 'i');
+    filteredPayments = filteredPayments.filter((payment) => {
+      return searchRegex.test(payment.userId?.fullName || '');
+    });
+  }
     const total = filteredPayments.length;
     const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
     const paginatedPayments = filteredPayments.slice(
