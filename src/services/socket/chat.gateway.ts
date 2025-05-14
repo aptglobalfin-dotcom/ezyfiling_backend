@@ -88,8 +88,8 @@ async handleSendMessage(
   @ConnectedSocket() client: Socket,
 ) {
 
-   // First, mark all previous user messages as seen
-  await this.ticketService.markAllTicketMessagesAsSeen(payload.ticketId);
+   // First, mark all previous messages of sender as seen
+  await this.ticketService.markAllTicketMessagesAsSeen(payload.ticketId,payload.senderType);
   const createChatDto: CreateChatMessageDto = {
         ticketId: payload.ticketId,
         message: payload.message,
@@ -165,8 +165,8 @@ async handleSendMessagev1(
 ) {
 
   
-  // First, mark all previous user messages as seen
-  await this.leadService.markAllLeadMessagesAsSeen(payload.leadId);
+  // First, mark all previous messages of sender as seen
+  await this.leadService.markAllLeadMessagesAsSeen(payload.leadId,payload.senderType);
   const createChatDto: CreateLeadChatDto = {
         message: payload.message,
         senderType: payload.senderType,

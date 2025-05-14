@@ -2337,17 +2337,25 @@ export class LeadService {
     );
   }
 
-  async markAllLeadMessagesAsSeen(leadId: string): Promise<void> {
-    // Mark all messages in the lead as seen 
+  async markAllLeadMessagesAsSeen(leadId: string,senderType?:string): Promise<void> {
+   // Mark all messages in the lead as seen except those sent by the current user
   const leadObjectId = new Types.ObjectId(leadId);
-   await this.leadChatModel.updateMany(
-      { 
-        leadId:leadObjectId, 
-        isSeen: false,
-        senderType:"User"
-      },
-      { $set: { isSeen: true }  }
-    );
+
+  // Build the query conditionally
+  const query: any = {
+    leadId: leadObjectId,
+    isSeen: false,
+  };
+
+  if (senderType) {
+    // If senderType is provided, determine the opposite usertype
+    const usertype = senderType === "OrganizationUser" ? "User" : "OrganizationUser";
+    query.senderType = usertype;
+  }
+
+  await this.leadChatModel.updateMany(query, {
+    $set: { isSeen: true },
+  });
 
   }
   async getLeadMessages(leadId: string, page: number, limit: number) {
