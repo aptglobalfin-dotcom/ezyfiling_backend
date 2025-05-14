@@ -1204,7 +1204,7 @@ export class PaymentService {
             serviceId: '$service._id',
             serviceName: '$service.name',
           },
-          totalRevenue: { $sum: '$finalPrice' },
+          totalRevenue: { $sum: '$amount' },
           count: { $sum: 1 },
         },
       },
@@ -1340,9 +1340,9 @@ export class PaymentService {
           serviceId: '$service._id',
           serviceName: '$service.name',
         },
-        totalRevenue: { $sum: '$finalPrice' },
+        totalRevenue: { $sum: '$amount' },
         totalTransactions: { $sum: 1 },
-        avgRevenue: { $avg: '$finalPrice' },
+        avgRevenue: { $avg: '$amount' },
       },
     });
 
