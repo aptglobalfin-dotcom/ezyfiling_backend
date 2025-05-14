@@ -775,17 +775,25 @@ export class TicketService {
     );
   }
 
-  async markAllTicketMessagesAsSeen(ticketId: string): Promise<void> {
+  async markAllTicketMessagesAsSeen(ticketId: string,senderType?:string): Promise<void> {
     // Mark all messages in the ticket as seen except those sent by the current user
-    const ticketObjectId = new Types.ObjectId(ticketId);
-    await this.chatModel.updateMany(
-      { 
-        ticketId:ticketObjectId, 
-        isSeen: false,
-        senderType:"User"
-      },
-      { $set: { isSeen: true }  }
-    );
+  const leadObjectId = new Types.ObjectId(ticketId);
+
+  // Build the query conditionally
+  const query: any = {
+    ticketId: leadObjectId,
+    isSeen: false,
+  };
+
+  if (senderType) {
+    // If senderType is provided, determine the opposite usertype
+    const usertype = senderType === "OrganizationUser" ? "User" : "OrganizationUser";
+    query.senderType = usertype;
   }
-  
+
+  await this.chatModel.updateMany(query, {
+    $set: { isSeen: true },
+  });
+
+}
 }
