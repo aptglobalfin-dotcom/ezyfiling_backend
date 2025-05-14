@@ -2343,7 +2343,8 @@ export class LeadService {
    await this.leadChatModel.updateMany(
       { 
         leadId:leadObjectId, 
-        isSeen: false
+        isSeen: false,
+        senderType:"User"
       },
       { $set: { isSeen: true }  }
     );

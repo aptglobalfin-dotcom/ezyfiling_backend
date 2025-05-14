@@ -781,7 +781,8 @@ export class TicketService {
     await this.chatModel.updateMany(
       { 
         ticketId:ticketObjectId, 
-        isSeen: false
+        isSeen: false,
+        senderType:"User"
       },
       { $set: { isSeen: true }  }
     );
