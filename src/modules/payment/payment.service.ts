@@ -1680,7 +1680,7 @@ export class PaymentService {
     };
 
     if (getGSTPaymentsDto.startDate && getGSTPaymentsDto.endDate) {
-      query.createdAt = {
+      query.updatedAt = {
         $gte: getGSTPaymentsDto.startDate,
         $lte: getGSTPaymentsDto.endDate,
       };
