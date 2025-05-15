@@ -2336,4 +2336,36 @@ export class LeadService {
       options,
     );
   }
+
+  async markAllLeadMessagesAsSeen(leadId: string,senderType?:string): Promise<void> {
+   // Mark all messages in the lead as seen except those sent by the current user
+  const leadObjectId = new Types.ObjectId(leadId);
+
+  // Build the query conditionally
+  const query: any = {
+    leadId: leadObjectId,
+    isSeen: false,
+  };
+
+  if (senderType) {
+    // If senderType is provided, determine the opposite usertype
+    const usertype = senderType === "OrganizationUser" ? "User" : "OrganizationUser";
+    query.senderType = usertype;
+  }
+
+  await this.leadChatModel.updateMany(query, {
+    $set: { isSeen: true },
+  });
+
+  }
+  async getLeadMessages(leadId: string, page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const messages = await this.leadChatModel
+      .find({ leadId })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .exec();
+    return messages;
+  }
 }

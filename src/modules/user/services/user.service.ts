@@ -197,9 +197,9 @@ export class UserService {
       user.address = address;
     }
 
-    if (state) {
-      user.state = state;
-    }
+    
+    user.state = state;
+    
     
     if (country) {
       user.country = country;

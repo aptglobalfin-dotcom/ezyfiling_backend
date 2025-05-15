@@ -26,6 +26,10 @@ export class GetGSTPaymentsDto {
   endDate?: string;
 
   @IsOptional()
+  @IsMongoId()
+  leadId?: string;
+
+  @IsOptional()
   @Transform(({ value }) => 
     typeof value === 'string' ? value.split(',') : value
   )
@@ -58,4 +62,8 @@ export class GetGSTPaymentsDto {
   @IsOptional()
   @IsEnum(PaymentSort)
   sort?: PaymentSort = PaymentSort.LATEST;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
 }

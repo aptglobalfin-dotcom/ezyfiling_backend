@@ -56,6 +56,7 @@ import ct from 'countries-and-timezones';
 import { Lead } from '../lead/schemas/lead.schema';
 import { User } from '../user/schemas/user.schema';
 import { GetClientInformationDto } from './dto/get-client-information.dto';
+import { UpdateTaxDetailDto } from './dto/update-tax-detail.dto';
 
 @Injectable()
 export class PaymentService {
@@ -115,6 +116,36 @@ export class PaymentService {
         finalPrice,
       } = createOrderDto;
       const orderAmount = finalPrice * 100;
+      let IGST = 0;
+      let CGST = 0;
+      let SGST = 0;
+
+      const response = await this.userService.findById(userId);
+      const user = response.data.user;
+
+      // Prefer taxNumber if present
+      const taxNumber = taxDetails?.taxNumber;
+      if (taxNumber && taxNumber.startsWith("27")) {
+        // Maharashtra via GSTIN
+        CGST = totalTaxAmount / 2;
+        SGST = totalTaxAmount / 2;
+      } else if (taxNumber) {
+        // Other state via GSTIN
+        IGST = totalTaxAmount;
+      } else if (user.state) {
+        const state = user.state.toLowerCase();
+        if (state === "maharashtra") {
+          CGST = totalTaxAmount / 2;
+          SGST = totalTaxAmount / 2;
+        } else {
+          IGST = totalTaxAmount;
+        }
+       
+      }
+      else{
+        IGST = totalTaxAmount;
+      }
+
 
       // Create Razorpay order
       const order = await this.razorpay.orders.create({
@@ -134,6 +165,9 @@ export class PaymentService {
         discountAmount: discountAmount || 0,
         taxBreakdown,
         totalTaxAmount,
+        IGST,
+        SGST,
+        CGST,
         taxDetails,
         planMetadata,
         status: PaymentStatus.PENDING,
@@ -147,6 +181,9 @@ export class PaymentService {
         discountAmount: discountAmount || 0,
         taxBreakdown,
         totalTaxAmount,
+        IGST,
+        SGST,
+        CGST,
       };
     } catch (error) {
       this.logger.error('Error creating order:', error);
@@ -200,6 +237,44 @@ export class PaymentService {
       if (payment.status === PaymentStatus.COMPLETED) {
         return getSuccessResponse({ verified: true }, HttpResponseMessage.OK);
       }
+
+        // Calculate tax distribution based on user's state or GST number
+      let IGST = 0;
+      let CGST = 0;
+      let SGST = 0;
+      const totalTaxAmount = payment.totalTaxAmount || 0;
+
+      // Get user details to determine state
+      const response = await this.userService.findById(userId);
+      const user = response?.data?.user;
+
+      // Prefer taxNumber if present
+      const taxNumber = payment.taxDetails?.taxNumber;
+      if (taxNumber && taxNumber.startsWith("27")) {
+        // Maharashtra via GSTIN
+        CGST = totalTaxAmount / 2;
+        SGST = totalTaxAmount / 2;
+      } else if (taxNumber) {
+        // Other state via GSTIN
+        IGST = totalTaxAmount;
+      } else if (user?.state) {
+        const state = user.state.toLowerCase();
+        if (state === "maharashtra") {
+          CGST = totalTaxAmount / 2;
+          SGST = totalTaxAmount / 2;
+        } else {
+          IGST = totalTaxAmount;
+        }
+      }
+      else {
+        IGST = totalTaxAmount;
+      }
+      
+
+      // Update payment with tax distribution
+      payment.IGST = IGST;
+      payment.CGST = CGST;
+      payment.SGST = SGST;
 
       payment.invoiceNo = await this.generateInvoiceNumber(payment as any);
       payment.invoiceDate = new Date().toISOString();
@@ -888,6 +963,7 @@ export class PaymentService {
     }
   }
 
+
   async createPaymentAssignment(
     paymentId: Types.ObjectId | null,
     generatePaymentDto: GeneratePaymentDto,
@@ -1128,7 +1204,7 @@ export class PaymentService {
             serviceId: '$service._id',
             serviceName: '$service.name',
           },
-          totalRevenue: { $sum: '$finalPrice' },
+          totalRevenue: { $sum: '$amount' },
           count: { $sum: 1 },
         },
       },
@@ -1264,9 +1340,9 @@ export class PaymentService {
           serviceId: '$service._id',
           serviceName: '$service.name',
         },
-        totalRevenue: { $sum: '$finalPrice' },
+        totalRevenue: { $sum: '$amount' },
         totalTransactions: { $sum: 1 },
-        avgRevenue: { $avg: '$finalPrice' },
+        avgRevenue: { $avg: '$amount' },
       },
     });
 
@@ -1604,7 +1680,7 @@ export class PaymentService {
     };
 
     if (getGSTPaymentsDto.startDate && getGSTPaymentsDto.endDate) {
-      query.createdAt = {
+      query.updatedAt = {
         $gte: getGSTPaymentsDto.startDate,
         $lte: getGSTPaymentsDto.endDate,
       };
@@ -1613,6 +1689,11 @@ export class PaymentService {
     if (getGSTPaymentsDto.gst) {
       query['taxDetails.taxNumber'] = getGSTPaymentsDto.gst;
     }
+
+    if (getGSTPaymentsDto.leadId) {
+      query.lead = new Types.ObjectId(getGSTPaymentsDto.leadId);
+    }
+    
 
     const sortOrder = getGSTPaymentsDto.sort === PaymentSort.LATEST ? -1 : 1;
 
@@ -1633,7 +1714,7 @@ export class PaymentService {
       })
       .populate({
         path: 'userId',
-        select: 'fullName',
+        select: 'fullName country state',
       })
       .lean();
 
@@ -1651,6 +1732,13 @@ export class PaymentService {
         );
       });
     }
+    // Apply search filter by user's full name
+  if (getGSTPaymentsDto.search) {
+    const searchRegex = new RegExp(getGSTPaymentsDto.search, 'i');
+    filteredPayments = filteredPayments.filter((payment) => {
+      return searchRegex.test(payment.userId?.fullName || '');
+    });
+  }
     const total = filteredPayments.length;
     const skip = (getGSTPaymentsDto.page - 1) * getGSTPaymentsDto.limit;
     const paginatedPayments = filteredPayments.slice(
@@ -1673,6 +1761,7 @@ export class PaymentService {
       //   // For other states, the entire tax amount is IGST
       //   igst = totalTaxAmount;
       // }
+      const ismaharashtra= payment.userId?.state?.toLowerCase() === 'maharashtra';
       const isMaharashtra = payment.taxDetails?.taxNumber
         ? payment.taxDetails?.taxNumber.startsWith('27')
         : true && true;
@@ -1682,7 +1771,7 @@ export class PaymentService {
       let cgst = 0;
       let sgst = 0;
 
-      if (!isMaharashtra) {
+      if (!ismaharashtra || !isMaharashtra) {
         igst = totalTaxAmount;
       } else {
         cgst = totalTaxAmount / 2;
@@ -1698,9 +1787,9 @@ export class PaymentService {
         invoiceUrl: payment.invoiceUrl,
         Rate: payment.taxBreakdown?.[0]?.percentage || 18,
         TaxableValue: payment.amount,
-        igst,
-        cgst,
-        sgst,
+        igst:payment?.IGST ?? igst ,
+        cgst:payment?.CGST ?? cgst,
+        sgst:payment?.SGST ?? sgst,
         sacCode: payment.planId?.sacCode || 'N/A',
         couponDiscount: payment.discountAmount || 'N/A',
       };
@@ -1859,8 +1948,9 @@ export class PaymentService {
         paymentInfo: {
           payments: payments.map(payment => ({
             id: payment._id,
+            leadId: payment.lead?._id || 'N/A',
             leadNo: payment.lead?.leadNo || 'N/A',
-            amount: payment.finalPrice || payment.amount,
+            amount: payment.finalPrice,
             date: payment.updatedAt || payment.createdAt,
             gstNumber: payment.taxDetails?.taxNumber || 'N/A',
             serviceName:payment?.planId?.service?.name || 'N/A',
@@ -1916,4 +2006,25 @@ export class PaymentService {
 
     }
   
+    async updateTaxDetail(updatetaxDetailDto:UpdateTaxDetailDto){
+
+      const { orderId, taxDetails } = updatetaxDetailDto;
+
+      if (!orderId) {
+        throw new BadRequestException('Order ID is required');
+      }
+
+
+      const payment = await this.paymentModel.findOne({orderId});
+      if(!payment){
+        throw new NotFoundException('Payment not found');
+      }
+      if (taxDetails){
+      payment.taxDetails =taxDetails;
+      }
+      await payment.save();
+      return payment;
+
+    }
+
   }

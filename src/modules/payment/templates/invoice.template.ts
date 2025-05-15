@@ -16,24 +16,57 @@ export const generateInvoiceHTML = async (data: {
   };
 }) => {
   const backgroundImage =
-    'https://storage.googleapis.com/apt-bkt/uploads/temp/1741759729095-invoice-bg.png';
+    'https://aptglobal-s3.s3.ap-south-1.amazonaws.com/uploads/temp/1746438022279-1741759729095-invoice-bg.png';
 
   const invoiceNumber = data.payment.invoiceNo;
   const subTotal = data.payment.amount || 0;
   const discountAmount = data.payment.discountAmount || 0;
   const taxNumber = data.payment?.taxDetails?.taxNumber;
-  const state=data.customerDetails.state;
-  const isMaharashtra = taxNumber ? taxNumber.startsWith('27') : true && true;
+  const companyAddress=data.payment?.taxDetails?.companyAddress;
+  const companyName = data.payment?.taxDetails?.companyName;
+  const state=data.customerDetails?.state?.toLowerCase();
+
+ // Create a modified customerDetails object based on tax details availability
+ let billToDetails;
+  
+ if (data.payment?.taxDetails && (companyName || companyAddress)) {
+   billToDetails = {
+     name: companyName || data.customerDetails.name,
+     address: companyAddress || data.customerDetails.address,
+     state: data.customerDetails?.state,
+     country: data.customerDetails?.country,
+     usingTaxDetails: true
+   };
+ } else {
+   billToDetails = {
+     ...data.customerDetails,
+     usingTaxDetails: false
+   };
+ }
+
+  let isMaharashtra = false;
 
   let igst = 0;
   let cgst = 0;
   let sgst = 0;
-
-  if (!isMaharashtra || state.toLowerCase() != 'maharashtra') {
-    igst = data.payment.totalTaxAmount;
+  if (taxNumber) {
+    if (taxNumber.startsWith('27')) {
+      isMaharashtra = true;
+      cgst = data.payment.totalTaxAmount / 2;
+      sgst = data.payment.totalTaxAmount/ 2;
+    } else {
+      igst = data.payment.totalTaxAmount;
+    }
+  } else if (state) {
+    if (state === 'maharashtra') {
+      isMaharashtra = true;
+      cgst = data.payment.totalTaxAmount / 2;
+      sgst = data.payment.totalTaxAmount/ 2;
+    } else {
+      igst = data.payment.totalTaxAmount;
+    }
   } else {
-    cgst = data.payment.totalTaxAmount / 2;
-    sgst = data.payment.totalTaxAmount / 2;
+    igst = data.payment.totalTaxAmount;
   }
 
   // const isMaharashtra = data?.payment?.taxDetails?.taxNumber?.startsWith('27');
@@ -77,7 +110,7 @@ export const generateInvoiceHTML = async (data: {
         year: 'numeric',
       })
       .replace(' ', '-'),
-    customerDetails: data.customerDetails,
+    customerDetails: billToDetails,
     taxNumber,
     isMaharashtra,
     subTotal,

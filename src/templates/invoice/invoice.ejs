@@ -277,10 +277,12 @@
             <p><%= customerDetails?.name || 'Customer Name' %></p>
             <p>GSTIN: <%= taxNumber || 'NA' %></p>
             <p>Address: <%= customerDetails?.address || '_____________' %></p>
-            <% if (customerDetails?.state) { %>
+            <% if (!customerDetails?.usingTaxDetails && customerDetails?.state) { %>
                 <p>State: <%= customerDetails.state %></p>
-              <% } %>
-            <p>Country: <%= customerDetails?.country || '_____________' %></p>
+            <% } %>
+            <% if (!customerDetails?.usingTaxDetails || !taxNumber) { %>
+                <p>Country: <%= customerDetails?.country || '_____________' %></p>
+            <% } %>
         </div>
 
         <table class="invoice-table">
@@ -342,6 +344,9 @@
             <ul style="font-size: 9px">
             <li>Thank you for the business.</li>
             <li>This is system generated tax invoice; hence signature is not required.</li>
+            <% if (customerDetails?.country && customerDetails.country.toLowerCase() !== 'india') { %>
+                <li>We have submitted the LUT and are exporting services without charging tax, in accordance with GST provisions.</li>
+                <% } %>
             </ul>
             <br>
             <p><strong  style="font-size: 11px">Terms & Conditions:</strong></p>

@@ -21,6 +21,7 @@ import { GetPaymentHistoryDto } from './dto/get-payment-history.dto';
 import { UpdateTaxDetailsDto } from './dto/update-tax-details.dto';
 import { GetGSTPaymentsDto } from './dto/get-gst-payments.dto';
 import { GetClientInformationDto } from './dto/get-client-information.dto';
+import { UpdateTaxDetailDto } from './dto/update-tax-detail.dto';
 
 @Controller({
   path: 'payments',
@@ -64,10 +65,13 @@ export class PaymentController {
     @ExtractUserId() userId,
     @Body() generatePaymentDto: GeneratePaymentDto,
   ) {
+    
     const response = await this.paymentService.generatePayment(
       userId,
       generatePaymentDto,
     );
+   
+
     return getSuccessResponse(response, HttpResponseMessage.OK);
   }
 
@@ -110,5 +114,14 @@ export class PaymentController {
       await this.paymentService.getClientInformation(getClientInformation),
       HttpResponseMessage.OK,
     );
+  }
+
+  @Patch('update-tax-detail')
+  async updateTaxDetail(
+    @Body() updateTaxDetailDto: UpdateTaxDetailDto,
+  ) {
+    const response =
+      await this.paymentService.updateTaxDetail(updateTaxDetailDto);
+    return getSuccessResponse(response, HttpResponseMessage.OK);
   }
 }

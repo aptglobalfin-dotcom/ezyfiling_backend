@@ -774,4 +774,26 @@ export class TicketService {
       HttpResponseMessage.OK,
     );
   }
+
+  async markAllTicketMessagesAsSeen(ticketId: string,senderType?:string): Promise<void> {
+    // Mark all messages in the ticket as seen except those sent by the current user
+  const leadObjectId = new Types.ObjectId(ticketId);
+
+  // Build the query conditionally
+  const query: any = {
+    ticketId: leadObjectId,
+    isSeen: false,
+  };
+
+  if (senderType) {
+    // If senderType is provided, determine the opposite usertype
+    const usertype = senderType === "OrganizationUser" ? "User" : "OrganizationUser";
+    query.senderType = usertype;
+  }
+
+  await this.chatModel.updateMany(query, {
+    $set: { isSeen: true },
+  });
+
+}
 }
