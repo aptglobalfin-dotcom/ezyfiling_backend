@@ -436,14 +436,14 @@ export const PLAN_DOCUMENTS = {
       name: 'Capital Structure',
       description: 'Capital structure and shareholding details',
       docLink:
-      'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511632-Capital_Structure_and_Shareholding.xlsx',
+      'https://aptglobal-s3.s3.ap-south-1.amazonaws.com/uploads/temp/1746434068362-1738997511632-Capital_Structure_and_Shareholding.xlsx',
        
     },
     {
       inputType: DocumentInputType.RELEVANT,
       name: 'List of Directors',
       docLink:
-      'https://storage.googleapis.com/apt-bkt/uploads/temp/1738997511630-List_of_Directors.xlsx',
+      'https://aptglobal-s3.s3.ap-south-1.amazonaws.com/uploads/temp/1746434165673-1738997511630-List_of_Directors.xlsx',
       description: 'Complete list of directors',
     },
     {  name: 'Other documents',
@@ -1566,7 +1566,7 @@ export const PLAN_DOCUMENTS = {
       inputType: DocumentInputType.RELEVANT,
       description: 'Draft file for TDS return related to salary payments.',
       docLink:
-        'https://storage.googleapis.com/apt-bkt/uploads/temp/1739192942899-2. TDS - Salary Return Draft file 1.xlsm',
+        'https://aptglobal-s3.s3.ap-south-1.amazonaws.com/uploads/temp/1746437695569-1739192942899-2.%20TDS%20-%20Salary%20Return%20Draft%20file%201.xlsm',
     },
     {
       name: 'TDS- Other than Salary Return Draft File',
@@ -1574,7 +1574,7 @@ export const PLAN_DOCUMENTS = {
       description:
         'Draft file for TDS return related to other than salary payments.',
       docLink:
-        'https://storage.googleapis.com/apt-bkt/uploads/temp/1739193132352-3. TDS - Other than Salary Return Draft file 1.xlsm',
+        'https://aptglobal-s3.s3.ap-south-1.amazonaws.com/uploads/temp/1746437587610-1739193132352-3.%20TDS%20-%20Other%20than%20Salary%20Return%20Draft%20file%201.xlsm',
     },
     {  name: 'Other documents',
       inputType: DocumentInputType.FILE,

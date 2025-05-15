@@ -16,7 +16,7 @@ export const generateInvoiceHTML = async (data: {
   };
 }) => {
   const backgroundImage =
-    'https://storage.googleapis.com/apt-bkt/uploads/temp/1741759729095-invoice-bg.png';
+    'https://aptglobal-s3.s3.ap-south-1.amazonaws.com/uploads/temp/1746438022279-1741759729095-invoice-bg.png';
 
   const invoiceNumber = data.payment.invoiceNo;
   const subTotal = data.payment.amount || 0;
