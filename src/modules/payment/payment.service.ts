@@ -1873,6 +1873,11 @@ export class PaymentService {
         $lte: new Date(getClientInformationDto.endDate)
       };
     }
+
+    if (getClientInformationDto.search) {
+      userQuery.fullName = new RegExp(getClientInformationDto.search, 'i');
+    }
+    
     
       // Get all users matchi
       // ng the query
