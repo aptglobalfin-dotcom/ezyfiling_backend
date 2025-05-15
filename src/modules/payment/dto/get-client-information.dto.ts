@@ -40,4 +40,8 @@ export class GetClientInformationDto {
   @Type(() => Number)
   limit?: number = 10;
 
+  @IsOptional()
+  @IsString()
+  search?: string;
+
 }
